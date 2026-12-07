@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "ca.zizistory.app",
+    "sha256_cert_fingerprints": ["E8:CA:6F:D0:EB:68:65:F8:37:38:F6:77:31:58:BA:EB:C2:F9:6A:66:48:B0:2D:13:4B:71:62:50:AC:4A:C4:DF"]
+  }
+}]
