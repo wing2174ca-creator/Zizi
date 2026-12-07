@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zi Zi Story 字字有故事・Traditional Chinese for Kids</title>
-<link rel="manifest" href="manifest.json">
 <style>
 :root{--bg:#fff8e8;--card:#fff;--ink:#3b2a1a;--sub:#8a6f55;--acc:#ff8a3d;--acc2:#4cb7a5;--line:#f0dfc2;--old:#9a5b2b;--ok:#3aa655;--no:#e0524a;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -11397,8 +11396,9 @@ try{
 /* ---------- 8. 版本、更新內容、意見回報 ---------- */
 (function(){
   var FB_MAIL='';  /* 上架前填入你嘅電郵，例如 'hello@example.com'；留空就唔顯示回報按鈕 */
-  var VER='v2.34.2';
+  var VER='v2.34.3';
   var LOG=[
+    ['修復手機「安裝」失敗：刪走咗一條指向唔存在檔案（manifest.json）嘅連結，而家淨係用 manifest.webmanifest，Chrome 認到個 App 可以安裝。','Fixed the phone “Install” failure: removed a link to a missing file (manifest.json); the app now uses only manifest.webmanifest, so Chrome recognises it as installable.'],
     ['進階二至五（504 字）詳情頁加「點記呢個字」：拆開邊幾部分幫小朋友記住個字，加一句話講點用，撳「🔊 聽」可以讀出嚟。','Advanced 2–5 (504 characters) now show “How to remember this character” on each character page: the character broken into its parts to help children remember it, plus one line on how to use the word. Tap “🔊 Listen” to hear it read aloud.'],
     ['進階二 179 句例句加英文對照（英文／中英對照模式顯示）；17 個詞語補英文（紫色、橙色、汽車、雞蛋、春天、夏天、秋天、生氣、害怕、剪紙、摺紙、警察、圖書館、冷天、熱天、襪子、飛機）。','English translations for 179 example sentences in Advanced 2 (shown in English and bilingual modes); English added for 17 words (purple, orange, car, egg, spring, summer, autumn, angry, afraid, paper cutting, origami, police, library, cold day, hot day, socks, airplane).'],
     ['列印雙語詞卡由 34 張增至 160 張：加入安全、情緒、冷靜、社區人物、天氣、四季、動物、節日、國歌、五感、身體、交通、家人、野外動物同寵物；可以揀要印嘅主題。','Printable bilingual word cards grew from 34 to 160: safety, feelings, calm-down tools, community helpers, weather, seasons, animals, festivals, the anthem, senses, body, transport, family, wild animals and pets; you can choose which topics to print.'],
