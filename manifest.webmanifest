@@ -1,0 +1,32 @@
+{
+  "name": "字字有故事・繁體中文啟蒙",
+  "short_name": "字字有故事",
+  "description": "專為加拿大華人家庭設計。學繁體中文，粵語／國語、注音／粵拼，加英文與幼稚園生活。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "zh-HK",
+  "background_color": "#fff8e8",
+  "theme_color": "#ff8a3d",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
