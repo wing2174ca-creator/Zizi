@@ -3069,6 +3069,7 @@ function charSpans(text){
   for(var i=0;i<text.length;i++){
     var ch=text[i];
     if(dByChar(ch))out+='<span class="v2z-char" onclick="V26.openChar('+sq(ch)+')">'+ch+'</span>';
+    else if(/[㐀-鿿豈-﫿]/.test(ch))out+='<span class="v2z-char">'+ch+'</span>';
     else out+=esc(ch);
   }
   return out;
@@ -3755,22 +3756,34 @@ function buildSearch(){
   }catch(e){}
 }
 
-/* ---------- 家長鎖（加數三選一，每個 session 解鎖一次；取代原本嗰個乘數輸入驗證） ---------- */
+/* ---------- 家長鎖（乘數 12 選一；每次入家長頁都要重新答題，冇 session 解鎖；答錯 3 次鎖定家長頁 10 分鐘） ---------- */
 var PL={a:0,b:0,ans:0};
-function plockUnlocked(){try{return sessionStorage.getItem('v2plock')==='1'}catch(e){return false}}
+function plockFails(){try{return parseInt(localStorage.getItem('v2plock_fails')||'0',10)||0}catch(e){return 0}}
+function plockSetFails(n){try{localStorage.setItem('v2plock_fails',''+n)}catch(e){}}
+function plockUntil(){try{return parseInt(localStorage.getItem('v2plock_until')||'0',10)||0}catch(e){return 0}}
 function plockNew(){
-  PL.a=2+Math.floor(Math.random()*8);
-  PL.b=2+Math.floor(Math.random()*8);
-  PL.ans=PL.a+PL.b;
+  PL.a=3+Math.floor(Math.random()*7);
+  PL.b=3+Math.floor(Math.random()*7);
+  PL.ans=PL.a*PL.b;
 }
 function plockOpts(){
-  var cands=[PL.ans+1,PL.ans-1,PL.ans+2,PL.ans+10,PL.ans-2],ds=[];
-  for(var i=0;i<cands.length&&ds.length<2;i++){var v=cands[i];if(v>0&&v!==PL.ans&&ds.indexOf(v)<0)ds.push(v);}
-  return shuffle10([PL.ans].concat(ds));
+  var a=PL.a,b=PL.b,ans=PL.ans,ds=[],seen={};seen[ans]=1;
+  var cands=[a*(b-1),a*(b+1),(a-1)*b,(a+1)*b,ans-a,ans+a,ans-b,ans+b,a*(b-2),a*(b+2),(a-2)*b,(a+2)*b,(a+1)*(b+1),(a-1)*(b-1),(a-1)*(b+1),(a+1)*(b-1),ans-1,ans+1,ans-2,ans+2,ans-10,ans+10];
+  for(var i=0;i<cands.length&&ds.length<11;i++){var v=cands[i];if(v>0&&!seen[v]){seen[v]=1;ds.push(v);}}
+  var k=3;while(ds.length<11){var w=ans+k;if(!seen[w]){seen[w]=1;ds.push(w);}k++;}
+  return shuffle10([ans].concat(ds));
 }
 function plockShow(){
+  var now=Date.now(),until=plockUntil();
+  if(until>now){
+    var mins=Math.ceil((until-now)/60000);
+    var lh='<div class="big"><p style="font-size:40px">🔒</p><p>家長頁已暫時鎖定：驗證答錯太多次。</p><p>請等 '+mins+' 分鐘後再試。其他功能唔受影響，可以照常使用。</p><p class="sub">The parent area is temporarily locked after too many wrong answers. Please try again in '+mins+' minute'+(mins===1?'':'s')+'. The rest of the app still works as usual.</p></div>';
+    z10Show(z10Page('家長驗證',lh,"show('home')"));
+    return;
+  }
+  if(until){try{localStorage.removeItem('v2plock_until')}catch(e){}plockSetFails(0);}
   plockNew();
-  var h='<div class="big"><p>家長驗證：請答啱下面條數，先可以入家長頁。</p><p style="font-size:34px;font-weight:700">'+PL.a+' + '+PL.b+' = ?</p></div>';
+  var h='<div class="big"><p>家長驗證：請答啱下面條數，先可以入家長頁。</p><p style="font-size:34px;font-weight:700">'+PL.a+' × '+PL.b+' = ?</p></div>';
   h+='<div class="opts">'+plockOpts().map(function(v){return '<button class="opt" onclick="V210.plockAnswer(this,'+v+')">'+v+'</button>'}).join('')+'</div>';
   h+='<p id="v2zmsg" style="text-align:center;font-weight:700;min-height:28px"></p>';
   h+='<p class="sub">小朋友唔好撳，叫爸爸媽媽嚟答。</p>';
@@ -3778,10 +3791,19 @@ function plockShow(){
 }
 function plockAnswer(btn,v){
   if(v===PL.ans){
-    try{sessionStorage.setItem('v2plock','1')}catch(e){}
+    plockSetFails(0);
+    try{localStorage.removeItem('v2plock_until')}catch(e){}
     enterParent();
   }else{
-    var m=$('v2zmsg');if(m)m.textContent='唔啱，再試過一條新題目。';
+    var f=plockFails()+1;
+    if(f>=3){
+      try{localStorage.setItem('v2plock_until',''+(Date.now()+10*60*1000))}catch(e){}
+      plockSetFails(0);
+      plockShow();
+      return;
+    }
+    plockSetFails(f);
+    var m=$('v2zmsg');if(m)m.innerHTML='唔啱，再試過一條新題目。（已答錯 '+f+' 次，錯夠 3 次會鎖定 10 分鐘）<br><span class="sub">Not quite — try a new question. ('+f+' wrong so far; 3 wrong answers lock the parent area for 10 minutes.)</span>';
     try{var opts=document.querySelectorAll('#v2zone .opt');Array.prototype.forEach.call(opts,function(x){x.disabled=true})}catch(e){}
     setTimeout(plockShow,1200);
   }
@@ -3790,8 +3812,7 @@ function enterParent(){try{show('parent')}catch(e){}try{if(typeof drawP==='funct
 try{
   if(typeof gate==='function'&&!gate._v210){
     var _gateW10=function(){
-      if(plockUnlocked()){enterParent();}
-      else{plockShow();}
+      plockShow();
     };
     _gateW10._v210=true;gate=_gateW10;
   }
@@ -7491,6 +7512,7 @@ function zPage220(title,body,back){
 /* 逐字可撳（v2.6 charSpans 寫法）：喺 D 入面先撳得開字卡，否則淨係顯示。 */
 function charSpan220(ch){
   if(dByChar220(ch))return '<span class="v2z-char" onclick="V220.openChar('+sq220(ch)+')">'+ch+'</span>';
+  if(/[㐀-鿿豈-﫿]/.test(ch))return '<span class="v2z-char">'+ch+'</span>';
   return esc220(ch);
 }
 function charSpans220(text){var out='';for(var i=0;i<text.length;i++)out+=charSpan220(text[i]);return out;}
@@ -7733,7 +7755,7 @@ function wildParent220(){
   var h='<div class="bar"><button class="btn l" onclick="NW.go(\'wildlife\')">← 返回</button><span class="sub">'+t220('家長注意','For parents')+'</span></div>'+
   '<div class="story">'+paras(WILDLIFE220.parentZh)+'<br><br>'+paras(WILDLIFE220.petsParentZh)+'</div>'+
   '<div class="story">'+paras(WILDLIFE220.parentEn)+'<br><br>'+paras(WILDLIFE220.petsParentEn)+'</div>'+
-  '<div class="story"><b>'+t220('資料來源','Sources')+'</b><br>'+WILDLIFE220.sources.map(function(s){return '• <a href="'+esc220(s.url)+'" target="_blank" rel="noopener">'+esc220(s.name)+'</a>';}).join('<br>')+'</div>';
+  '<div class="story"><b>'+t220('資料來源','Sources')+'</b><br>'+WILDLIFE220.sources.map(function(s){return '• '+esc220(s.name);}).join('<br>')+'</div>';
   wildPut220(h);
   try{if(typeof decP==='function')decP(document.body);}catch(e){}
 }
@@ -7847,6 +7869,7 @@ function pen221(cn,en){
 }
 function charSpan221(ch){
   if(dByChar221(ch))return '<span class="v2z-char" onclick="V221.openChar('+sq221(ch)+')">'+ch+'</span>';
+  if(/[㐀-鿿豈-﫿]/.test(ch))return '<span class="v2z-char">'+ch+'</span>';
   return esc221(ch);
 }
 function charSpans221(text){var out='';for(var i=0;i<text.length;i++)out+=charSpan221(text[i]);return out;}
@@ -8428,7 +8451,7 @@ function safetyTalkAns221(i,el){
 function safetyParent221(){
   _V221page={kind:'safetyparent',key:'safety',i:0};
   var srcs=SAFETY8.sources_used.map(function(s){
-    return '<li><a href="'+esc221(s.url)+'" target="_blank" rel="noopener">'+esc221(s.label)+'</a>（'+esc221(s.note)+'）</li>';
+    return '<li>'+esc221(s.label)+'</li>';
   }).join('');
   var h=bar221("NW.go('safety')",'安全補充 2')
     +'<div class="big"><h2>👨‍👩‍👧 '+t221('家長注意','For parents')+'</h2>'
@@ -16076,45 +16099,6 @@ function dmark(ok){
   if(ok)S.ok++;
   S.i++;S.shown=false;dictShow();
 }
-
-/* ---------- 3. 語音「讀一讀」 ---------- */
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-function addMic(){
-  try{
-    if(!SR)return;
-    var pb=$$('pb');if(!pb||!pb.parentNode)return;
-    var ex=$$('v227mic');if(ex){ex.innerHTML='🎤 '+T('讀一讀','Say it');return;}
-    var b=document.createElement('button');b.id='v227mic';b.className='btn';
-    b.innerHTML='🎤 '+T('讀一讀','Say it');
-    b.onclick=function(){micGo();};
-    pb.parentNode.appendChild(b);
-    var m=document.createElement('p');m.id='v227micm';m.className='sub';m.style.textAlign='center';
-    pb.parentNode.parentNode.insertBefore(m,pb.parentNode.nextSibling);
-  }catch(e){}
-}
-function micGo(){
-  var m=$$('v227micm');
-  try{
-    var r=new SR();r.lang=(eb()===2)?'en-US':'zh-HK';r.interimResults=false;r.maxAlternatives=3;
-    if(m)m.innerHTML=T('聽緊…請講「'+cur.w+'」','Listening… say "'+cur.w+'"');
-    r.onresult=function(e){
-      var heard=[];for(var i=0;i<e.results[0].length;i++)heard.push(e.results[0][i].transcript);
-      var all=heard.join('|'),ok=all.indexOf(cur.c)>=0||all.indexOf(cur.w)>=0;
-      if(m)m.innerHTML=(ok?T('好叻！我聽到：','Great! I heard: '):T('再試一次，我聽到：','Try again — I heard: '))+esc(heard[0]);
-      if(ok){try{rec(cur.c,'q',true);}catch(x){}sayX('好叻！');}
-    };
-    r.onerror=function(e){if(m)m.innerHTML=T('呢部裝置暫時用唔到語音辨認（'+(e.error||'')+'）。','Speech recognition is not available on this device ('+(e.error||'')+').');};
-    r.onend=function(){};
-    r.start();
-  }catch(e){if(m)m.innerHTML=T('呢部裝置暫時用唔到語音辨認。','Speech recognition is not available on this device.');}
-}
-try{
-  if(typeof open==='function'&&!open._v227){
-    var _op=open;
-    var _opW=function(i){_op(i);addMic();};
-    _opW._v227=true;open=_opW;
-  }
-}catch(e){}
 
 /* ---------- 4. 溫習：弱字先，每次 10 題 ---------- */
 try{
