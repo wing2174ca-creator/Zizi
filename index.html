@@ -182,7 +182,7 @@ h1{font-size:24px;margin:6px 0 2px}
 #nw .nopt.ok{border-color:var(--ok);background:#d9f5df;color:#14501f}
 #nw .nopt.no{border-color:var(--no);background:#fde0de;color:#6b1713;animation:v-shake .4s}
 #nw .nopt:disabled{opacity:1}
-#nw .nbig{font-size:84px;line-height:1.15} #nw .nbig img.jobimg{width:176px;max-width:64vw;height:auto;border-radius:20px;vertical-align:middle}
+#nw .nbig{font-size:84px;line-height:1.15} #nw .nbig img.jobimg{width:176px;max-width:64vw;height:auto;border-radius:20px;vertical-align:middle}img.topimg{width:160px;max-width:62vw;height:auto;border-radius:20px;vertical-align:middle}img.topimg-s{height:40px;width:auto;border-radius:8px;vertical-align:middle}.mg .em img.topimg-mg{height:46px;width:auto;border-radius:10px;vertical-align:middle}.idiomimg{display:block;width:min(430px,88vw);height:auto;margin:4px auto 12px;border-radius:18px}
 #nw .nt{font:700 28px/1.3 "PingFang HK","Noto Sans HK","Microsoft JhengHei",sans-serif;margin:4px 0}
 #nw .nen{font-size:24px;font-weight:700;color:var(--acc)}
 #nw .nmsg{text-align:center;font-weight:700;min-height:52px;margin:6px 0}
@@ -1134,12 +1134,12 @@ window.fmM=function(){show('fm');var done=FM.filter(function(x){return FP[x.k]&&
  var h=sbar('f')+'<h2>✋ 小肌肉訓練</h2><p class="sub">練好手指，將來寫字、剪紙、扣鈕都更容易。每日 10 分鐘就夠！　試過 '+done+' / '+FM.length+'</p>'+
  '<div class="story">👪 家長、老師可以一齊玩：先示範，再等小朋友自己做。唔使求完美，玩得開心最重要。</div>'+
  '<h3 class="sec">🎮 用手指玩遊戲</h3><p><button class="btn g" onclick="fmTrace(0)">🖍️ 描線</button><button class="btn g" onclick="fmDots(0)">👆 點點樂</button><button class="btn g" onclick="fmSort(0)">🫘 分豆豆</button></p>';
- CATS.forEach(function(c){h+='<h3 class="sec">'+c+'</h3><div class="grid">';FM.forEach(function(x,i){if(x.c!==c)return;h+='<button class="cell'+(FP[x.k]&&FP[x.k].n?' done':'')+'" onclick="fmT('+i+')"><span class="e">'+x.e+'</span><span class="c" style="font:700 20px/1.3 \'PingFang HK\',\'Noto Sans HK\',sans-serif">'+x.n+'</span><span class="j">'+LVN[x.l]+'起</span></button>'});h+='</div>'});
+ CATS.forEach(function(c){h+='<h3 class="sec">'+c+'</h3><div class="grid">';FM.forEach(function(x,i){if(x.c!==c)return;h+='<button class="cell'+(FP[x.k]&&FP[x.k].n?' done':'')+'" onclick="fmT('+i+')"><span class="e">'+(window.FMPIC?window.FMPIC(x.k,x.e,x.n,'topimg-s'):x.e)+'</span><span class="c" style="font:700 20px/1.3 \'PingFang HK\',\'Noto Sans HK\',sans-serif">'+x.n+'</span><span class="j">'+LVN[x.l]+'起</span></button>'});h+='</div>'});
  $('fm').innerHTML=h};
 
 window.fmT=function(i){var x=FM[i];clr();show('fm');var n=FP[x.k]&&FP[x.k].n||0;
  $('fm').innerHTML='<div class="bar"><button class="btn l" onclick="fmM()">← 返回</button><span class="sub">'+(i+1)+' / '+FM.length+'</span></div>'+
- '<div class="big"><div style="font-size:64px">'+x.e+'</div><h2 style="margin:4px 0">'+x.n+'</h2><p class="sub">練習：'+x.g+'　｜　'+LVN[x.l]+'起</p></div>'+
+ '<div class="big"><div style="font-size:64px">'+(window.FMPIC?window.FMPIC(x.k,x.e,x.n,'topimg'):x.e)+'</div><h2 style="margin:4px 0">'+x.n+'</h2><p class="sub">練習：'+x.g+'　｜　'+LVN[x.l]+'起</p></div>'+
  '<div class="story">🧰 要預備：'+x.m+'</div>'+(x.w?'<div class="warn">⚠️ '+x.w+'</div>':'')+
  '<p style="text-align:center"><button class="btn" style="font-size:20px;padding:14px 26px" onclick="fmDo('+i+',0)">🎬 跟住做</button></p>'+
  '<div>'+x.s.map(function(s,j){return '<button class="hs" onclick="fmSay('+i+','+j+')"><span class="n">'+(j+1)+'</span><span class="em">'+s[0]+'</span><span>'+s[4]+'</span></button>'}).join('')+'</div>'+
@@ -1153,7 +1153,7 @@ window.fmDo=function(i,j){clr();var x=FM[i];
  if(j>=x.s.length){var p=FP[x.k]||(FP[x.k]={n:0});p.n++;p.last=Date.now();fsv();sfx('win');
   $('fm').innerHTML='<div class="bar"><button class="btn l" onclick="fmT('+i+')">← 返回</button></div><div class="big"><div style="font-size:70px">🌟🎉🌟</div><h2>你做到喇！</h2><p>'+x.e+' '+x.n+'</p></div><p style="text-align:center"><button class="btn" onclick="fmDo('+i+',0)">再做一次</button><button class="btn l" onclick="fmM()">返回小肌肉</button></p>';
   burst($('fm').querySelector('.big'),24);say('你做到喇，好叻！');toast('🏅 完成：'+x.e+' '+x.n);return}
- var s=x.s[j];
+ var s=x.s[j];var _sp=window.FMPIC?window.FMPIC(x.k,s[0],'','topimg'):s[0];if(_sp!==s[0])s=[_sp,s[1],s[2],s[3],s[4],s[5]];
  $('fm').innerHTML='<div class="bar"><button class="btn l" onclick="fmT('+i+')">← 返回</button><span class="sub">'+x.n+'　'+(j+1)+' / '+x.s.length+'</span></div>'+
   '<div class="dots">'+x.s.map(function(q,k){return '<i class="'+(k<j?'dn':k===j?'on':'')+'"></i>'}).join('')+'</div>'+
   '<div class="sc"><div class="stage">'+stageH(s)+'</div></div><div class="dtx">'+s[4]+'</div>'+
@@ -1318,11 +1318,27 @@ function jobPic(name,emoji){var f=JOBIMG[name];if(!f)return emoji;if(JOBB&&JOBB[
 function jobLoad(){if(JOBLOAD)return;JOBLOAD=1;fetch('jobs-img.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){JOBB=j;JOBLOAD=2;jobSwap()}).catch(function(){JOBLOAD=2})}
 function jobSwap(){if(!JOBB)return;var els=document.querySelectorAll('.jobpic[data-job]');for(var i=0;i<els.length;i++){var f=els[i].getAttribute('data-job');if(JOBB[f])els[i].innerHTML=jobImgHtml(f,els[i].getAttribute('data-name')||'')}}
 window.JOBPIC=jobPic;window.JOBHAS=function(n){return !!JOBIMG[n]};window.JOBSWAP=jobSwap;
+/* v2.49：主題／家庭／EN2／FM 圖（topics-img.json）＋成語插圖（idioms-img.json）base64 bundle 懶載入；未載入／載入失敗 fallback 返 emoji（成語：未載入唔顯示圖，頁面同現行一樣） */
+var TOPIMG={'vocab|圍圈時間':'vocab-circle-time','vocab|儲物格':'vocab-cubby','vocab|分享時間':'vocab-show-tell','vocab|排隊':'vocab-line-up','phrase|我需要休息一下。':'phrase-break','plant|根':'plant-root','plant|種子':'plant-seed','fest|國殤紀念日':'fest-poppy','fest|橙衫日':'fest-orange-shirt','v221|body|肚子':'body-tummy','v221|body|頭':'body-head','v221|community|圖書館':'community-library','v221|community|郵局':'community-post-office','v221|community|消防局':'community-fire-station','v221|community|超市':'community-supermarket','v221|family|哥哥':'fam-gege','v221|family|弟弟':'fam-didi','v221|family|姐姐':'fam-jiejie','v221|family|妹妹':'fam-meimei','v221|family|叔叔':'fam-shushu','v221|family|舅舅':'fam-jiujiu','v221|family|姑姑':'fam-gugu','v221|family|姨姨':'fam-yiyi','v221|family|爺爺':'fam-yeye','v221|family|外公':'fam-waigong','v221|family|奶奶':'fam-nainai','v221|family|外婆':'fam-waipo','en2|gold':'en2-gold','en2|silver':'en2-silver','en2|peach':'en2-peach','en2|violet':'en2-violet','en2|hair':'en2-hair','en2|face':'en2-face','en2|stairs':'en2-stairs','en2|kitchen':'en2-kitchen','en2|sky':'en2-sky','en2|jump':'en2-jump','en2|finger':'en2-finger','fm|pegs|📎':'fm-pegs','fm|clay|🟠':'fm-clay'};
+var TOPB=null,TOPLOAD=0;
+function topImgHtml(f,alt,cls){return '<img class="'+(cls||'topimg')+'" src="data:image/webp;base64,'+TOPB[f]+'" alt="'+(alt||'')+'">'}
+function topPic(key,emoji,alt,cls){var f=TOPIMG[key];if(!f)return emoji;cls=cls||'topimg';if(TOPB&&TOPB[f])return topImgHtml(f,alt,cls);topLoad();return '<span class="topicpic" data-top="'+f+'" data-alt="'+(alt||'')+'" data-cls="'+cls+'">'+emoji+'</span>'}
+function topLoad(){if(TOPLOAD)return;TOPLOAD=1;fetch('topics-img.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){TOPB=j;TOPLOAD=2;topSwap()}).catch(function(){TOPLOAD=2})}
+function topSwap(){if(!TOPB)return;var els=document.querySelectorAll('.topicpic[data-top]');for(var i=0;i<els.length;i++){var f=els[i].getAttribute('data-top');if(TOPB[f])els[i].innerHTML=topImgHtml(f,els[i].getAttribute('data-alt')||'',els[i].getAttribute('data-cls')||'topimg')}}
+function bigPic(tk,name,emoji){if(JOBIMG[name])return jobPic(name,emoji);var key=tk+'|'+name;if(TOPIMG[key])return topPic(key,emoji,name,'jobimg');return emoji}
+window.TOPPIC=topPic;window.TOPHAS=function(k){return !!TOPIMG[k]};
+window.FMPIC=function(k,em,alt,cls){var key='fm|'+k+'|'+em;if(TOPIMG[key])return topPic(key,em,alt,cls);return em};
+var IDIMG={'七手八腳':'qi-shou-ba-jiao','一石二鳥':'yi-shi-er-niao','七上八下':'qi-shang-ba-xia','十年樹木':'shi-nian-shu-mu','百年樹人':'bai-nian-shu-ren','風和日麗':'feng-he-ri-li','九牛一毛':'jiu-niu-yi-mao','五光十色':'wu-guang-shi-se','心想事成':'xin-xiang-shi-cheng','春暖花開':'chun-nuan-hua-kai','花好月圓':'hua-hao-yue-yuan','一目了然':'yi-mu-liao-ran','三思而行':'san-si-er-xing','守口如瓶':'shou-kou-ru-ping','百發百中':'bai-fa-bai-zhong','一心一意':'yi-xin-yi-yi','三心二意':'san-xin-er-yi','十全十美':'shi-quan-shi-mei','萬事如意':'wan-shi-ru-yi','一馬當先':'yi-ma-dang-xian','指鹿為馬':'zhi-lu-wei-ma','一日千里':'yi-ri-qian-li','八仙過海':'ba-xian-guo-hai','狐假虎威':'hu-jia-hu-wei','六六大順':'liu-liu-da-shun','一言為定':'yi-yan-wei-ding','大吉大利':'da-ji-da-li','一帆風順':'yi-fan-feng-shun','守株待兔':'shou-zhu-dai-tu','愚公移山':'yu-gong-yi-shan','一知半解':'yi-zhi-ban-jie','六神無主':'liu-shen-wu-zhu','刻舟求劍':'ke-zhou-qiu-jian','十拿九穩':'shi-na-jiu-wen','對牛彈琴':'dui-niu-tan-qin','拔苗助長':'ba-miao-zhu-zhang','月明風清':'yue-ming-feng-qing','畫龍點睛':'hua-long-dian-jing','精衛填海':'jing-wei-tian-hai','胸有成竹':'xiong-you-cheng-zhu','雞犬不寧':'ji-quan-bu-ning','龍馬精神':'long-ma-jing-shen','五湖四海':'wu-hu-si-hai'};
+var IDB=null,IDLOAD=0;
+function idiomPic(it){var f=IDIMG[it.idiom];if(!f)return '';if(IDB&&IDB[f])return '<img class="idiomimg" src="data:image/webp;base64,'+IDB[f]+'" alt="'+it.idiom+'">';idiomLoad();return '<span class="idiompic" data-idiom="'+f+'" data-alt="'+it.idiom+'"></span>'}
+function idiomLoad(){if(IDLOAD)return;IDLOAD=1;fetch('idioms-img.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){IDB=j;IDLOAD=2;idiomSwap()}).catch(function(){IDLOAD=2})}
+function idiomSwap(){if(!IDB)return;var els=document.querySelectorAll('.idiompic[data-idiom]');for(var i=0;i<els.length;i++){var f=els[i].getAttribute('data-idiom');if(IDB[f]){var im=document.createElement('img');im.className='idiomimg';im.src='data:image/webp;base64,'+IDB[f];im.alt=els[i].getAttribute('data-alt')||'';els[i].replaceWith(im)}}}
+window.IDPIC=idiomPic;
 function mk(h,a,wr,o){var q={h:h,o:[a].concat(wr),a:0};for(var k in (o||{}))q[k]=o[k];return q}
-function autoQ(t,mode){var pool=t.c,list=sh(pool).slice(0,Math.min(10,pool.length));
+function autoQ(t,mode){var _tk='';for(var _kk in TP){if(TP[_kk]===t){_tk=_kk;break}}var pool=t.c,list=sh(pool).slice(0,Math.min(10,pool.length));
  return list.map(function(x,i){var oth=sh(pool.filter(function(y){return y!==x})).slice(0,2);
   if(x[2]&&(mode==='E'||(mode==='e'&&i%2===0)))return mk('<div class="nen" style="font-size:34px">'+x[2]+'</div><p class="sub">這是什麼意思？</p>',x[0]+' '+x[1],oth.map(function(y){return y[0]+' '+y[1]}),{sp:[x[2],'e']});
-  return mk('<div class="nbig">'+jobPic(x[1],x[0])+'</div><p class="nt">這是什麼？</p>',x[1],oth.map(function(y){return y[1]}),{sp:['這是什麼？','z']});
+  return mk('<div class="nbig">'+bigPic(_tk,x[1],x[0])+'</div><p class="nt">這是什麼？</p>',x[1],oth.map(function(y){return y[1]}),{sp:['這是什麼？','z']});
  })}
 function tfQ(L){return sh(L).slice(0,10).map(function(x){return {h:'<div style="font-size:56px">'+x[0]+'</div><p class="nt" style="font-size:20px">'+x[1]+'</p>',o:['✅ 對','❌ 不對'],a:x[2]?0:1,fix:1,why:x[3],sp:[x[1],'z'],cols:2}})}
 function sortQ(S){return sh(S.items).slice(0,10).map(function(x){return {h:'<div class="nbig">'+x[0]+'</div><p class="nt" style="font-size:22px">'+x[1]+'</p>',o:S.bins.map(function(b){return sp(b[0])+'<br>'+b[1]}),ax:S.bins[x[2]][1],a:x[2],fix:1,cols:S.bins.length>3?2:S.bins.length,sp:[x[1].replace(/^[A-Za-z0-9 ]+/,'')||x[1],'z']}})}
@@ -1369,7 +1385,7 @@ function go(k){clr();show('nw');var t=TP[k],m=[];
  put(bar('NW.hub()',t.e+' '+t.n)+'<div class="big"><div class="nbig">'+t.e+'</div><h2>'+t.n+'</h2><p class="sub">'+t.i+'</p></div>'+m.map(function(x){return '<button class="btn wide" onclick="'+x[1]+'">'+x[0]+'</button>'}).join(''))}
 function qz(k,kind){var t=TP[k],g=kind==='auto'?function(){return autoQ(t,t.aq)}:kind==='q'?t.q:kind==='tf'?function(){return tfQ(t.tf)}:function(){return sortQ(t.s)};qStart(k,g,"NW.go('"+k+"')")}
 function cards(k,i){clr();var t=TP[k],c=t.c,x=c[i],zt=(x[5]==='z'&&x[4])||x[1],et=(x[5]==='e'&&x[4])||x[2],rh=!!x[4];
- put(bar("NW.go('"+k+"')",(i+1)+' / '+c.length)+'<div class="big"><div class="nbig">'+jobPic(x[1],x[0])+'</div><div class="nt">'+x[1]+'</div>'+(x[2]?'<div class="nen">'+x[2]+'</div>':'')+'<div style="margin-top:8px">'+(et?'<button class="btn" onclick="NW.sp(\''+k+'\','+i+',\'e\')">🔊 '+(rh?'唸出來':'English')+'</button>':'')+((rh&&x[5]==='e')?'':'<button class="btn g" onclick="NW.sp(\''+k+'\','+i+',\'z\')">🔊 '+(rh?'唸出來':'中文')+'</button>')+'</div></div>'+(x[3]?'<div class="story">'+(rh?'':'💡 ')+x[3]+'</div>':'')+'<p style="text-align:center"><button class="btn l" onclick="NW.cards(\''+k+'\','+((i+c.length-1)%c.length)+')">← 上一個</button><button class="btn l" onclick="NW.cards(\''+k+'\','+((i+1)%c.length)+')">下一個 →</button></p>');
+ put(bar("NW.go('"+k+"')",(i+1)+' / '+c.length)+'<div class="big"><div class="nbig">'+bigPic(k,x[1],x[0])+'</div><div class="nt">'+x[1]+'</div>'+(x[2]?'<div class="nen">'+x[2]+'</div>':'')+'<div style="margin-top:8px">'+(et?'<button class="btn" onclick="NW.sp(\''+k+'\','+i+',\'e\')">🔊 '+(rh?'唸出來':'English')+'</button>':'')+((rh&&x[5]==='e')?'':'<button class="btn g" onclick="NW.sp(\''+k+'\','+i+',\'z\')">🔊 '+(rh?'唸出來':'中文')+'</button>')+'</div></div>'+(x[3]?'<div class="story">'+(rh?'':'💡 ')+x[3]+'</div>':'')+'<p style="text-align:center"><button class="btn l" onclick="NW.cards(\''+k+'\','+((i+c.length-1)%c.length)+')">← 上一個</button><button class="btn l" onclick="NW.cards(\''+k+'\','+((i+1)%c.length)+')">下一個 →</button></p>');
  if(i===c.length-1)mark(k);
  if(!rh)T(function(){if(x[2])en(x[2]);else zhs(x[1])},250)}
 
@@ -8018,26 +8034,32 @@ function cardShell221(key,i,total,inner,sayZh,sayEn){
     +'<p><button class="btn" onclick="'+sayZh+'">🔊 中文</button> <button class="btn" onclick="'+sayEn+'">🔊 English</button></p>'
     +'<p><button class="btn l" onclick="V221.topicCards('+sq221(key)+','+((i+total-1)%total)+')">← 上一個</button> <button class="btn l" onclick="V221.topicCards('+sq221(key)+','+((i+1)%total)+')">下一個 →</button></p></div>';
 }
+function cardPic221(key,card){
+  var name=key==='community'?(card.place_zh||''):(card.zh||'');
+  var k2='v221|'+key+'|'+name;
+  if(window.TOPHAS&&window.TOPHAS(k2))return window.TOPPIC(k2,card.emoji,name,'topimg');
+  return card.emoji;
+}
 function topicCards221(key,i){
   var t=topicKey221(key);if(!t)return;
   _V221page={kind:'cards',key:key,i:i};
   var n=t.cards.length,card=t.cards[i],inner='';
   if(key==='senses'){
-    inner='<div style="font-size:72px">'+card.emoji+'</div><h2>'+charSpans221(card.zh)+'</h2>'
+    inner='<div style="font-size:72px">'+cardPic221(key,card)+'</div><h2>'+charSpans221(card.zh)+'</h2>'
       +'<p>'+charSpans221(card.action_zh)+'</p><p class="sub">'+esc221(card.action_en)+'</p>'
       +'<p>'+charSpans221(card.example_zh)+'</p><p class="sub">'+esc221(card.example_en)+'</p>';
   }else if(key==='body'){
-    inner='<div style="font-size:72px">'+card.emoji+'</div><h2>'+charSpans221(card.zh)+'</h2>'
+    inner='<div style="font-size:72px">'+cardPic221(key,card)+'</div><h2>'+charSpans221(card.zh)+'</h2>'
       +'<p>'+charSpans221(card.example_zh)+'</p><p class="sub">'+esc221(card.example_en)+'</p>';
   }else if(key==='community'){
-    inner='<div style="font-size:72px">'+card.emoji+'</div><h2>'+charSpans221(card.place_zh)+'</h2>'
+    inner='<div style="font-size:72px">'+cardPic221(key,card)+'</div><h2>'+charSpans221(card.place_zh)+'</h2>'
       +'<p>'+esc221(card.helper_zh)+' <span class="sub">（'+esc221(card.helper_en)+'）</span></p>'
       +'<p>'+charSpans221(card.what_zh)+'</p><p class="sub">'+esc221(card.what_en)+'</p>';
   }else if(key==='transport'){
-    inner='<div style="font-size:72px">'+card.emoji+'</div><h2>'+charSpans221(card.zh)+'</h2>'
+    inner='<div style="font-size:72px">'+cardPic221(key,card)+'</div><h2>'+charSpans221(card.zh)+'</h2>'
       +'<p>'+charSpans221(card.example_zh)+'</p><p class="sub">'+esc221(card.example_en)+'</p>';
   }else if(key==='family'){
-    inner='<div style="font-size:72px">'+card.emoji+'</div><h2>'+charSpans221(card.zh)+'</h2>'
+    inner='<div style="font-size:72px">'+cardPic221(key,card)+'</div><h2>'+charSpans221(card.zh)+'</h2>'
       +'<p>'+esc221(card.relation)+' <span class="sub">（'+esc221(card.relation_en)+'）</span></p>'
       +'<p>'+charSpans221(card.sentence)+'</p><p class="sub">'+esc221(card.sentence_en)+'</p>';
   }
@@ -8195,11 +8217,18 @@ function commHelperPic221(it){
   }
   return '<span class="em">'+esc221(it.he||'')+'</span>';
 }
+function commPlacePic221(it){
+  if(window.TOPPIC&&window.TOPHAS){
+    var key='v221|community|'+(it.place_zh||'');
+    if(window.TOPHAS(key))return '<span class="em">'+window.TOPPIC(key,it.pe||'',it.place_zh,'topimg-mg')+'</span>';
+  }
+  return '<span class="em">'+esc221(it.pe||'')+'</span>';
+}
 function commRender221(){
   var t=TOPICS221.community;
   var pl=COMM221.places.map(function(it,i){
     var done=COMM221.matched[it.answer];
-    return '<button class="mg'+(done?' ok':'')+'" data-p="'+i+'" onclick="V221.commPick(0,'+i+',this)"'+(done?' disabled':'')+'><span class="em">'+esc221(it.pe||'')+'</span>'+esc221(it.place_zh)+'</button>';
+    return '<button class="mg'+(done?' ok':'')+'" data-p="'+i+'" onclick="V221.commPick(0,'+i+',this)"'+(done?' disabled':'')+'>'+commPlacePic221(it)+esc221(it.place_zh)+'</button>';
   }).join('');
   var hp=COMM221.helpers.map(function(it,i){
     var done=COMM221.matched[it.answer];
@@ -17008,6 +17037,7 @@ function CYdetailPage(i){
   var it=CY_DATA[i]; if(!it) return;
   CY._page={kind:'detail',arg:i};
   var h='';
+  if(window.IDPIC)h+=window.IDPIC(it);
   if(CYlearned(it)) h+='<p class="sub">⭐ '+tCY('呢四隻字你都學過啦，好叻！','You have learned all four characters — well done!')+'</p>';
   /* 四隻大字：撳得開字卡，下面係讀音 */
   h+='<div style="display:flex;gap:8px;justify-content:center;text-align:center;margin:10px 0">';
@@ -17149,14 +17179,15 @@ function EN2_M(){show('sj');var h=(typeof sbar==='function')?sbar('e'):'<div cla
  $('sj').innerHTML=h+g;EN2_S.p=-1}
 
 /* 主題頁：生字 grid（跟 sjM「撳一個睇吓、學吓」寫法） */
+function en2Pic(w,cls){if(window.TOPPIC&&window.TOPHAS){var key='en2|'+w[0];if(window.TOPHAS(key))return window.TOPPIC(key,w[1],w[0],cls)}return w[1]}
 function EN2_T(ti){EN2_S.t=ti;show('sj');var t=EN2_TOPICS[ti];
  var g='<div class="bar"><button class="btn l" onclick="EN2_M()">← 返回</button><span class="sub">'+t.zh+' '+t.en+'（'+t.w.length+' 個）</span></div><h3 class="sec">'+t.emoji+' '+t.zh+' '+t.en+'</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">';
- t.w.forEach(function(wi){var w=EN2_LW[wi];g+='<button class="cell" onclick="EN2_W('+wi+')"><span style="font-size:34px;display:block">'+w[1]+'</span>'+w[0]+'<br><span class="sub">'+EN2_ZH[w[0]]+'</span></button>'});
+ t.w.forEach(function(wi){var w=EN2_LW[wi];g+='<button class="cell" onclick="EN2_W('+wi+')"><span style="font-size:34px;display:block">'+en2Pic(w,'topimg-s')+'</span>'+w[0]+'<br><span class="sub">'+EN2_ZH[w[0]]+'</span></button>'});
  g+='</div>';$('sj').innerHTML=g}
 
 /* 生字詳情頁：跟 sjL 嘅 'w' 分支（大圖、逐個字母讀、英／中發音、上／下一個） */
 function EN2_W(wi){EN2_S.w=wi;var t=EN2_TOPICS[EN2_S.t],pos=t.w.indexOf(wi),n=t.w.length,w=EN2_LW[wi],zh=EN2_ZH[w[0]];
- var h='<div style="font-size:100px">'+w[1]+'</div><div>'+w[0].split('').map(function(ch,i){return ch==' '?' ':'<button class="zt" style="width:56px;height:64px;font:700 32px sans-serif" onclick="EN2_sayCh('+i+')">'+ch+'</button>'}).join('')+'</div><h2>'+zh+'</h2><button class="btn" onclick="EN2_sayW()">🔊 聽英文</button><button class="btn l" onclick="EN2_sayZ()">🔊 聽中文</button><p class="sub">撳字母，聽每個字母點讀</p>';
+ var h='<div style="font-size:100px">'+en2Pic(w,'topimg')+'</div><div>'+w[0].split('').map(function(ch,i){return ch==' '?' ':'<button class="zt" style="width:56px;height:64px;font:700 32px sans-serif" onclick="EN2_sayCh('+i+')">'+ch+'</button>'}).join('')+'</div><h2>'+zh+'</h2><button class="btn" onclick="EN2_sayW()">🔊 聽英文</button><button class="btn l" onclick="EN2_sayZ()">🔊 聽中文</button><p class="sub">撳字母，聽每個字母點讀</p>';
  $('sj').innerHTML='<div class="bar"><button class="btn l" onclick="EN2_T('+EN2_S.t+')">← 返回</button><span class="sub">'+(pos+1)+' / '+n+'</span></div><div class="big">'+h+'</div><p><button class="btn l" onclick="EN2_W('+t.w[(pos+n-1)%n]+')">← 上一個</button><button class="btn l" onclick="EN2_W('+t.w[(pos+1)%n]+')">下一個 →</button></p>';
  spk(w[0],'en')}
 
