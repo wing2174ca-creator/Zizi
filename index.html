@@ -8403,7 +8403,7 @@ function renderTips221(){
 /* ---------- 11. 十格板（數學 tab；sjM 抄寫覆蓋，見下面；獨立 renderer 喺 #sj） ---------- */
 /* sjM 覆蓋：整份抄 v2.20 嗰個 sjM（v2.20 已經抄咗原檔 v2.8 嘅 sjM），只係喺「🎯 挑戰」掣後面加一個「🔢 十格板」掣（數學 tab 先顯示）。
    唔改 v2.20-append.js——v2.21 自己持有呢份 sjM 抄本（window.sjM 指去呢度），v2.20 嗰份保留喺檔入面，萬一要回滾只係換返一行。 */
-window.sjM=function(){SJ.q=null;SJ.tk=(SJ.tk||0)+1;show('sj');var m=SJ.sub=='m';SJ.L=lessons();$('sj').innerHTML=sbar(SJ.sub)+'<div>'+SL.map(function(l){return '<button class="btn'+(SJ.lv==l[0]?'':' l')+'" onclick="SJ.lv=\''+l[0]+'\';sjM()">'+l[1]+'</button>'}).join('')+'</div><p class="sub">'+SD[RK[SJ.lv]]+'</p><button class="btn" onclick="sjS(SJ.sub)">🎯 挑戰（10 題）</button>'+(m?'<button class="btn" onclick="V221.tenFrame()">🔢 十格板</button>':'')+'<h3 class="sec">撳一個睇吓、學吓</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'+(function(){var pg='';return SJ.L.map(function(x,i){var h='';if(x.g&&x.g!==pg){pg=x.g;h='<div class="sub" style="grid-column:1/-1;font-weight:700">'+x.g+'</div>'}return h+'<button class="cell" onclick="sjL('+i+')">'+cl(x)+'</button>'}).join('')})()+'</div>'+(m?MTH6_entryHTML():'')}
+window.sjM=function(){SJ.q=null;SJ.tk=(SJ.tk||0)+1;show('sj');var m=SJ.sub=='m';SJ.L=lessons();$('sj').innerHTML=sbar(SJ.sub)+'<div>'+SL.map(function(l){return '<button class="btn'+(SJ.lv==l[0]?'':' l')+'" onclick="SJ.lv=\''+l[0]+'\';sjM()">'+l[1]+'</button>'}).join('')+'</div><p class="sub">'+SD[RK[SJ.lv]]+'</p><button class="btn" onclick="sjS(SJ.sub)">🎯 挑戰（10 題）</button>'+(m?'<button class="btn" onclick="V221.tenFrame()">🔢 十格板</button>':'')+'<h3 class="sec">撳一個睇吓、學吓</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'+(function(){var pg='';return SJ.L.map(function(x,i){var h='';if(x.g&&x.g!==pg){pg=x.g;h='<div class="sub" style="grid-column:1/-1;font-weight:700">'+x.g+'</div>'}return h+'<button class="cell" onclick="sjL('+i+')">'+cl(x)+'</button>'}).join('')})()+'</div>'+(m?MTH6_entryHTML():'')+(SJ.sub=='e'?EN2_entryHTML():'')}
 var TF221={qs:[],qi:0,qs_:0,filled:0,firstTry:true,lock:false};
 function tenFrame221(){
   var A=shuffle221([2,3,4,5,6,7,8,9,10]);
@@ -17053,6 +17053,19 @@ var EN2_S={t:0,w:0,p:0};
 window.EN2_DATA={LW:EN2_LW,ZH:EN2_ZH,TOPICS:EN2_TOPICS,PATTERNS:EN2_PAT};
 
 /* 章節首頁：主題一覽（跟 sjM 嘅 grid＋分組標題寫法） */
+/* 入口掣：掛喺 sjM 英文頁尾（照 MTH6_entryHTML / MTH6_T 寫法，英文頁先出） */
+function EN2_TX(zh, en){
+  var eb=0; try{ eb=(typeof EB!=='undefined')?EB:0; }catch(e){ eb=0; }
+  if(eb===2) return en;
+  if(eb===1) return zh+' <span style="font-size:13px;font-weight:400;color:var(--acc2)">· '+en+'</span>';
+  return zh;
+}
+function EN2_entryHTML(){
+  return '<div style="margin-top:12px"><p class="sub">'
+    +EN2_TX('升小學之後繼續玩：', 'For older kids (Primary):')+'</p>'
+    +'<button class="btn" onclick="EN2_M()">🎓 '
+    +EN2_TX('小學英文', 'Primary English')+'</button></div>';
+}
 function EN2_M(){show('sj');var h=(typeof sbar==='function')?sbar('e'):'<div class="bar"><button class="btn l" onclick="show(\'home\')">← 首頁</button></div>';
  var g='<h2>🔠 英文生字 English Words</h2><p class="sub">揀一個主題，撳生字睇吓、聽吓點讀。</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">';
  EN2_TOPICS.forEach(function(t,i){g+='<button class="cell" onclick="EN2_T('+i+')"><span style="font-size:34px;display:block">'+t.emoji+'</span>'+t.zh+'<br><span class="sub">'+t.en+'</span></button>'});
