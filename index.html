@@ -165,7 +165,7 @@ h1{font-size:24px;margin:6px 0 2px}
 /* ===== v3 ===== */
 .eq.sm .p b{font-size:46px}.eq.sm .op{font-size:26px}.eq.sm{gap:4px}
 .rh{border-left-color:var(--acc)}
-.gm{display:flex;gap:14px;align-items:flex-start}.mc{display:flex;flex-direction:column;gap:10px;flex:1}.mcl{text-align:center;font-weight:700;font-size:17px;color:#234}.mg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:88px;padding:10px 6px;font:inherit;font-size:19px;font-weight:700;color:#234;background:#fff;border:3px solid #d7dee8;border-radius:16px;cursor:pointer}.mg .em{font-size:34px;line-height:1.15}.mg.on{border-color:#f5a623;background:#fff3d1}.mg.ok{border-color:#39a852;background:#e1f5e4;opacity:.8;cursor:default}.mg.bad{border-color:#e5484d;background:#fde7e7}.mg:disabled{cursor:default}
+.gm{display:flex;gap:14px;align-items:flex-start}.mc{display:flex;flex-direction:column;gap:10px;flex:1}.mcl{text-align:center;font-weight:700;font-size:17px;color:#234}.mg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:88px;padding:10px 6px;font:inherit;font-size:19px;font-weight:700;color:#234;background:#fff;border:3px solid #d7dee8;border-radius:16px;cursor:pointer}.mg .em{font-size:34px;line-height:1.15}.mg .em img.jobimg{height:46px;width:auto;border-radius:10px;vertical-align:middle}.mg .em.pair img.jobimg{height:38px;margin:0 2px}.mg.on{border-color:#f5a623;background:#fff3d1}.mg.ok{border-color:#39a852;background:#e1f5e4;opacity:.8;cursor:default}.mg.bad{border-color:#e5484d;background:#fde7e7}.mg:disabled{cursor:default}
 .mb{border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:6px;transition:transform .2s}
 .mb.em{font-size:44px;line-height:1.3}.mb.ch{font:700 44px/1.3 "Kaiti TC","BiauKai","DFKai-SB","KaiTi",serif}
 .mb.sel{border-color:var(--acc);transform:scale(1.06);background:#fff1e0}
@@ -182,7 +182,7 @@ h1{font-size:24px;margin:6px 0 2px}
 #nw .nopt.ok{border-color:var(--ok);background:#d9f5df;color:#14501f}
 #nw .nopt.no{border-color:var(--no);background:#fde0de;color:#6b1713;animation:v-shake .4s}
 #nw .nopt:disabled{opacity:1}
-#nw .nbig{font-size:84px;line-height:1.15}
+#nw .nbig{font-size:84px;line-height:1.15} #nw .nbig img.jobimg{width:176px;max-width:64vw;height:auto;border-radius:20px;vertical-align:middle}
 #nw .nt{font:700 28px/1.3 "PingFang HK","Noto Sans HK","Microsoft JhengHei",sans-serif;margin:4px 0}
 #nw .nen{font-size:24px;font-weight:700;color:var(--acc)}
 #nw .nmsg{text-align:center;font-weight:700;min-height:52px;margin:6px 0}
@@ -1237,7 +1237,7 @@ function fmt(c){return c<100?c+'¢':'$'+(c/100).toFixed(2)}
 
 var host=document.createElement('div');host.id='nw';host.className='hide';
 document.body.insertBefore(host,document.getElementById('toast'));
-function put(h){host.innerHTML=h;window.scrollTo(0,0)}
+function put(h){host.innerHTML=h;jobSwap();window.scrollTo(0,0)}
 function bar(back,sub){return '<div class="bar"><button class="btn l" onclick="'+back+'">← 返回</button><span class="sub">'+(sub||'')+'</span></div>'}
 function sp(x){return '<span style="font-size:32px">'+x+'</span>'}
 
@@ -1310,11 +1310,19 @@ anthem:{g:'g',e:'🎵',n:'國歌 O Canada',i:'O Canada 是加拿大的國歌。�
 };
 
 /* ---------------- 共用：選擇題引擎 ---------------- */
+/* v2.48：社區人物職業畫圖（jobs-img.json base64 bundle 懶載入；未載入／載入失敗自動 fallback 返 emoji） */
+var JOBIMG={'醫生':'doctor','護士':'nurse','救護員':'paramedic','牙醫':'dentist','郵差':'mail','校車司機':'busdriver','圖書館員':'librarian','店員':'shop','消防員':'firefighter','警察':'police','老師':'teacher'};
+var JOBB=null,JOBLOAD=0;
+function jobImgHtml(f,name){return '<img class="jobimg" src="data:image/webp;base64,'+JOBB[f]+'" alt="'+name+'">'}
+function jobPic(name,emoji){var f=JOBIMG[name];if(!f)return emoji;if(JOBB&&JOBB[f])return jobImgHtml(f,name);jobLoad();return '<span class="jobpic" data-job="'+f+'" data-name="'+name+'">'+emoji+'</span>'}
+function jobLoad(){if(JOBLOAD)return;JOBLOAD=1;fetch('jobs-img.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){JOBB=j;JOBLOAD=2;jobSwap()}).catch(function(){JOBLOAD=2})}
+function jobSwap(){if(!JOBB)return;var els=document.querySelectorAll('.jobpic[data-job]');for(var i=0;i<els.length;i++){var f=els[i].getAttribute('data-job');if(JOBB[f])els[i].innerHTML=jobImgHtml(f,els[i].getAttribute('data-name')||'')}}
+window.JOBPIC=jobPic;window.JOBHAS=function(n){return !!JOBIMG[n]};window.JOBSWAP=jobSwap;
 function mk(h,a,wr,o){var q={h:h,o:[a].concat(wr),a:0};for(var k in (o||{}))q[k]=o[k];return q}
 function autoQ(t,mode){var pool=t.c,list=sh(pool).slice(0,Math.min(10,pool.length));
  return list.map(function(x,i){var oth=sh(pool.filter(function(y){return y!==x})).slice(0,2);
   if(x[2]&&(mode==='E'||(mode==='e'&&i%2===0)))return mk('<div class="nen" style="font-size:34px">'+x[2]+'</div><p class="sub">這是什麼意思？</p>',x[0]+' '+x[1],oth.map(function(y){return y[0]+' '+y[1]}),{sp:[x[2],'e']});
-  return mk('<div class="nbig">'+x[0]+'</div><p class="nt">這是什麼？</p>',x[1],oth.map(function(y){return y[1]}),{sp:['這是什麼？','z']});
+  return mk('<div class="nbig">'+jobPic(x[1],x[0])+'</div><p class="nt">這是什麼？</p>',x[1],oth.map(function(y){return y[1]}),{sp:['這是什麼？','z']});
  })}
 function tfQ(L){return sh(L).slice(0,10).map(function(x){return {h:'<div style="font-size:56px">'+x[0]+'</div><p class="nt" style="font-size:20px">'+x[1]+'</p>',o:['✅ 對','❌ 不對'],a:x[2]?0:1,fix:1,why:x[3],sp:[x[1],'z'],cols:2}})}
 function sortQ(S){return sh(S.items).slice(0,10).map(function(x){return {h:'<div class="nbig">'+x[0]+'</div><p class="nt" style="font-size:22px">'+x[1]+'</p>',o:S.bins.map(function(b){return sp(b[0])+'<br>'+b[1]}),ax:S.bins[x[2]][1],a:x[2],fix:1,cols:S.bins.length>3?2:S.bins.length,sp:[x[1].replace(/^[A-Za-z0-9 ]+/,'')||x[1],'z']}})}
@@ -1361,7 +1369,7 @@ function go(k){clr();show('nw');var t=TP[k],m=[];
  put(bar('NW.hub()',t.e+' '+t.n)+'<div class="big"><div class="nbig">'+t.e+'</div><h2>'+t.n+'</h2><p class="sub">'+t.i+'</p></div>'+m.map(function(x){return '<button class="btn wide" onclick="'+x[1]+'">'+x[0]+'</button>'}).join(''))}
 function qz(k,kind){var t=TP[k],g=kind==='auto'?function(){return autoQ(t,t.aq)}:kind==='q'?t.q:kind==='tf'?function(){return tfQ(t.tf)}:function(){return sortQ(t.s)};qStart(k,g,"NW.go('"+k+"')")}
 function cards(k,i){clr();var t=TP[k],c=t.c,x=c[i],zt=(x[5]==='z'&&x[4])||x[1],et=(x[5]==='e'&&x[4])||x[2],rh=!!x[4];
- put(bar("NW.go('"+k+"')",(i+1)+' / '+c.length)+'<div class="big"><div class="nbig">'+x[0]+'</div><div class="nt">'+x[1]+'</div>'+(x[2]?'<div class="nen">'+x[2]+'</div>':'')+'<div style="margin-top:8px">'+(et?'<button class="btn" onclick="NW.sp(\''+k+'\','+i+',\'e\')">🔊 '+(rh?'唸出來':'English')+'</button>':'')+((rh&&x[5]==='e')?'':'<button class="btn g" onclick="NW.sp(\''+k+'\','+i+',\'z\')">🔊 '+(rh?'唸出來':'中文')+'</button>')+'</div></div>'+(x[3]?'<div class="story">'+(rh?'':'💡 ')+x[3]+'</div>':'')+'<p style="text-align:center"><button class="btn l" onclick="NW.cards(\''+k+'\','+((i+c.length-1)%c.length)+')">← 上一個</button><button class="btn l" onclick="NW.cards(\''+k+'\','+((i+1)%c.length)+')">下一個 →</button></p>');
+ put(bar("NW.go('"+k+"')",(i+1)+' / '+c.length)+'<div class="big"><div class="nbig">'+jobPic(x[1],x[0])+'</div><div class="nt">'+x[1]+'</div>'+(x[2]?'<div class="nen">'+x[2]+'</div>':'')+'<div style="margin-top:8px">'+(et?'<button class="btn" onclick="NW.sp(\''+k+'\','+i+',\'e\')">🔊 '+(rh?'唸出來':'English')+'</button>':'')+((rh&&x[5]==='e')?'':'<button class="btn g" onclick="NW.sp(\''+k+'\','+i+',\'z\')">🔊 '+(rh?'唸出來':'中文')+'</button>')+'</div></div>'+(x[3]?'<div class="story">'+(rh?'':'💡 ')+x[3]+'</div>':'')+'<p style="text-align:center"><button class="btn l" onclick="NW.cards(\''+k+'\','+((i+c.length-1)%c.length)+')">← 上一個</button><button class="btn l" onclick="NW.cards(\''+k+'\','+((i+1)%c.length)+')">下一個 →</button></p>');
  if(i===c.length-1)mark(k);
  if(!rh)T(function(){if(x[2])en(x[2]);else zhs(x[1])},250)}
 
@@ -7896,6 +7904,7 @@ function zLock221(ok,msg){
 function nwPut221(h){
   var host=gid('nw');if(!host)return;
   host.innerHTML=h;
+  try{if(window.JOBSWAP)window.JOBSWAP();}catch(e){}
   try{if(typeof show==='function')show('nw');}catch(e){}
   try{window.scrollTo(0,0);}catch(e){}
 }
@@ -8174,6 +8183,18 @@ function commGame221(){
   _V221page={kind:'commgame',key:'community',i:0};
   commRender221();
 }
+function commHelperPic221(it){
+  if(window.JOBPIC&&window.JOBHAS){
+    var parts=(it.helper_zh||'').split('、');
+    if(parts.length===2&&JOBHAS(parts[0])&&JOBHAS(parts[1])){
+      return '<span class="em pair">'+JOBPIC(parts[0],'')+JOBPIC(parts[1],'')+'</span>';
+    }
+    if(parts.length===1&&JOBHAS(parts[0])){
+      return '<span class="em">'+JOBPIC(parts[0],it.he||'')+'</span>';
+    }
+  }
+  return '<span class="em">'+esc221(it.he||'')+'</span>';
+}
 function commRender221(){
   var t=TOPICS221.community;
   var pl=COMM221.places.map(function(it,i){
@@ -8182,7 +8203,7 @@ function commRender221(){
   }).join('');
   var hp=COMM221.helpers.map(function(it,i){
     var done=COMM221.matched[it.answer];
-    return '<button class="mg'+(done?' ok':'')+'" data-h="'+i+'" onclick="V221.commPick(1,'+i+',this)"'+(done?' disabled':'')+'><span class="em">'+esc221(it.he||'')+'</span>'+esc221(it.helper_zh)+'</button>';
+    return '<button class="mg'+(done?' ok':'')+'" data-h="'+i+'" onclick="V221.commPick(1,'+i+',this)"'+(done?' disabled':'')+'>'+commHelperPic221(it)+esc221(it.helper_zh)+'</button>';
   }).join('');
   var h=bar221("V221.topicGo('community')",'社區地方 · 啱 '+COMM221.done+' / '+COMM221.places.length)
     +'<div class="big"><p class="sub">'+t221(t.game.intro_zh,t.game.intro_en)+'</p>'
