@@ -182,7 +182,7 @@ h1{font-size:24px;margin:6px 0 2px}
 #nw .nopt.ok{border-color:var(--ok);background:#d9f5df;color:#14501f}
 #nw .nopt.no{border-color:var(--no);background:#fde0de;color:#6b1713;animation:v-shake .4s}
 #nw .nopt:disabled{opacity:1}
-#nw .nbig{font-size:84px;line-height:1.15} #nw .nbig img.jobimg{width:176px;max-width:64vw;height:auto;border-radius:20px;vertical-align:middle}img.topimg{width:160px;max-width:62vw;height:auto;border-radius:20px;vertical-align:middle}img.topimg-s{height:40px;width:auto;border-radius:8px;vertical-align:middle}.mg .em img.topimg-mg{height:46px;width:auto;border-radius:10px;vertical-align:middle}.idiomimg{display:block;width:min(430px,88vw);height:auto;margin:4px auto 12px;border-radius:18px}
+#nw .nbig{font-size:84px;line-height:1.15} #nw .nbig img.jobimg{width:176px;max-width:64vw;height:auto;border-radius:20px;vertical-align:middle}img.topimg{width:160px;max-width:62vw;height:auto;border-radius:20px;vertical-align:middle}img.topimg-s{height:40px;width:auto;border-radius:8px;vertical-align:middle}.tileimg{height:44px;width:auto;border-radius:10px;vertical-align:middle}.mg .em img.topimg-mg{height:46px;width:auto;border-radius:10px;vertical-align:middle}.idiomimg{display:block;width:min(430px,88vw);height:auto;margin:4px auto 12px;border-radius:18px}
 #nw .nt{font:700 28px/1.3 "PingFang HK","Noto Sans HK","Microsoft JhengHei",sans-serif;margin:4px 0}
 #nw .nen{font-size:24px;font-weight:700;color:var(--acc)}
 #nw .nmsg{text-align:center;font-weight:700;min-height:52px;margin:6px 0}
@@ -898,7 +898,7 @@ function hsv(){try{localStorage.setItem('hzy',JSON.stringify(HP))}catch(e){}}
 sbar=function(k){return '<div class="tabs" style="margin:6px 0">'+[['c','🀄 中文'],['e','🔠 English'],['m','🔢 數學'],['h','🧼 常識']].map(function(t){var f=t[0]=='c'?"show('home')":t[0]=='h'?"hyM()":"sjH('"+t[0]+"')";return '<button class="tab'+(t[0]==k?' on':'')+'" onclick="'+f+'">'+t[1]+'</button>'}).join('')+'</div>'};
 var HF="font:700 21px/1.3 'PingFang HK','Noto Sans HK','Microsoft JhengHei',sans-serif";
 function hyM(){show('hy');var n=HYT.filter(function(t){return HP[t.k]&&HP[t.k].ord}).length;
- $('hy').innerHTML=sbar('h')+'<h2>🧼 常識與衛生</h2><p class="sub">'+(VM==='cmn'?'生活小常識，一步一步學！　完成 ':'生活小常識，一步一步學！　完成 ')+n+' / '+HYT.length+'</p><div class="grid">'+HYT.map(function(t,i){return '<button class="cell'+(HP[t.k]&&HP[t.k].ord?' done':'')+'" onclick="hyT('+i+')"><span class="e">'+t.e+'</span><span class="c" style="'+HF+'">'+hN(t.n)+'</span></button>'}).join('')+'</div><p><button class="btn g" onclick="hyQ()">✅ '+(VM==='cmn'?'對不對':'啱定唔啱')+'</button></p>'}
+ $('hy').innerHTML=sbar('h')+'<h2>🧼 常識與衛生</h2><p class="sub">'+(VM==='cmn'?'生活小常識，一步一步學！　完成 ':'生活小常識，一步一步學！　完成 ')+n+' / '+HYT.length+'</p><div class="grid">'+HYT.map(function(t,i){return '<button class="cell'+(HP[t.k]&&HP[t.k].ord?' done':'')+'" onclick="hyT('+i+')"><span class="e">'+(window.TILEPIC?window.TILEPIC('hy|'+t.k,t.e,hN(t.n)):t.e)+'</span><span class="c" style="'+HF+'">'+hN(t.n)+'</span></button>'}).join('')+'</div><p><button class="btn g" onclick="hyQ()">✅ '+(VM==='cmn'?'對不對':'啱定唔啱')+'</button></p>'}
 function hyT(i){var t=HYT[i];show('hy');
  $('hy').innerHTML='<div class="bar"><button class="btn l" onclick="hyM()">← 返回</button><span class="sub">'+(i+1)+' / '+HYT.length+'</span></div><div class="big"><div style="font-size:64px">'+t.e+'</div><h2 style="margin:4px 0">'+hN(t.n)+'</h2></div><div class="story">💡 '+hN(t.tip)+'</div><div id="hst">'+t.s.map(function(s,j){return '<button class="hs" id="hs'+j+'" onclick="hySay('+i+','+j+')"><span class="n">'+(j+1)+'</span><span class="em">'+s[0]+'</span><span>'+hS(s)+'</span></button>'}).join('')+'</div><p style="text-align:center"><button class="btn g" onclick="hyPlay('+i+')">▶ '+(VM==='cmn'?'一步一步看':'逐步睇')+'</button><button class="btn" onclick="hyG('+i+')">🎯 '+(VM==='cmn'?'排順序':'排步驟')+'</button></p><p><button class="btn l" onclick="hyT('+((i+HYT.length-1)%HYT.length)+')">← 上一個</button><button class="btn l" onclick="hyT('+((i+1)%HYT.length)+')">下一個 →</button></p>';
  if(!HP[t.k])HP[t.k]={};if(!HP[t.k].seen){HP[t.k].seen=1;hsv()}}
@@ -1134,7 +1134,7 @@ window.fmM=function(){show('fm');var done=FM.filter(function(x){return FP[x.k]&&
  var h=sbar('f')+'<h2>✋ 小肌肉訓練</h2><p class="sub">練好手指，將來寫字、剪紙、扣鈕都更容易。每日 10 分鐘就夠！　試過 '+done+' / '+FM.length+'</p>'+
  '<div class="story">👪 家長、老師可以一齊玩：先示範，再等小朋友自己做。唔使求完美，玩得開心最重要。</div>'+
  '<h3 class="sec">🎮 用手指玩遊戲</h3><p><button class="btn g" onclick="fmTrace(0)">🖍️ 描線</button><button class="btn g" onclick="fmDots(0)">👆 點點樂</button><button class="btn g" onclick="fmSort(0)">🫘 分豆豆</button></p>';
- CATS.forEach(function(c){h+='<h3 class="sec">'+c+'</h3><div class="grid">';FM.forEach(function(x,i){if(x.c!==c)return;h+='<button class="cell'+(FP[x.k]&&FP[x.k].n?' done':'')+'" onclick="fmT('+i+')"><span class="e">'+(window.FMPIC?window.FMPIC(x.k,x.e,x.n,'topimg-s'):x.e)+'</span><span class="c" style="font:700 20px/1.3 \'PingFang HK\',\'Noto Sans HK\',sans-serif">'+x.n+'</span><span class="j">'+LVN[x.l]+'起</span></button>'});h+='</div>'});
+ CATS.forEach(function(c){h+='<h3 class="sec">'+c+'</h3><div class="grid">';FM.forEach(function(x,i){if(x.c!==c)return;h+='<button class="cell'+(FP[x.k]&&FP[x.k].n?' done':'')+'" onclick="fmT('+i+')"><span class="e">'+(window.TILEPIC?window.TILEPIC('fm|'+x.k,x.e,x.n):(window.FMPIC?window.FMPIC(x.k,x.e,x.n,'topimg-s'):x.e))+'</span><span class="c" style="font:700 20px/1.3 \'PingFang HK\',\'Noto Sans HK\',sans-serif">'+x.n+'</span><span class="j">'+LVN[x.l]+'起</span></button>'});h+='</div>'});
  $('fm').innerHTML=h};
 
 window.fmT=function(i){var x=FM[i];clr();show('fm');var n=FP[x.k]&&FP[x.k].n||0;
@@ -1334,6 +1334,14 @@ function idiomPic(it){var f=IDIMG[it.idiom];if(!f)return '';if(IDB&&IDB[f])retur
 function idiomLoad(){if(IDLOAD)return;IDLOAD=1;fetch('idioms-img.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){IDB=j;IDLOAD=2;idiomSwap()}).catch(function(){IDLOAD=2})}
 function idiomSwap(){if(!IDB)return;var els=document.querySelectorAll('.idiompic[data-idiom]');for(var i=0;i<els.length;i++){var f=els[i].getAttribute('data-idiom');if(IDB[f]){var im=document.createElement('img');im.className='idiomimg';im.src='data:image/webp;base64,'+IDB[f];im.alt=els[i].getAttribute('data-alt')||'';els[i].replaceWith(im)}}}
 window.IDPIC=idiomPic;
+/* v2.51：Hub 磚仔圖（tiles-img.json）base64 bundle 懶載入；未載入／載入失敗 fallback 返 emoji */
+var TILEIMG={'nw|dress':'nw-dress','nw|vocab':'nw-vocab','nw|phrase':'nw-phrase','nw|safety':'nw-safety','nw|recycle':'nw-recycle','nw|food':'nw-food','nw|school':'nw-school','nw|family':'nw-family','nw|transport':'nw-transport','nw|emo':'nw-emo','nw|calm':'nw-calm','nw|share':'nw-share','nw|help':'nw-helper','nw|community':'nw-community','nw|move':'nw-move','nw|mix':'nw-mix','nw|draw':'nw-draw','nw|rhythm':'nw-rhythm','nw|rhyme':'nw-rhyme','nw|anthem':'nw-anthem','nw|body':'nw-body','nw|weather':'nw-weather','nw|season':'nw-season','nw|animal':'nw-animal','nw|plant':'nw-plant','nw|float':'nw-float','nw|magnet':'nw-magnet','nw|wildlife':'nw-wildlife','nw|senses':'nw-senses','nw|measure':'nw-measure','nw|calendar':'nw-calendar','nw|coins':'nw-coins','nw|graph':'nw-graph','nw|story':'nw-story','nw|name':'nw-name','nw|listen':'nw-listen','nw|fest':'nw-fest','en2|school':'nw-vocab','en2|family':'nw-family','en2|food':'en2-food','en2|animals':'en2-animals','en2|weather':'nw-weather','en2|body':'nw-body','en2|colours':'nw-mix','en2|numbers':'en2-numbers','en2|home':'en2-home','en2|nature':'en2-nature','en2|transport':'nw-school','en2|actions':'nw-move','mth|mul':'mth-mul','mth|div':'mth-div','mth|addsub':'mth-addsub','mth|dec':'mth-dec','mth|frac':'mth-frac','fm|clay':'fm-clay','fm|sponge':'fm-sponge','fm|pegs':'fm-pegs','fm|tear':'fm-tear','fm|tongs':'fm-tongs','fm|beads':'fm-beads','fm|scissors':'fm-scissors','fm|pour':'fm-pour','fm|sticker':'fm-sticker','fm|button':'fm-button','fm|lid':'fm-lid','fm|fold':'fm-fold','fm|pencil':'fm-pencil','fm|finger':'fm-finger','hy|wash':'hy-wash','hy|toilet':'hy-toilet','hy|teeth':'hy-teeth','hy|cough':'hy-cough','hy|meal':'hy-meal','hy|sleep':'hy-sleep','hy|road':'hy-road','hy|help':'hy-help','hy|snow':'nw-dress'};
+var TILEB=null,TILELOAD=0;
+function tileImgHtml(f,alt){return '<img class="tileimg" src="data:image/webp;base64,'+TILEB[f]+'" alt="'+(alt||'')+'">'}
+function tilePic(key,emoji,alt){var f=TILEIMG[key];if(!f)return emoji;if(TILEB&&TILEB[f])return tileImgHtml(f,alt);tileLoad();return '<span class="tilepic" data-tile="'+f+'" data-alt="'+(alt||'')+'">'+emoji+'</span>'}
+function tileLoad(){if(TILELOAD)return;TILELOAD=1;fetch('tiles-img.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){TILEB=j;TILELOAD=2;tileSwap()}).catch(function(){TILELOAD=2})}
+function tileSwap(){if(!TILEB)return;var els=document.querySelectorAll('.tilepic[data-tile]');for(var i=0;i<els.length;i++){var f=els[i].getAttribute('data-tile');if(TILEB[f])els[i].innerHTML=tileImgHtml(f,els[i].getAttribute('data-alt')||'')}}
+window.TILEPIC=tilePic;window.TILEHAS=function(k){return !!TILEIMG[k]};
 function mk(h,a,wr,o){var q={h:h,o:[a].concat(wr),a:0};for(var k in (o||{}))q[k]=o[k];return q}
 function autoQ(t,mode){var _tk='';for(var _kk in TP){if(TP[_kk]===t){_tk=_kk;break}}var pool=t.c,list=sh(pool).slice(0,Math.min(10,pool.length));
  return list.map(function(x,i){var oth=sh(pool.filter(function(y){return y!==x})).slice(0,2);
@@ -1372,7 +1380,7 @@ CU.lyrics=function(k){clr();
  CU._E=E};
 function hub(){clr();show('nw');var ks=Object.keys(TP),d=ks.filter(function(k){return NP[k]}).length;
  var h=sbar('n')+'<h2>🍁 加拿大幼稚園</h2><p class="sub">結合香港六大學習範疇和加拿大遊戲學習的玩法　⭐ '+d+' / '+ks.length+'</p>';
- GR.forEach(function(g){h+='<h3 class="sec">'+g[1]+'</h3><div class="grid">'+ks.filter(function(k){return TP[k].g===g[0]}).map(function(k){return '<button class="cell'+(NP[k]?' done':'')+'" onclick="NW.go(\''+k+'\')"><span class="e">'+TP[k].e+'</span><span class="c" style="font:700 16px/1.3 '+HF+'">'+TP[k].n+'</span></button>'}).join('')+'</div>'});
+ GR.forEach(function(g){h+='<h3 class="sec">'+g[1]+'</h3><div class="grid">'+ks.filter(function(k){return TP[k].g===g[0]}).map(function(k){return '<button class="cell'+(NP[k]?' done':'')+'" onclick="NW.go(\''+k+'\')"><span class="e">'+tilePic('nw|'+k,TP[k].e,TP[k].n)+'</span><span class="c" style="font:700 16px/1.3 '+HF+'">'+TP[k].n+'</span></button>'}).join('')+'</div>'});
  put(h)}
 function go(k){clr();show('nw');var t=TP[k],m=[];
  if(t.c)m.push(['📖 學一學',"NW.cards('"+k+"',0)"]);
@@ -4588,7 +4596,7 @@ function v212HubFix(){
       cell.className='cell'+(np.school>0?' done':'');
       cell.id='v212schoolcell';
       cell.setAttribute('onclick',"NW.go('school')");
-      cell.innerHTML='<span class="e">'+t.e+'</span><span class="c" style="font:700 16px/1.3 \'PingFang HK\',\'Noto Sans HK\',\'Microsoft JhengHei\',sans-serif">'+t.n+v212ChipHtml(t.lvl)+'</span>';
+      cell.innerHTML='<span class="e">'+(window.TILEPIC?window.TILEPIC('nw|school',t.e,t.n):t.e)+'</span><span class="c" style="font:700 16px/1.3 \'PingFang HK\',\'Noto Sans HK\',\'Microsoft JhengHei\',sans-serif">'+t.n+v212ChipHtml(t.lvl)+'</span>';
       grids[0].appendChild(cell);
     }
     /* 1b. 加 wildlife 格（v2.20）。 */
@@ -4598,7 +4606,7 @@ function v212HubFix(){
       cellw.className='cell'+(np.wildlife>0?' done':'');
       cellw.id='v212wildlifecell';
       cellw.setAttribute('onclick',"NW.go('wildlife')");
-      cellw.innerHTML='<span class="e">'+tw.e+'</span><span class="c" style="font:700 16px/1.3 \'PingFang HK\',\'Noto Sans HK\',\'Microsoft JhengHei\',sans-serif">'+tw.n+v212ChipHtml(tw.lvl)+'</span>';
+      cellw.innerHTML='<span class="e">'+(window.TILEPIC?window.TILEPIC('nw|wildlife',tw.e,tw.n):tw.e)+'</span><span class="c" style="font:700 16px/1.3 \'PingFang HK\',\'Noto Sans HK\',\'Microsoft JhengHei\',sans-serif">'+tw.n+v212ChipHtml(tw.lvl)+'</span>';
       /* 放喺「加拿大動物」嗰格隔籬（同一個 grid）；搵唔到先放去第一組。 */
       var ag=null;
       Array.prototype.forEach.call(host.querySelectorAll('.cell'),function(c){var oc=c.getAttribute('onclick')||'';if(oc==="NW.go('animal')")ag=c;});
@@ -4616,7 +4624,7 @@ function v212HubFix(){
         cell.className='cell'+(np[key]>0?' done':'');
         cell.id='v212'+key+'cell';
         cell.setAttribute('onclick',"NW.go('"+key+"')");
-        cell.innerHTML='<span class="e">'+tp.e+'</span><span class="c" style="font:700 16px/1.3 \'PingFang HK\',\'Noto Sans HK\',\'Microsoft JhengHei\',sans-serif">'+tp.n+v212ChipHtml(tp.lvl)+'</span>';
+        cell.innerHTML='<span class="e">'+(window.TILEPIC?window.TILEPIC('nw|'+key,tp.e,tp.n):tp.e)+'</span><span class="c" style="font:700 16px/1.3 \'PingFang HK\',\'Noto Sans HK\',\'Microsoft JhengHei\',sans-serif">'+tp.n+v212ChipHtml(tp.lvl)+'</span>';
         if(afterId){var a=gid(afterId);if(a&&a.parentNode){a.parentNode.insertBefore(cell,a.nextSibling);return;}}
         grids[gi].appendChild(cell);
       });
@@ -17190,7 +17198,7 @@ function EN2_entryHTML(){
 }
 function EN2_M(){show('sj');var h=(typeof sbar==='function')?sbar('e'):'<div class="bar"><button class="btn l" onclick="show(\'home\')">← 首頁</button></div>';
  var g='<h2>🔠 英文生字 English Words</h2><p class="sub">揀一個主題，撳生字睇吓、聽吓點讀。</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">';
- EN2_TOPICS.forEach(function(t,i){g+='<button class="cell" onclick="EN2_T('+i+')"><span style="font-size:34px;display:block">'+t.emoji+'</span>'+t.zh+'<br><span class="sub">'+t.en+'</span></button>'});
+ EN2_TOPICS.forEach(function(t,i){g+='<button class="cell" onclick="EN2_T('+i+')"><span style="font-size:34px;display:block">'+(window.TILEPIC?window.TILEPIC('en2|'+t.id,t.emoji,t.zh):t.emoji)+'</span>'+t.zh+'<br><span class="sub">'+t.en+'</span></button>'});
  g+='</div><h3 class="sec">💬 句子 Sentence Patterns</h3><div class="zm">';
  EN2_PAT.forEach(function(p,i){g+='<button class="btn" style="display:block;width:100%;margin:10px 0;font-size:20px" onclick="EN2_P('+i+')">'+p.p+'　<span style="font-size:15px">'+p.zh+'</span></button>'});
  g+='</div>';
@@ -17714,7 +17722,7 @@ function MTH6_menu(){
   var btns=Object.keys(MTH6_MODS).map(function(k){
     var md=MTH6_MODS[k];
     return '<button class="cell" onclick="MTH6_mod(\''+k+'\')">'
-      +'<span style="font-size:34px">'+md.icon+'</span><br>'
+      +'<span style="font-size:34px">'+(window.TILEPIC?window.TILEPIC('mth|'+k,md.icon,md.zh):md.icon)+'</span><br>'
       +'<b>'+MTH6_T(md.zh, md.en)+'</b><br>'
       +'<span class="sub">'+md.sub+'</span></button>';
   }).join('');
