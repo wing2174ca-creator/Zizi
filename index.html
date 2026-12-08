@@ -227,7 +227,7 @@ h1{font-size:24px;margin:6px 0 2px}
 .zc{perspective:600px;display:inline-block;margin:6px}.zc .btn{min-width:150px;min-height:120px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ff8a3d"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<style>.zo{font:700 26px "PingFang HK","Noto Sans HK",sans-serif;min-width:92px;padding:12px 16px;border-radius:18px;border:3px solid var(--line);background:var(--card);color:var(--ink);margin:6px}.zo:disabled,.zt:disabled{opacity:.5}</style>
+<style>.zo{font:700 26px "PingFang HK","Noto Sans HK",sans-serif;min-width:92px;padding:12px 16px;border-radius:18px;border:3px solid var(--line);background:var(--card);color:var(--ink);margin:6px}.zo:disabled,.zt:disabled{opacity:.5}.zmo{font:700 32px "PingFang HK","Noto Sans HK",sans-serif;width:auto;min-width:76px;height:auto;min-height:60px;padding:10px 18px;white-space:nowrap;border-radius:18px;border:3px solid var(--line);background:var(--card);color:var(--ink);margin:6px}.zmo:disabled{opacity:.5}</style>
 <style>body.cmn #warn{display:none}
 .hs{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0;font:inherit;font-size:18px;color:var(--ink)}
 .hs .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc2);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
@@ -17627,7 +17627,7 @@ function MTH6_next(){
     +MTH6_T('返回', 'Back')+'</button><span class="sub">'+(MTH6_S.n+1)+' / 8　⭐ '+MTH6_S.s+'</span></div>'
     +'<div class="big">'+q.h+'</div>'
     +'<div style="text-align:center;margin-top:10px">'
-    +q.o.map(function(o, i){ return '<button class="'+(q.big?'zt':'zo')+'" onclick="MTH6_ans('+i+',this)">'+o+'</button>'; }).join('')
+    +q.o.map(function(o, i){ return '<button class="zmo" onclick="MTH6_ans('+i+',this)">'+o+'</button>'; }).join('')
     +'</div><p id="MTH6_sm" style="text-align:center;font-weight:700;min-height:48px"></p>';
   if(q.ap) setTimeout(function(){ if(MTH6_S.q===q){ try{ spk(q.ap[0], q.ap[1]); }catch(e){} } }, 300);
 }
