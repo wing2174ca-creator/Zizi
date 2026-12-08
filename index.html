@@ -16896,7 +16896,7 @@ function CYsTxt(it){ var cmn=false; try{ cmn=(typeof VM!=='undefined' && VM==='c
 function CYeTxt(it){ var cmn=false; try{ cmn=(typeof VM!=='undefined' && VM==='cmn'); }catch(e){} return cmn ? (it.explainW||it.explain) : it.explain; }
 function CYsayYue(t){ try{ V26.sayYue(t); }catch(e){ try{ say(t); }catch(e2){} } }
 function CYsayMand(t){ try{ V26.sayMand(t); }catch(e){ try{ twSpeak(t); }catch(e2){} } }
-function CYsayEn(t){ try{ en(t); }catch(e){} }
+function CYsayEn(t){ try{ spk(t,'en'); }catch(e){ try{ if(typeof en==='function') en(t); }catch(e2){} } }
 
 function CYlevels(){
   var seen={}, out=[];
