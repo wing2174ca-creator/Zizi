@@ -5587,7 +5587,7 @@ var PP217=[
  {t:'第三方服務',te:'Third-party services',b:'App 沒有使用任何第三方服務，也沒有連結到任何外部網站。',be:'The app uses no third-party services and contains no links to external websites.'},
  {t:'如何刪除你的資料',te:'How to delete your data',b:'因為所有資料只儲存在你部裝置上，只要清除瀏覽器或 App 的資料，就可以刪除全部學習進度、小朋友檔案及設定。',be:'Because all data is stored only on your device, you can delete all learning progress, child profiles, and settings by clearing your browser or app data.'},
  {t:'政策更新',te:'Changes to this policy',b:'如果我們更新本政策，會在這裡公佈更新後的版本。繼續使用 App，即表示你接受更新後的政策。',be:'If we update this policy, we will publish the updated version here. Continuing to use the app means you accept the updated policy.'},
- {t:'聯絡我們',te:'Contact us',b:'如果你對本政策有任何問題，請聯絡我們：[你的聯絡電郵]',be:'If you have any questions about this policy, please contact us at: [你的聯絡電郵]'}
+ {t:'聯絡我們',te:'Contact us',b:'如果你對本政策有任何問題，請聯絡我們：yukiseafoodca@gmail.com',be:'If you have any questions about this policy, please contact us at: yukiseafoodca@gmail.com'}
 ];
 
 var V217={
@@ -5772,6 +5772,64 @@ try{
 /* ---------- 即刻做一次（家長頁未開嗰陣各自 guard 返） ---------- */
 try{ renderVoice217(); }catch(e){}
 try{ renderPolicy217(); }catch(e){}
+
+/* ---------- 資料來源與授權（Arphic Public License 合規） ---------- */
+var APL249={open:false,lic:null,loading:false};
+function _aplEsc249(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function renderApl249(){
+  var host=null;
+  try{ host=document.getElementById('v2parentextras'); }catch(e){}
+  if(!host) return;
+  var old=null;
+  try{ old=document.getElementById('v249aplsec'); if(old) old.remove(); }catch(e){}
+  var h='<div id="v249aplsec"><h3 class="sec">'+_L217('📜 資料來源與授權','📜 Data sources & license')+'</h3><div class="story">';
+  h+='<p>'+_P217('本 App 筆順資料嘅來源同授權條款，撳下面睇吓。','Where this app’s stroke data comes from, and its license terms — tap below to read.')+'</p>';
+  h+='<p><button class="btn" onclick="V217.toggleApl()">'+(APL249.open?_L217('收埋資料來源','Hide data sources'):_L217('睇吓資料來源','View data sources'))+'</button></p>';
+  h+='<div id="v249apl" style="display:'+(APL249.open?'block':'none')+'">';
+  h+='<p>'+_P217('筆順與描紅資料來源：Make Me a Hanzi 計劃，經 Hanzi Writer 資料集取得；原始字形資料 © 1999 Arphic Technology Co., Ltd.（文鼎科技股份有限公司），依「Arphic Public License」授權使用。','Stroke-order and tracing data: Make Me a Hanzi project, via the Hanzi Writer dataset. Original glyph data © 1999 Arphic Technology Co., Ltd., used under the Arphic Public License.')+'</p>';
+  h+='<p>'+_P217('本 App 已將原始資料作座標轉換及格式修改，以便在 App 內使用。','The data has been converted (coordinates and format) for use in this app.')+'</p>';
+  h+='<p><button class="btn" onclick="V217.loadApl()">'+_L217('查看授權全文','View full license')+'</button></p>';
+  h+='<div id="v249apltext">'+(APL249.lic||'')+'</div>';
+  h+='</div></div></div>';
+  try{ host.insertAdjacentHTML('beforeend',h); }catch(e){}
+}
+V217.toggleApl=function(){
+  APL249.open=!APL249.open;
+  var d=document.getElementById('v249apl');
+  if(d) d.style.display=APL249.open?'block':'none';
+  var sec=document.getElementById('v249aplsec');
+  if(sec){ var b=sec.querySelector('button'); if(b) b.textContent=APL249.open?_L217('收埋資料來源','Hide data sources'):_L217('睇吓資料來源','View data sources'); }
+};
+V217.loadApl=function(){
+  var box=document.getElementById('v249apltext');
+  if(!box||APL249.lic||APL249.loading) return;
+  APL249.loading=true;
+  var fb='<p class="sub">'+_P217('未能載入授權全文（可能係離線）。授權全文係檔案 ARPHICPL.TXT，喺 App 網站可以睇到。','Could not load the full license text (you may be offline). The full text is in the file ARPHICPL.TXT on the app website.')+'</p>';
+  function fail(){ APL249.loading=false; var b=document.getElementById('v249apltext'); if(b) b.innerHTML=fb; }
+  try{
+    if(typeof fetch!=='function') throw new Error('no fetch');
+    fetch('ARPHICPL.TXT').then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.text(); }).then(function(t){
+      APL249.loading=false;
+      APL249.lic='<div style="white-space:pre-wrap;font-family:monospace;font-size:11px;line-height:1.5;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px">'+_aplEsc249(t)+'</div>';
+      var b=document.getElementById('v249apltext'); if(b) b.innerHTML=APL249.lic;
+    }).catch(fail);
+  }catch(e){ fail(); }
+};
+try{
+  if(typeof drawP==='function' && !drawP._apl249){
+    var _dpA249=drawP;
+    var _dpWA249=function(){ _dpA249.apply(this,arguments); try{ renderApl249(); }catch(e){} };
+    _dpWA249._apl249=true; drawP=_dpWA249;
+  }
+}catch(e){}
+try{
+  if(typeof togEB==='function' && !togEB._apl249){
+    var _tgA249=togEB;
+    var _tgWA249=function(){ _tgA249.apply(this,arguments); try{ renderApl249(); }catch(e){} };
+    _tgWA249._apl249=true; togEB=_tgWA249;
+  }
+}catch(e){}
+try{ renderApl249(); }catch(e){}
 })();
 </script>
 <script>
@@ -15572,7 +15630,7 @@ try{
 
 /* ---------- 8. 版本、更新內容、意見回報 ---------- */
 (function(){
-  var FB_MAIL='';  /* 上架前填入你嘅電郵，例如 'hello@example.com'；留空就唔顯示回報按鈕 */
+  var FB_MAIL='yukiseafoodca@gmail.com';  /* 上架前填入你嘅電郵，例如 'hello@example.com'；留空就唔顯示回報按鈕 */
   var VER='v2.34.3';
   var LOG=[
     ['修復手機「安裝」失敗：刪走咗一條指向唔存在檔案（manifest.json）嘅連結，而家淨係用 manifest.webmanifest，Chrome 認到個 App 可以安裝。','Fixed the phone “Install” failure: removed a link to a missing file (manifest.json); the app now uses only manifest.webmanifest, so Chrome recognises it as installable.'],
