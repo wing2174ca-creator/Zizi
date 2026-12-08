@@ -2529,6 +2529,8 @@ try{
         if(p.closest && (p.closest('.c')||p.closest('#grid')||p.closest('.v2fmwarn')||p.closest('.v2gmwarn')||p.closest('#v2start')||p.closest('#v2profiles')||p.closest('.v212diy')||p.closest('.v212chip')))return;
         if(EB===2&&p.closest&&p.closest('.v2z-char')){if(PO.has(n)){n.nodeValue=PO.get(n);PO.delete(n)}return}
         var o=PO.has(n)?PO.get(n):n.nodeValue,t=EB?ptr(o):null,ss;
+        /* v2.50：英文題（題目本身係英文生字，.big 有 .nen）嘅選項唔加英文對照，否則正確選項會洩底（ gloss = 題目隻字） */
+        if(EB&&p.nodeName==='BUTTON'&&p.classList&&p.classList.contains('nopt')){var _eqO=p.closest?p.closest('.opts'):null,_eqB=_eqO?_eqO.previousElementSibling:null;if(_eqB&&_eqB.querySelector&&_eqB.querySelector('.nen')){if(PO.has(n)){n.nodeValue=o;PO.delete(n)}return}}
         if(!t){
           var hide=EB===2&&CJK.test(o)&&p.classList&&p.classList.contains('story')&&$('parent').contains(p)&&(ss=p.querySelector('span.sub'))&&(ss.textContent.match(/[A-Za-z]/g)||[]).length>10;
           if(hide){if(!PO.has(n))PO.set(n,o);n.nodeValue='';return}
@@ -4237,6 +4239,17 @@ try{
     PEN['我的家']='My family';
     PEN['💬 情境對話']='💬 Role-play';
     PEN['輸入名字（英文或中文都得），用手指沿著灰色的字描一描。']='Type a name (English or Chinese), then trace the grey letters with your finger.';
+  }
+}catch(e){}
+
+/* ---------- v2.50：補齊 NW 主題卡詞語嘅 PEN 對照（英文用返每張卡本身教嗰個 x[2]，唔自創） ---------- */
+try{
+  if(typeof PEN==='object'&&PEN){
+    var _F250={'排隊':'line up','洗手間':'washroom','水瓶':'water bottle','蔬菜水果':'vegetables and fruits','全穀物':'whole grains','蛋白質':'protein foods','水':'water','開心':'happy','種子':'seed','上學':'Going to School'};
+    Object.keys(_F250).forEach(function(k){ if(!PEN[k])PEN[k]=_F250[k]; });
+    if(typeof PENM==='object'&&PENM&&typeof c2m==='function'){
+      Object.keys(_F250).forEach(function(k){ var m=c2m(k); if(m&&m!==k&&!PEN[m]&&!PENM[m])PENM[m]=_F250[k]; });
+    }
   }
 }catch(e){}
 
@@ -17064,6 +17077,11 @@ function CYdetailPage(i){
      '<div class="story" style="border-left-color:var(--acc2)"><b>'+escCY(it.en)+'</b><br>'+escCY(it.enStory)+'<br>'+
      '<button class="btn" onclick="CY.sayEnIdx('+i+')">🔊 English</button></div>';
   h+='<p class="sub">'+tCY('級別：','Level: ')+(CY_LVN[it.level]||it.level)+' '+escCY(it.level)+' '+tCY('（按四隻字入面最遲學嗰級）','(set by the latest of its four characters)')+'</p>';
+  /* v2.50：上一句／下一句（全表順序，兩端省略唔 disable） */
+  var _nv='';
+  if(i>0)_nv+='<button class="btn l" onclick="CY.detail('+(i-1)+')">'+tCY('← 上一句','← Prev')+'</button> ';
+  if(i<CY_DATA.length-1)_nv+='<button class="btn l" onclick="CY.detail('+(i+1)+')">'+tCY('下一句 →','Next →')+'</button>';
+  if(_nv)h+='<p style="text-align:center;margin-top:10px">'+_nv.replace(/\s+$/,'')+'</p>';
   CYzPage(tCY('四字成語 · '+it.idiom,'Idiom · '+it.idiom), h, "CY.level('"+it.level+"')");
 }
 
