@@ -2603,6 +2603,11 @@ try{
         var p=n.parentNode;
         if(!p||{SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1}[p.nodeName])return;
         if(p.closest && (p.closest('.c')||p.closest('#grid')||p.closest('.v2fmwarn')||p.closest('.v2gmwarn')||p.closest('#v2start')||p.closest('#v2profiles')||p.closest('.v212diy')||p.closest('.v212chip')))return;
+        /* v2.58：字格入面唔加 gloss（.v2z-char 格／openChar 逐字 span／逐字 <b>），英文唔好入侵字格 */
+        var _t258=p.closest&&p.closest('.v2z-char');
+        if(!_t258&&p.nodeName==='SPAN'&&p.getAttribute){var _o258=p.getAttribute('onclick');if(_o258&&_o258.indexOf('openChar(')>=0)_t258=p}
+        if(!_t258&&p.nodeName==='B'&&p.textContent&&p.textContent.trim().length===1&&/[\u3400-\u9fff]/.test(p.textContent))_t258=p;
+        if(_t258){if(PO.has(n)){n.nodeValue=PO.get(n);PO.delete(n)}return}
         if(EB===2&&p.closest&&p.closest('.v2z-char')){if(PO.has(n)){n.nodeValue=PO.get(n);PO.delete(n)}return}
         var o=PO.has(n)?PO.get(n):n.nodeValue,t=EB?ptr(o):null,ss;
         /* v2.50：英文題（題目本身係英文生字，.big 有 .nen）嘅選項唔加英文對照，否則正確選項會洩底（ gloss = 題目隻字） */
@@ -3182,7 +3187,7 @@ function charSpans(text){
   return out;
 }
 function renderRead(){
-  var h='<h1>📖 短句閱讀</h1><p class="sub">每篇短文都只用學過嘅字。撳任何一個字，可以開佢嘅字卡；撳「讀畀我聽」，可以聽成篇文。</p>';
+  var h='<h1>📖 短句閱讀</h1><p class="sub">每篇短文都只用學過嘅字。撳 🔊 按鈕，可以聽成篇文。</p>';
   ['N','K3','A'].forEach(function(lv){
     h+='<h3 class="sec">'+READLV[lv]+'</h3>';
     READ6.forEach(function(p,i){
@@ -3196,7 +3201,7 @@ function renderRead(){
 function readPassage(i){
   var p=READ6[i];if(!p)return;
   var h='<h3 class="sec">'+esc(p[0])+' · '+READLV[p[1]]+'</h3>';
-  h+='<div class="v2z-pass">'+charSpans(p[2])+'</div>';
+  h+='<div class="v2z-pass">'+esc(p[2])+'</div>';
   h+='<p><button class="btn" onclick="V26.sayYue('+sq(p[2])+')">🔊 粵語讀</button> <button class="btn l" onclick="V26.sayMand('+sq(p[2])+')">🔊 國語讀</button></p>';
   h+='<div class="story"><b>問一問：</b>'+esc(p[3])+'<div class="opts">';
   var ord=shuffle([0,1,2]);
@@ -3216,7 +3221,7 @@ function readAnswer(btn,i,j){
 
 /* ---------- 4. 兒歌／童謠 ---------- */
 function renderSong(){
-  var h='<h1>🎵 兒歌童謠</h1><p class="sub">傳統童謠，全部係公有領域。學過嘅字可以撳落去開字卡；未學過嘅字會照顯示，唔會 highlight。</p>';
+  var h='<h1>🎵 兒歌童謠</h1><p class="sub">傳統童謠，全部係公有領域。</p>';
   SONG6.forEach(function(s,i){
     h+='<p><button class="btn" onclick="V26.songPage('+i+')">🎵 '+esc(s[0])+'</button></p>';
   });
@@ -3226,7 +3231,7 @@ function songPage(i){
   var s=SONG6[i];if(!s)return;
   var h='<h3 class="sec">'+esc(s[0])+'</h3>';
   s[1].forEach(function(ln){
-    h+='<div class="v2z-line">'+charSpans(ln)+'</div>';
+    h+='<div class="v2z-line">'+esc(ln)+'</div>';
   });
   var full=s[1].join('');
   h+='<p><button class="btn" onclick="V26.sayYue('+sq(full)+')">🔊 粵語讀</button> <button class="btn l" onclick="V26.sayMand('+sq(full)+')">🔊 國語讀</button></p>';
@@ -5354,13 +5359,13 @@ var ZONE_UI215={
 '部首小測驗':'Radical quiz',
 '家族字（撳落去開字卡）':'Family characters (tap to open the card)',
 '📖 短句閱讀':'📖 Short reading',
-'每篇短文都只用學過嘅字。撳任何一個字，可以開佢嘅字卡；撳「讀畀我聽」，可以聽成篇文。':'Every passage uses only characters already learned. Tap any character to open its card; tap "Read to me" to hear the whole passage.',
+'每篇短文都只用學過嘅字。撳 🔊 按鈕，可以聽成篇文。':'Every passage uses only characters already learned. Tap any character to open its card; tap "Read to me" to hear the whole passage.',
 '理解問題可能用到進階字（例如「邊個」），家長讀題目嗰陣可以順便教埋。':'Comprehension questions may use advanced characters (e.g. 邊個); parents can teach them while reading the question.',
 '🔊 粵語讀':'🔊 Read in Cantonese',
 '🔊 國語讀':'🔊 Read in Mandarin',
 '問一問：':'Question:',
 '🎵 兒歌童謠':'🎵 Nursery rhymes',
-'傳統童謠，全部係公有領域。學過嘅字可以撳落去開字卡；未學過嘅字會照顯示，唔會 highlight。':'Traditional rhymes, all public domain. Tap a learned character to open its card; unlearned characters show without highlight.',
+'傳統童謠，全部係公有領域。':'Traditional rhymes, all public domain. Tap a learned character to open its card; unlearned characters show without highlight.',
 '電話只會讀出歌詞，唔會唱歌。':'The phone reads the lyrics aloud; it does not sing.',
 '✏️ 筆順規則':'✏️ Stroke order rules',
 '寫字有 6 條基本規則，記住佢哋，寫咩字都唔會亂。撳例子字可以開字卡、學寫字。':'There are 6 basic stroke-order rules. Remember them and any character is easy to write. Tap an example character to open its card or practise writing.',
@@ -7298,11 +7303,9 @@ function charSpan219(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml219(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan219(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc219(s);
+  return esc219(s.slice(0,wi))+'<b>'+esc219(w)+'</b>'+esc219(s.slice(wi+w.length));
 }
 function radCell219(r, kind){
   var fn=(kind==='sent')?'V219.sentRad':'V219.radDetail';
@@ -7573,7 +7576,7 @@ function pen220(cn,en){
 pen220('📖 故事＋重組句子','📖 Stories & reordering');
 pen220('📖 分級小故事','📖 Leveled stories');
 pen220('🧩 重組句子','🧩 Reorder the sentence');
-pen220('26 篇分級故事，撳字開字卡；1034 句重組句子（進階二至十七），每局 10 句。','26 levelled stories — tap a character to open its card; 1034 reordering sentences (Advanced 2–17), 10 per game');
+pen220('26 篇分級故事；1034 句重組句子（進階二至十七），每局 10 句。','26 levelled stories; 1034 reordering sentences (Advanced 2–17), 10 per game');
 pen220('🎯 挑戰（10 題）','🎯 Challenge (10 questions)');
 
 /* ---------- 1. 題目池：原檔全域遊戲抄寫（只改數目字；原文逐字抄自原檔，diff 見 CHANGELOG） ----------
@@ -7642,7 +7645,7 @@ function charSpans220(text){var out='';for(var i=0;i<text.length;i++)out+=charSp
 function storyList220(){
   V220._page={kind:'storyList'};
   var h='<h3 class="sec">'+t220('📖 分級小故事','📖 Leveled stories')+'</h3>';
-  h+='<p class="sub">'+t220('26 篇故事，按程度分級。撳任何一個字可以開字卡；家長可以撳 🔊 讀成篇畀小朋友聽。','26 stories, grouped by level. Tap any character to open its card; a parent can tap 🔊 to read the whole story aloud.')+'</p>';
+  h+='<p class="sub">'+t220('26 篇故事，按程度分級。家長可以撳 🔊 讀成篇畀小朋友聽。','26 stories, grouped by level. A parent can tap 🔊 to read the whole story aloud.')+'</p>';
   LVORD220.forEach(function(lv){
     var list=[];STORIES220.forEach(function(s,i){if(s.lv===lv)list.push(i);});
     if(!list.length)return;
@@ -7659,7 +7662,7 @@ function openStory220(i){
   var lvLabel=lvName220(s.lv);
   /* 級別放喺獨立 span 入面，等 v2.15 observer 逐個 text node 對白名單（成個 h3 係一個 node 就對唔到）。 */
   var h='<h3 class="sec">'+esc220(s.t)+' · <span>'+lvLabel+'</span></h3>';
-  s.s.forEach(function(sent){h+='<div class="v2z-pass">'+charSpans220(sent)+'</div>';});
+  s.s.forEach(function(sent){h+='<div class="v2z-pass">'+esc220(sent)+'</div>';});
   var full=s.s.join('');
   h+='<p><button class="btn" onclick="V220.sayYue('+sq220(full)+')">🔊 粵語讀</button> <button class="btn l" onclick="V220.sayMand('+sq220(full)+')">🔊 國語讀</button></p>';
   h+='<div class="story"><b>問一問：</b>'+esc220(s.q)+'<div class="opts">';
@@ -7892,7 +7895,7 @@ try{
     d220.innerHTML='<h3 class="sec">📖 故事＋重組句子</h3><p>'+
       '<button class="btn g" onclick="V220.storyList()">📖 分級小故事</button> '+
       '<button class="btn g" onclick="V220.reorderLv(null)">🧩 重組句子</button></p>'+
-      '<p class="sub">26 篇分級故事，撳字開字卡；1034 句重組句子（進階二至十七），每局 10 句。</p>';
+      '<p class="sub">26 篇分級故事；1034 句重組句子（進階二至十七），每局 10 句。</p>';
     zl220.appendChild(d220);
   }
 }catch(e){}
@@ -8143,21 +8146,21 @@ function topicCards221(key,i){
   if(key==='senses'){
     inner='<div style="font-size:72px">'+cardPic221(key,card)+'</div><h2>'+charSpans221(card.zh)+'</h2>'
       +'<p>'+charSpans221(card.action_zh)+'</p><p class="sub">'+esc221(card.action_en)+'</p>'
-      +'<p>'+charSpans221(card.example_zh)+'</p><p class="sub">'+esc221(card.example_en)+'</p>';
+      +'<p>'+esc221(card.example_zh)+'</p><p class="sub">'+esc221(card.example_en)+'</p>';
   }else if(key==='body'){
     inner='<div style="font-size:72px">'+cardPic221(key,card)+'</div><h2>'+charSpans221(card.zh)+'</h2>'
-      +'<p>'+charSpans221(card.example_zh)+'</p><p class="sub">'+esc221(card.example_en)+'</p>';
+      +'<p>'+esc221(card.example_zh)+'</p><p class="sub">'+esc221(card.example_en)+'</p>';
   }else if(key==='community'){
     inner='<div style="font-size:72px">'+cardPic221(key,card)+'</div><h2>'+charSpans221(card.place_zh)+'</h2>'
       +'<p>'+esc221(card.helper_zh)+' <span class="sub">（'+esc221(card.helper_en)+'）</span></p>'
-      +'<p>'+charSpans221(card.what_zh)+'</p><p class="sub">'+esc221(card.what_en)+'</p>';
+      +'<p>'+esc221(card.what_zh)+'</p><p class="sub">'+esc221(card.what_en)+'</p>';
   }else if(key==='transport'){
     inner='<div style="font-size:72px">'+cardPic221(key,card)+'</div><h2>'+charSpans221(card.zh)+'</h2>'
-      +'<p>'+charSpans221(card.example_zh)+'</p><p class="sub">'+esc221(card.example_en)+'</p>';
+      +'<p>'+esc221(card.example_zh)+'</p><p class="sub">'+esc221(card.example_en)+'</p>';
   }else if(key==='family'){
     inner='<div style="font-size:72px">'+cardPic221(key,card)+'</div><h2>'+charSpans221(card.zh)+'</h2>'
       +'<p>'+esc221(card.relation)+' <span class="sub">（'+esc221(card.relation_en)+'）</span></p>'
-      +'<p>'+charSpans221(card.sentence)+'</p><p class="sub">'+esc221(card.sentence_en)+'</p>';
+      +'<p>'+esc221(card.sentence)+'</p><p class="sub">'+esc221(card.sentence_en)+'</p>';
   }
   var sayZ='V221.topicSayZh('+sq221(key)+','+i+')',sayE='V221.topicSayEn('+sq221(key)+','+i+')';
   nwPut221(cardShell221(key,i,n,inner,sayZ,sayE));
@@ -8211,7 +8214,7 @@ function senseQ221(){
   }).join('');
   var h=bar221("V221.topicGo('senses')",'五感 · 第 '+(SENSE221.qi+1)+' / '+SENSE221.list.length+' 題')
     +'<div class="big"><p class="sub">'+t221(t.game.intro_zh,t.game.intro_en)+'</p>'
-    +'<h2>'+charSpans221(item.clue_zh)+'</h2><p class="sub">'+esc221(item.clue_en)+'</p>'
+    +'<h2>'+esc221(item.clue_zh)+'</h2><p class="sub">'+esc221(item.clue_en)+'</p>'
     +'<p><button class="btn" onclick="V221.sayQ('+sq221(item.clue_zh)+')">🔊 '+t221('聽一聽','Listen')+'</button></p>'
     +'<p id="v221msg" class="sub"></p><p>'+btns+'</p></div>';
   nwPut221(h);nwAfter221('senses');
@@ -8280,7 +8283,7 @@ function bodyAns221(o){
 function bodySong221(){
   var t=TOPICS221.body,s=t.song;
   _V221page={kind:'bodysong',key:'body',i:0};
-  var lines=s.lines.map(function(l){return '<p class="v2z-line">'+charSpans221(l)+'</p>';}).join('');
+  var lines=s.lines.map(function(l){return '<p class="v2z-line">'+esc221(l)+'</p>';}).join('');
   var h=bar221("V221.topicGo('body')",'身體歌')
     +'<div class="big"><h2>🎵 身體歌</h2>'+lines
     +'<p><button class="btn" onclick="V221.bodySongSay(0)">🔊 粵語讀</button> <button class="btn" onclick="V221.bodySongSay(1)">🔊 國語讀</button></p>'
@@ -8392,7 +8395,7 @@ function transTalk221(){
     return '<button class="btn" style="font-size:20px;margin:4px" onclick="V221.transTalkAns('+i+',this)">'+charSpans221(o)+'</button>';
   }).join('');
   var h=bar221("V221.topicGo('transport')",'交通工具')
-    +'<div class="big"><h2>'+charSpans221(tk.q_zh)+'</h2><p class="sub">'+esc221(tk.q_en)+'</p>'
+    +'<div class="big"><h2>'+esc221(tk.q_zh)+'</h2><p class="sub">'+esc221(tk.q_en)+'</p>'
     +'<p><button class="btn" onclick="V221.sayQ('+sq221(tk.q_zh)+')">🔊 '+t221('聽一聽','Listen')+'</button></p>'
     +'<p id="v221msg" class="sub"></p><p>'+opts+'</p>'
     +'<p class="sub">'+t221(tk.note_zh,tk.note_en)+'</p>'
@@ -8427,7 +8430,7 @@ function transCmpQ221(){
     return '<button class="btn opt" onclick="V221.transCmpAns('+p[1]+',this)">'+charSpans221(p[0])+'</button>';
   }).join('');
   var h=bar221("V221.topicGo('transport')",'交通工具 · 第 '+(TRANS_CMP.qi+1)+' / '+TRANS_CMP.list.length+' 題')
-    +'<div class="big"><h2>'+charSpans221(d.q)+'</h2><p class="sub">'+esc221(d.q_en)+'</p>'
+    +'<div class="big"><h2>'+esc221(d.q)+'</h2><p class="sub">'+esc221(d.q_en)+'</p>'
     +'<p><button class="btn" onclick="V221.sayQ('+sq221(d.q)+')">🔊 '+t221('聽一聽','Listen')+'</button></p>'
     +'<p id="v221msg" class="sub"></p><p>'+optsHtml+'</p></div>';
   nwPut221(h);nwAfter221('transport');
@@ -8479,7 +8482,7 @@ function famNode221(id){
   var card=t.cards.filter(function(c){return c.zh===node.zh;})[0];
   var host=gid('v221node');if(!host)return;
   var h='<div class="story"><div style="font-size:48px">'+famPic221(node)+'</div><h3>'+charSpans221(node.zh)+'</h3>';
-  if(card)h+='<p>'+esc221(card.relation)+' <span class="sub">（'+esc221(card.relation_en)+'）</span></p><p>'+charSpans221(card.sentence)+'</p><p class="sub">'+esc221(card.sentence_en)+'</p>';
+  if(card)h+='<p>'+esc221(card.relation)+' <span class="sub">（'+esc221(card.relation_en)+'）</span></p><p>'+esc221(card.sentence)+'</p><p class="sub">'+esc221(card.sentence_en)+'</p>';
   h+='</div>';
   host.innerHTML=h;
   sayYue221(node.zh);
@@ -8503,7 +8506,7 @@ function famQuizQ221(){
     return '<button class="btn" style="font-size:20px;margin:4px" onclick="V221.famQuizAns('+sq221(n.zh)+')">'+famPic221(n)+' '+esc221(n.zh)+'</button>';
   }).join('');
   var h=bar221("V221.famTree()",'我的一家人 · 第 '+(FAM221.qi+1)+' / '+FAM221.quiz.length+' 題')
-    +'<div class="big"><h2>'+charSpans221(q)+'</h2><p class="sub">'+esc221(t.tree.q_en[q]||'')+'</p>'
+    +'<div class="big"><h2>'+esc221(q)+'</h2><p class="sub">'+esc221(t.tree.q_en[q]||'')+'</p>'
     +'<p><button class="btn" onclick="V221.sayQ('+sq221(q)+')">🔊 '+t221('聽一聽','Listen')+'</button></p>'
     +'<p id="v221msg" class="sub"></p><p>'+opts+'</p></div>';
   nwPut221(h);nwAfter221('family');
@@ -8550,11 +8553,11 @@ function safetyCards221(i){
   var cs=SAFETY8.new_cards;
   _V221page={kind:'safetycards',key:'safety',i:i};
   var c=cs[i];
-  var rules=c.rules_zh.map(function(r,j){return '<li>'+charSpans221(r)+'</li>';}).join('');
+  var rules=c.rules_zh.map(function(r,j){return '<li>'+esc221(r)+'</li>';}).join('');
   var h=bar221("NW.go('safety')",'安全補充 2 · '+(i+1)+' / '+cs.length)
     +'<div class="big"><div style="font-size:64px">'+(window.ANYPIC?window.ANYPIC(c.emoji,'safety|'+c.id):c.emoji)+'</div><h2>'+esc221(c.title_zh)+'</h2>'
     +'<p class="sub">'+t221('小朋友守則','Rules for children')+'</p><ol>'+rules+'</ol>'
-    +'<p class="sub" style="margin-top:12px">🗣️ '+t221('跟住讀','Read along')+'</p><p>'+charSpans221(c.detail_zh)+'</p>'
+    +'<p class="sub" style="margin-top:12px">🗣️ '+t221('跟住讀','Read along')+'</p><p>'+esc221(c.detail_zh)+'</p>'
     +'<p><button class="btn" onclick="V221.safetySayZh('+i+')">🔊 中文</button> <button class="btn" onclick="V221.safetySayEn('+i+')">🔊 English</button></p>'
     +'<p><button class="btn l" onclick="V221.safetyCards('+((i+cs.length-1)%cs.length)+')">← 上一個</button> <button class="btn l" onclick="V221.safetyCards('+((i+1)%cs.length)+')">下一個 →</button></p></div>';
   nwPut221(h);nwAfter221('safety');
@@ -8588,7 +8591,7 @@ function safetyTalkQ221(){
     return '<button class="btn opt" onclick="V221.safetyTalkAns('+p[1]+',this)">'+charSpans221(p[0])+'</button>';
   }).join('');
   var h=bar221("NW.go('safety')",'安全補充 2 · 第 '+(SAFETY_TALK.qi+1)+' / '+SAFETY_TALK.list.length+' 題')
-    +'<div class="big"><h2>'+charSpans221(d.q)+'</h2><p class="sub">'+esc221(d.q_en)+'</p>'
+    +'<div class="big"><h2>'+esc221(d.q)+'</h2><p class="sub">'+esc221(d.q_en)+'</p>'
     +'<p><button class="btn" onclick="V221.sayQ('+sq221(d.q)+')">🔊 '+t221('聽一聽','Listen')+'</button></p>'
     +'<p id="v221msg" class="sub"></p><p>'+optsHtml+'</p></div>';
   nwPut221(h);nwAfter221('safety');
@@ -10307,11 +10310,9 @@ function charSpan223(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml223(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan223(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc223(s);
+  return esc223(s.slice(0,wi))+'<b>'+esc223(w)+'</b>'+esc223(s.slice(wi+w.length));
 }
 function radCell223(r, kind){
   var fn=(kind==='sent')?'V223.sentRad':'V223.radDetail';
@@ -10707,11 +10708,9 @@ function charSpan224(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml224(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan224(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc224(s);
+  return esc224(s.slice(0,wi))+'<b>'+esc224(w)+'</b>'+esc224(s.slice(wi+w.length));
 }
 function radCell224(r, kind){
   var fn=(kind==='sent')?'V224.sentRad':'V224.radDetail';
@@ -11348,11 +11347,9 @@ function charSpan225(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml225(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan225(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc225(s);
+  return esc225(s.slice(0,wi))+'<b>'+esc225(w)+'</b>'+esc225(s.slice(wi+w.length));
 }
 function radCell225(r, kind){
   var fn=(kind==='sent')?'V225.sentRad':'V225.radDetail';
@@ -11680,11 +11677,9 @@ function charSpan248(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml248(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan248(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc248(s);
+  return esc248(s.slice(0,wi))+'<b>'+esc248(w)+'</b>'+esc248(s.slice(wi+w.length));
 }
 function radCell248(r, kind){
   var fn=(kind==='sent')?'V248.sentRad':'V248.radDetail';
@@ -11968,11 +11963,9 @@ function charSpan236(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml236(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan236(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc236(s);
+  return esc236(s.slice(0,wi))+'<b>'+esc236(w)+'</b>'+esc236(s.slice(wi+w.length));
 }
 function radCell236(r, kind){
   var fn=(kind==='sent')?'V236.sentRad':'V236.radDetail';
@@ -12260,11 +12253,9 @@ function charSpan237(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml237(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan237(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc237(s);
+  return esc237(s.slice(0,wi))+'<b>'+esc237(w)+'</b>'+esc237(s.slice(wi+w.length));
 }
 function radCell237(r, kind){
   var fn=(kind==='sent')?'V237.sentRad':'V237.radDetail';
@@ -12555,11 +12546,9 @@ function charSpan238(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml238(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan238(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc238(s);
+  return esc238(s.slice(0,wi))+'<b>'+esc238(w)+'</b>'+esc238(s.slice(wi+w.length));
 }
 function radCell238(r, kind){
   var fn=(kind==='sent')?'V238.sentRad':'V238.radDetail';
@@ -12845,11 +12834,9 @@ function charSpan239(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml239(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan239(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc239(s);
+  return esc239(s.slice(0,wi))+'<b>'+esc239(w)+'</b>'+esc239(s.slice(wi+w.length));
 }
 function radCell239(r, kind){
   var fn=(kind==='sent')?'V239.sentRad':'V239.radDetail';
@@ -13137,11 +13124,9 @@ function charSpan240(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml240(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan240(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc240(s);
+  return esc240(s.slice(0,wi))+'<b>'+esc240(w)+'</b>'+esc240(s.slice(wi+w.length));
 }
 function radCell240(r, kind){
   var fn=(kind==='sent')?'V240.sentRad':'V240.radDetail';
@@ -13434,11 +13419,9 @@ function charSpan241(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml241(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan241(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc241(s);
+  return esc241(s.slice(0,wi))+'<b>'+esc241(w)+'</b>'+esc241(s.slice(wi+w.length));
 }
 function radCell241(r, kind){
   var fn=(kind==='sent')?'V241.sentRad':'V241.radDetail';
@@ -13726,11 +13709,9 @@ function charSpan242(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml242(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan242(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc242(s);
+  return esc242(s.slice(0,wi))+'<b>'+esc242(w)+'</b>'+esc242(s.slice(wi+w.length));
 }
 function radCell242(r, kind){
   var fn=(kind==='sent')?'V242.sentRad':'V242.radDetail';
@@ -14019,11 +14000,9 @@ function charSpan243(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml243(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan243(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc243(s);
+  return esc243(s.slice(0,wi))+'<b>'+esc243(w)+'</b>'+esc243(s.slice(wi+w.length));
 }
 function radCell243(r, kind){
   var fn=(kind==='sent')?'V243.sentRad':'V243.radDetail';
@@ -14310,11 +14289,9 @@ function charSpan244(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml244(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan244(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc244(s);
+  return esc244(s.slice(0,wi))+'<b>'+esc244(w)+'</b>'+esc244(s.slice(wi+w.length));
 }
 function radCell244(r, kind){
   var fn=(kind==='sent')?'V244.sentRad':'V244.radDetail';
@@ -14600,11 +14577,9 @@ function charSpan245(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml245(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan245(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc245(s);
+  return esc245(s.slice(0,wi))+'<b>'+esc245(w)+'</b>'+esc245(s.slice(wi+w.length));
 }
 function radCell245(r, kind){
   var fn=(kind==='sent')?'V245.sentRad':'V245.radDetail';
@@ -14893,11 +14868,9 @@ function charSpan246(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml246(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan246(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc246(s);
+  return esc246(s.slice(0,wi))+'<b>'+esc246(w)+'</b>'+esc246(s.slice(wi+w.length));
 }
 function radCell246(r, kind){
   var fn=(kind==='sent')?'V246.sentRad':'V246.radDetail';
@@ -15185,11 +15158,9 @@ function charSpan247(ch, bold){
   return bold?'<b>'+ch+'</b>':ch;
 }
 function sentHtml247(d){
-  var s=d.s, w=d.w, wi=s.indexOf(w), out='';
-  for(var i=0;i<s.length;i++){
-    out+=charSpan247(s[i], wi>=0 && i>=wi && i<wi+w.length);
-  }
-  return out;
+  var s=d.s, w=d.w, wi=s.indexOf(w);
+  if(wi<0)return esc247(s);
+  return esc247(s.slice(0,wi))+'<b>'+esc247(w)+'</b>'+esc247(s.slice(wi+w.length));
 }
 function radCell247(r, kind){
   var fn=(kind==='sent')?'V247.sentRad':'V247.radDetail';
@@ -16735,15 +16706,7 @@ var SONGS=[
   gz:'新年賣懶，人哋懶，我唔懶。',ge:'A Chinese New Year rhyme about selling away your laziness, others may be lazy, but I am not!',
   az:'先扮伸個懶腰，再雙手向前一推，扮將「懶」賣走。',ae:'First stretch like you are feeling lazy, then push your hands forward as if selling your laziness away.',kw:'賣懶, 年三十晚'}
 ];
-function cspan(s){
-  var h='';
-  for(var i=0;i<s.length;i++){
-    var c=s.charAt(i);
-    if(dOf(c))h+='<span style="border-bottom:2px dotted var(--acc);cursor:pointer" onclick="V26.openChar(\''+c+'\')">'+c+'</span>';
-    else h+=esc(c);
-  }
-  return h;
-}
+function cspan(s){return esc(s);}
 function page(title,body,back){
   var z=$$('v2zone');if(!z)return;
   z.innerHTML='<div class="bar"><button class="btn l" onclick="'+(back||'V230.home()')+'">← 返回</button><span class="sub">'+title+'</span></div>'+body;
@@ -16769,7 +16732,7 @@ function song(i){
   if(s.ZH){
     h+='<div class="story"><b>'+T('中文版（作者不詳，民間流傳）','Chinese version (anonymous, traditional)')+'</b>';
     s.ZH.forEach(function(l){h+='<div class="v2z-pass" style="font-size:20px">'+cspan(l)+'</div>';});
-    h+='<p><button class="btn" onclick="V230.zh('+i+',0)">🔊 粵語讀</button> <button class="btn l" onclick="V230.zh('+i+',1)">🔊 國語讀</button></p><div class="sub">'+T('有點線嘅字學過，撳落去開字卡。','Characters with a dotted line are ones you have learned; tap to open the card.')+'</div></div>';
+    h+='<p><button class="btn" onclick="V230.zh('+i+',0)">🔊 粵語讀</button> <button class="btn l" onclick="V230.zh('+i+',1)">🔊 國語讀</button></p></div>';
   }
   h+='<div class="story"><b>'+T('一齊做動作','Actions')+'</b><br>'+(eb()===2?esc(s.ae):esc(s.az)+(eb()===1?'<span style="display:block;font-size:13px;color:var(--acc2)">'+esc(s.ae)+'</span>':''))+'</div>';
   h+='<div class="sub">'+T('生字：','Key words: ')+esc(s.kw)+'</div>';
