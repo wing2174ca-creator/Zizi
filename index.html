@@ -18698,5 +18698,173 @@ wr._v266=true;M.radAns=wr;
 })();
 
 </script>
+<script>
+/* ===== v2.67：「今日課堂」——一鍵自動編排嘅每日引導課節 =====
+串連現有模組：複習（v2.66 到期名單 → startQuiz 溫習路）→ 學新字（openChar 字卡）→ 玩遊戲（startQuiz 今日字）→ 描紅（openWrite）→ 慶祝總結。
+每日完成狀態存 profile 物件 p.ls267（跟 hzprofiles 走，同 av259 慣例）；學習記錄全部經現有 rec/open/openWrite 路徑即時存，退出唔會整爛數據；唔另派星星（課節時間本身入 v2.59 每日 10 分鐘計時）。 */
+(function(){
+'use strict';
+function $$(id){return document.getElementById(id);}
+function T(zh,en){var e=0;try{e=EB;}catch(_){}return e===2?en:(e===1?zh+'<span style="font-size:12px;font-weight:400;color:var(--acc2)"> · '+en+'</span>':zh);}
+function esc267(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+var LVLS267=['N','K','K2','K3','A','P1','P2','P3','P4','P5','P6','P7','P8','P9','P10','P11','P12','P13','P14','P15','P16','SUP'];
+function prof267(){try{var ps=V2.getProfiles();if(!ps||!ps.profiles||!ps.profiles.length)return null;for(var i=0;i<ps.profiles.length;i++){if(ps.profiles[i].id===ps.current)return ps.profiles[i];}return ps.profiles[0];}catch(e){return null;}}
+function todayK267(){try{return todayKey();}catch(e){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}}
+function doneToday267(){var p=prof267();return !!(p&&p.ls267&&p.ls267.d===todayK267()&&p.ls267.done);}
+function markDone267(){var p=prof267();if(!p)return;p.ls267={d:todayK267(),done:1};try{V2.saveProfiles();}catch(e){}}
+function touched267(d){var p=P[d.c];return !!(p&&((p.seen||0)>0||(p.ok||0)>0||(p.bad||0)>0||(p.tr||0)>0));}
+function pickNew267(){
+ var p=prof267(),start=(p&&p.level)||'N',si=LVLS267.indexOf(start);if(si<0)si=0;
+ var out=[];
+ for(var k=si;k<LVLS267.length&&out.length<3;k++){
+  var pool=D.filter(function(d){return d.L===LVLS267[k]&&!touched267(d);});
+  for(var i=0;i<pool.length&&out.length<3;i++)out.push(pool[i]);
+ }
+ var weak=false;
+ if(!out.length){
+  var t=D.filter(function(d){return touched267(d);});
+  t.sort(function(a,b){var pa=P[a.c],pb=P[b.c];var wa=(pa.bad||0)-(pa.ok||0),wb=(pb.bad||0)-(pb.ok||0);if(wb!==wa)return wb-wa;return (pa.box||0)-(pb.box||0);});
+  out=t.slice(0,3);weak=out.length>0;
+ }
+ return {chars:out,weak:weak};
+}
+var L267=null;
+function build267(){
+ var due=[];try{due=V266.dueChars();}catch(e){try{due=dueList();}catch(_){due=[];}}
+ var review=due.slice(0,10);
+ var pk=pickNew267(),news=pk.chars;
+ var steps=[];
+ if(review.length)steps.push({k:'review',chars:review});
+ if(news.length)steps.push({k:'learn',chars:news,idx:0});
+ var today=review.concat(news);
+ if(today.length)steps.push({k:'game',chars:today});
+ var tc=null;
+ if(news.length){
+  for(var i=0;i<news.length;i++){var d=news[i];if((typeof S!=='undefined'&&S[d.c])||(typeof OL!=='undefined'&&OL[d.c])){tc=d;break;}}
+  if(!tc)tc=news[0];
+  steps.push({k:'trace',chars:[tc]});
+ }
+ return {steps:steps,si:0,newChars:news,reviewChars:review,todayChars:today,traceChar:tc,weakNew:pk.weak};
+}
+var SN267={review:['複習到期字','Review due words'],learn:['學新字','Learn new words'],game:['玩遊戲','Play a game'],trace:['描紅','Tracing']};
+function bar267(){var b=$$('v267bar');if(!b){b=document.createElement('div');b.id='v267bar';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:900;background:#ff8a3d;color:#fff;display:none;align-items:center;gap:8px;padding:8px 10px;box-shadow:0 2px 8px rgba(0,0,0,.25);font-size:15px';document.body.appendChild(b);}return b;}
+function renderBar267(){
+ var b=bar267();
+ if(!L267){b.style.display='none';try{document.body.style.paddingTop='';}catch(e){}return;}
+ var st=L267.steps[L267.si];if(!st){b.style.display='none';return;}
+ b.style.display='flex';try{document.body.style.paddingTop='52px';}catch(e){}
+ var lab=T(SN267[st.k][0],SN267[st.k][1]);
+ if(st.k==='learn')lab+='（'+(st.idx+1)+' / '+st.chars.length+'）';
+ var last=L267.si>=L267.steps.length-1;
+ var nb;
+ if(st.k==='learn'&&st.idx<st.chars.length-1)nb=T('下一個字 ▶','Next word ▶');
+ else nb=last?T('完成 ▶','Finish ▶'):T('下一步 ▶','Next ▶');
+ b.innerHTML='<span style="font-weight:700;white-space:nowrap">📚 '+T('今日課堂','Today\'s lesson')+'</span>'
+  +'<span style="flex:1;min-width:0">'+T('步驟','Step')+' '+(L267.si+1)+' / '+L267.steps.length+'：'+lab+'</span>'
+  +'<button class="btn g" style="margin:0;white-space:nowrap" onclick="V267.next()">'+nb+'</button>'
+  +'<button class="btn l" style="margin:0;white-space:nowrap" onclick="V267.exit()">'+T('退出','Exit')+'</button>';
+}
+function openLearn267(){var st=L267.steps[L267.si];var d=st.chars[st.idx];renderBar267();if(!d){next267();return;}
+ try{if(window.V26&&typeof window.V26.openChar==='function'){window.V26.openChar(d.c);return;}}catch(e){}
+ try{if(typeof openChar==='function'){openChar(d.c);return;}}catch(e){}
+ try{var i=D.indexOf(d);if(i>=0)window.open(i);}catch(e){}}
+function openTrace267(){var d=L267.traceChar;renderBar267();if(!d){next267();return;}try{var i=D.indexOf(d);if(i>=0){window.idx=i;window.cur=d;}openWrite();}catch(e){}}
+function enter267(){
+ renderBar267();
+ var st=L267.steps[L267.si];if(!st){finish267();return;}
+ if(st.k==='review'||st.k==='game'){try{startQuiz(st.chars);}catch(e){}}
+ else if(st.k==='learn'){st.idx=0;openLearn267();}
+ else if(st.k==='trace'){openTrace267();}
+}
+function next267(){
+ if(!L267)return;
+ var st=L267.steps[L267.si];
+ if(st&&st.k==='learn'&&st.idx<st.chars.length-1){st.idx++;openLearn267();return;}
+ L267.si++;
+ if(L267.si>=L267.steps.length){finish267();return;}
+ enter267();
+}
+function exit267(){L267=null;renderBar267();try{show('home');}catch(e){}}
+function finish267(){
+ var news=L267?L267.newChars:[],rev=L267?L267.reviewChars:[],weak=L267?L267.weakNew:false;
+ markDone267();
+ L267=null;renderBar267();
+ try{show('home');}catch(e){}
+ showDone267(news,rev,weak);
+}
+function showDone267(news,rev,weak){
+ var ov=$$('v267done');
+ if(!ov){ov=document.createElement('div');ov.id='v267done';ov.style.cssText='position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;padding:16px';document.body.appendChild(ov);}
+ var h='<div style="background:#fff;border-radius:18px;max-width:430px;width:100%;padding:22px 18px;text-align:center;max-height:88vh;overflow:auto">'
+  +'<div style="font-size:56px;line-height:1.1">🎉</div>'
+  +'<h2 style="margin:6px 0">'+T('今日課堂完成！','Today\'s lesson is done!')+'</h2>';
+ if(rev.length)h+='<p style="margin:6px 0">'+T('複習咗','You reviewed')+' <b>'+rev.length+'</b> '+T('個字','words')+'：'+rev.map(function(d){return '<span class="chip">'+esc267(d.c)+'</span>';}).join(' ')+'</p>';
+ if(news.length)h+='<p style="margin:6px 0">'+(weak?T('溫咗最弱嘅字','You practised your weakest words'):T('學咗新字','You learned new words'))+'：'+news.map(function(d){return '<span class="chip">'+esc267(d.c)+'</span>';}).join(' ')+'</p>';
+ h+='<p style="font-size:30px;margin:8px 0">⭐ 🏅 🎉</p>'
+  +'<button class="btn g" onclick="V267.closeDone()">'+T('返主頁','Back home')+'</button></div>';
+ ov.innerHTML=h;ov.style.display='flex';
+ try{sfx('win');}catch(e){}
+ try{burst(ov.firstChild,24);}catch(e){}
+}
+function closeDone267(){var ov=$$('v267done');if(ov)ov.style.display='none';try{show('home');}catch(e){}}
+function start267(){
+ L267=build267();
+ if(!L267.steps.length){L267=null;return;}
+ L267.si=0;enter267();
+}
+window.V267={start:start267,next:next267,exit:exit267,closeDone:closeDone267,doneToday:doneToday267,_state:function(){return L267;},_build:build267};
+
+/* ---------- 主頁「今日課堂」主打磚（包 draw，插喺 #due 後面，同今日複習磚並存） ---------- */
+function tileHtml267(){
+ if(doneToday267()){
+  return '<div class="warn" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#e8f7e8">'
+  +'<span style="font-size:17px;font-weight:700">📚 '+T('今日課堂','Today\'s lesson')+'：'+T('完成','Done')+' ✓</span>'
+  +'<span class="sub">'+T('今日已經上咗一課，好叻！','You finished today\'s lesson. Well done!')+'</span>'
+  +'<button class="btn l" onclick="V267.start()">'+T('再上一課','One more lesson')+'</button></div>';
+ }
+ var dn=0;try{dn=V266.dueChars().length;}catch(e){}
+ return '<div class="warn" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff3e2">'
+ +'<span style="font-size:17px;font-weight:700">📚 '+T('今日課堂','Today\'s lesson')+'</span>'
+ +'<span class="sub">'+T('複習','Review')+(dn?' '+dn+' '+T('字','words')+' · ':' · ')+T('學新字 · 玩遊戲 · 描紅，約 10 分鐘','new words · a game · tracing, about 10 minutes')+'</span>'
+ +'<button class="btn g" onclick="V267.start()">'+T('開始上課','Start lesson')+'</button></div>';
+}
+try{
+ var _draw267=window.draw;
+ if(typeof _draw267==='function'&&!_draw267._v267){
+  var wDraw267=function(){_draw267.apply(this,arguments);try{
+   var due=$$('due');if(!due||!due.parentNode)return;
+   var t=$$('v267tile');
+   if(!t){t=document.createElement('div');t.id='v267tile';due.parentNode.insertBefore(t,due.nextSibling);}
+   t.innerHTML=tileHtml267();
+  }catch(_){}};
+  wDraw267._v267=true;window.draw=wDraw267;
+ }
+}catch(e){}
+
+/* ---------- 步驟完成偵測：quiz 完局（包 nextQ）＋描紅完成（包 rec 't'） ---------- */
+try{
+ var _nq267=window.nextQ;
+ if(typeof _nq267==='function'&&!_nq267._v267){
+  var wNq267=function(){var r=_nq267.apply(this,arguments);try{
+   if(L267){var st=L267.steps[L267.si];
+    if(st&&(st.k==='review'||st.k==='game')&&typeof window.qi!=='undefined'&&typeof window.qlist!=='undefined'&&window.qlist.length&&window.qi>=window.qlist.length){
+     var si=L267.si;setTimeout(function(){if(L267&&L267.si===si)next267();},1500);
+    }}
+  }catch(e){}return r;};
+  wNq267._v267=true;window.nextQ=wNq267;try{nextQ=wNq267;}catch(e){}
+ }
+}catch(e){}
+try{
+ var _rec267=window.rec;
+ if(typeof _rec267==='function'&&!_rec267._v267){
+  var wRec267=function(c,t,ok){var r=_rec267.apply(this,arguments);try{
+   if(L267&&t==='t'&&L267.traceChar&&c===L267.traceChar.c){var st=L267.steps[L267.si];
+    if(st&&st.k==='trace'){var si=L267.si;setTimeout(function(){if(L267&&L267.si===si)next267();},900);}}
+  }catch(e){}return r;};
+  wRec267._v267=true;window.rec=wRec267;try{rec=wRec267;}catch(e){}
+ }
+}catch(e){}
+})();
+</script>
 </body>
 </html>
