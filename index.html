@@ -20031,6 +20031,18 @@ try{
 try{if(typeof PRE!=='undefined'&&PRE&&PRE.push)PRE.push([/^今日要溫習（(\d+)）・仲有 (\d+) 隻排緊隊$/,'Review today ($1) · $2 more in the queue']);}catch(e){}
 try{revSpread272();}catch(e){}
 try{if(typeof draw==='function')draw();}catch(e){}
+/* ---------- v2.77：列印預覽狀態管理——轉頁自動退出預覽模式 ----------
+   #v2print 平時 display:none，畫面顯示只靠 body.v2showprint（V2.previewPrint 嘅 toggle）。
+   之前轉頁冇清理：開完預覽行開，class 殘留，成版雙語詞卡會喺其他頁面底部漏出。
+   show() 係全 App 唯一轉頁入口（z10Show、page268 等內部都經佢），包住佢：每次轉頁先清走預覽狀態；
+   預覽本身嘅 toggle 行為（留喺同頁再㩒熄）唔變，@media print 列印亦唔受影響。 */
+try{
+if(typeof show==='function'&&!show._v277){
+var _show277=show;
+var _showW277=function(id){try{document.body.classList.remove('v2showprint')}catch(e){}_show277(id)};
+_showW277._v277=true;show=_showW277;
+}
+}catch(e){}
 </script>
 </body>
 </html>
