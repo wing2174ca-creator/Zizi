@@ -19237,5 +19237,144 @@ try{
 })();
 </script>
 
+
+<script>
+/* ================= v2.70 故事理解問題＋生字入複習 =================
+   審計：故事閱讀面有 V220 分級小故事（26 篇）同 V26 短句閱讀（12 篇），
+   兩邊本身各有 1 條內置理解題；今版每篇加 2 條新題（共 76 條），
+   喺課文下面以獨立區塊逐題出，唔改課文本身、唔改朗讀、保持 v2.58 純文字顯示。
+   生字：開故事嗰陣，將課文入面屬於 D、未學過又未排期嘅字（上限 8 隻）
+   行 rec(c,'s') 入間隔複習排期；每 session 每篇只入一次。 */
+(function(){
+'use strict';
+var SQ220={"0": [{"q": "邊樣喺故事入面？", "o": ["大車", "大火", "大船"], "a": 1}, {"q": "邊樣係人身上有嘅？", "o": ["大山", "大水", "大手"], "a": 2}], "1": [{"q": "弟弟有邊個球？", "o": ["黃球", "紅球", "白球"], "a": 0}, {"q": "邊個有大手？", "o": ["哥哥", "爸爸", "弟弟"], "a": 1}], "2": [{"q": "邊樣球最多？", "o": ["白球", "藍球", "紅球"], "a": 2}, {"q": "邊樣球係紫色？", "o": ["紫球", "橙球", "黑球"], "a": 0}], "3": [{"q": "邊個聽風？", "o": ["小貓", "小狗", "小豬"], "a": 1}, {"q": "邊個識跳？", "o": ["大牛", "大馬", "小兔"], "a": 2}], "4": [{"q": "天上有邊樣？", "o": ["白雲", "小花", "小草"], "a": 0}, {"q": "邊個聽風？", "o": ["小草", "大樹", "白雲"], "a": 1}], "5": [{"q": "邊樣長在土裡？", "o": ["白米", "小草", "白紙"], "a": 1}, {"q": "邊樣係白色？", "o": ["紅果", "綠草", "白果"], "a": 2}], "6": [{"q": "我在學校做邊樣？", "o": ["看書", "食麵", "跑步"], "a": 0}, {"q": "邊個愛我？", "o": ["老師", "媽媽", "朋友"], "a": 1}], "7": [{"q": "大家一齊做邊樣？", "o": ["食飯", "看書", "跑"], "a": 2}, {"q": "我同你一齊看邊樣？", "o": ["小鳥", "小狗", "大樹"], "a": 0}], "8": [{"q": "雨下，邊個跑？", "o": ["老師", "小貓", "媽媽"], "a": 1}, {"q": "我食邊樣？", "o": ["麵", "球", "飯"], "a": 2}], "9": [{"q": "我和邊個看雪？", "o": ["爸爸", "媽媽", "朋友"], "a": 0}, {"q": "冬天，我有邊樣？", "o": ["風箏", "冷衫", "皮球"], "a": 1}], "10": [{"q": "公園裡面有邊樣？", "o": ["大海", "雪人", "大樹"], "a": 2}, {"q": "我同朋友在公園做邊樣？", "o": ["玩", "看書", "食飯"], "a": 0}], "11": [{"q": "小貓係咩顏色？", "o": ["黑黑的", "白白的", "黃黃的"], "a": 1}, {"q": "小貓在外面做邊樣？", "o": ["游水", "跳", "跑"], "a": 2}], "12": [{"q": "邊個季節放風箏？", "o": ["春天", "夏天", "冬天"], "a": 0}, {"q": "風箏飛去邊度？", "o": ["大海", "藍天", "地上"], "a": 1}], "13": [{"q": "我在家裡看邊樣？", "o": ["電視", "報紙", "故事書"], "a": 2}, {"q": "媽媽煮邊樣給我吃？", "o": ["熱麵", "飯", "蛋糕"], "a": 0}], "14": [{"q": "我們一起做邊樣？", "o": ["游水", "唱歌", "跑步"], "a": 1}, {"q": "放學後我們做邊樣？", "o": ["去公園", "食麵", "一起走路回家"], "a": 2}], "15": [{"q": "邊個陪我游水？", "o": ["爸爸", "媽媽", "朋友"], "a": 0}, {"q": "幾時我們回家？", "o": ["早上", "太陽下山了", "中午"], "a": 1}], "16": [{"q": "大白鵝在邊度游？", "o": ["天上", "地上", "水上"], "a": 2}, {"q": "大白鵝走路點樣？", "o": ["慢慢的", "很快", "跳著走"], "a": 0}], "17": [{"q": "新同學有一個點樣嘅書包？", "o": ["紅色的", "很大的", "新的"], "a": 1}, {"q": "下課後，我們一起玩邊樣？", "o": ["風箏", "積木", "皮球"], "a": 2}], "18": [{"q": "媽媽幫我圍好邊樣？", "o": ["圍巾", "冷帽", "手套"], "a": 0}, {"q": "回到家，我們喝邊樣？", "o": ["熱茶", "熱湯", "熱水"], "a": 1}], "19": [{"q": "邊樣水果很酸？", "o": ["桃子", "香蕉", "檸檬"], "a": 2}, {"q": "媽媽買了幾多水果？", "o": ["一大籃", "一個", "一箱"], "a": 0}], "20": [{"q": "皇帝住在哪裡？", "o": ["商店", "漂亮的皇宮裡", "車上"], "a": 1}, {"q": "邊個開車帶皇帝去商店？", "o": ["店員", "媽媽", "司機叔叔"], "a": 2}], "21": [{"q": "小鳥爸爸出去找邊樣？", "o": ["蟲子", "水果", "水"], "a": 0}, {"q": "雨停了，大家做邊樣？", "o": ["睡覺", "開心地唱歌", "飛走了"], "a": 1}], "22": [{"q": "我幫媽媽做邊樣？", "o": ["煎蛋", "看報紙", "拖地"], "a": 2}, {"q": "爸爸做邊樣？", "o": ["煎了蛋", "拖地", "拿玩具"], "a": 0}], "23": [{"q": "爸爸提著邊樣？", "o": ["傘", "籃子", "皮球"], "a": 1}, {"q": "弟弟在旁邊做邊樣？", "o": ["吃蛋糕", "睡覺", "踢球"], "a": 2}], "24": [{"q": "我吃完早餐做邊樣？", "o": ["背起書包", "看報紙", "開門"], "a": 0}, {"q": "我練習寫邊樣？", "o": ["生字", "自己的名字", "畫畫"], "a": 1}], "25": [{"q": "小鹿在草地上做邊樣？", "o": ["睡覺", "爬樹", "吃草"], "a": 2}, {"q": "小鹿聽見聲音之後做邊樣？", "o": ["馬上跑走了", "大聲叫", "躲起來"], "a": 0}]};
+var SQ26={"0": [{"q": "邊個跳？", "o": ["小鳥", "大樹", "日頭"], "a": 0}, {"q": "故事入面有邊樣？", "o": ["小貓", "大樹", "白雲"], "a": 1}], "1": [{"q": "邊個聽？", "o": ["小貓", "小狗", "小豬"], "a": 2}, {"q": "故事入面有邊隻動物？", "o": ["小狗", "小鳥", "小雞"], "a": 0}], "2": [{"q": "邊樣係紅色？", "o": ["黃花", "紅花", "綠草"], "a": 1}, {"q": "邊樣係白色？", "o": ["藍天", "紅花", "白雲"], "a": 2}], "3": [{"q": "故事由邊個數字開始數？", "o": ["一", "五", "十"], "a": 0}, {"q": "故事入面有邊隻動物？", "o": ["小鴨", "小雞", "小豬"], "a": 1}], "4": [{"q": "我愛邊個？", "o": ["小狗", "老師", "爸爸"], "a": 2}, {"q": "邊個愛爸爸？", "o": ["我", "媽媽", "小貓"], "a": 0}], "5": [{"q": "邊個跑？", "o": ["大樹", "小狗", "白雲"], "a": 1}, {"q": "大家一齊做邊樣？", "o": ["食飯", "看書", "玩"], "a": 2}], "6": [{"q": "邊個飲水？", "o": ["爸爸", "小狗", "老師"], "a": 0}, {"q": "媽媽做邊樣？", "o": ["飲水", "食飯", "畫畫"], "a": 1}], "7": [{"q": "我畫邊樣？", "o": ["紅花", "白雲", "大樹"], "a": 2}, {"q": "你畫邊樣？", "o": ["白雲", "大樹", "小鳥"], "a": 0}], "8": [{"q": "我同邊個到公園？", "o": ["爸爸", "媽媽", "朋友"], "a": 1}, {"q": "我和媽媽看邊樣？", "o": ["大樹", "小花", "小鳥"], "a": 2}], "9": [{"q": "我有一個邊樣？", "o": ["橙", "蘋果", "皮球"], "a": 0}, {"q": "分了一半之後，大家點樣？", "o": ["好傷心", "好開心", "好累"], "a": 1}], "10": [{"q": "媽媽在家做邊樣？", "o": ["看書", "讀書", "畫畫"], "a": 2}, {"q": "今日天氣點樣？", "o": ["有雨", "有雪", "有太陽"], "a": 0}], "11": [{"q": "我最喜歡做邊樣？", "o": ["畫畫", "食飯", "跑步"], "a": 1}, {"q": "我喜歡飲邊樣？", "o": ["茶", "牛奶", "水"], "a": 2}]};
+function EBv(){try{return EB;}catch(e){return 0;}}
+function T(zh,en){var e=EBv();if(e===2)return en;if(e===1)return zh+' · '+en;return zh;}
+function escS(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+var DSET=null;
+function dset(){if(DSET)return DSET;DSET={};try{(window.D||[]).forEach(function(d){DSET[d.c]=1;});}catch(e){}return DSET;}
+var seeded={};
+function seedFromDom(kind,idx){
+  var key=kind+idx;if(seeded[key])return;seeded[key]=1;
+  try{
+    if(typeof rec!=='function')return;
+    var P=window.P;if(!P)return;
+    var z=document.getElementById('v2zone');if(!z)return;
+    var text='';Array.prototype.forEach.call(z.querySelectorAll('.v2z-pass'),function(el){text+=el.textContent;});
+    if(!text)return;
+    var ds=dset(),n=0,done={};
+    for(var i=0;i<text.length&&n<8;i++){
+      var ch=text[i];if(done[ch])continue;done[ch]=1;
+      if(!ds[ch])continue;
+      var p=P[ch];
+      if(p&&(p.seen>0||p.ok>0||p.due>0))continue;
+      rec(ch,'s');n++;
+    }
+  }catch(e){}
+}
+var QST=null;
+function shuffleIdx(n){var a=[];for(var i=0;i<n;i++)a.push(i);for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function renderQ(){
+  var body=document.getElementById('v270qbody');if(!body||!QST)return;
+  var qs=QST.qs;
+  if(QST.qi>=qs.length){
+    body.innerHTML='<p style="text-align:center;font-weight:700;font-size:22px">🎉 '+escS(T('全部答完，好叻呀！','All done — well done!'))+'</p>';
+    try{if(typeof sfx==='function')sfx('win');}catch(e){}
+    try{var box=document.getElementById('v270q');if(box&&typeof burst==='function')burst(box,18);}catch(e){}
+    return;
+  }
+  var q=qs[QST.qi];QST.tries=0;
+  var ord=shuffleIdx(q.o.length);
+  var h='<p style="margin:6px 0"><b>'+(QST.qi+1)+' / '+qs.length+'：</b>'+escS(q.q)+'</p><div class="opts">';
+  ord.forEach(function(oj){h+='<button class="opt" data-oj="'+oj+'" style="font-size:24px" onclick="V270.ans(this,'+oj+')">'+escS(q.o[oj])+'</button>';});
+  h+='</div><p id="v270msg" style="text-align:center;font-weight:700;min-height:28px"></p>';
+  body.innerHTML=h;
+}
+function lockOpts(reveal){
+  var body=document.getElementById('v270qbody');if(!body||!QST)return;
+  var q=QST.qs[QST.qi];
+  Array.prototype.forEach.call(body.querySelectorAll('.opt'),function(b){
+    b.disabled=true;
+    if(reveal&&q&&+b.getAttribute('data-oj')===q.a)b.classList.add('ok');
+  });
+}
+function answer(btn,oj){
+  if(!QST)return;
+  var q=QST.qs[QST.qi];if(!q)return;
+  var msg=document.getElementById('v270msg');
+  if(oj===q.a){
+    btn.classList.add('ok');lockOpts(false);
+    if(msg)msg.textContent=T('啱！好叻呀！','Correct! Well done!');
+    try{if(typeof sfx==='function')sfx('ok');}catch(e){}
+    QST.qi++;setTimeout(renderQ,1200);
+  }else{
+    btn.classList.add('no');btn.disabled=true;QST.tries++;
+    try{if(typeof sfx==='function')sfx('no');}catch(e){}
+    if(QST.tries>=2){
+      if(msg)msg.textContent=T('答案係「'+q.o[q.a]+'」。','The answer is "'+q.o[q.a]+'".');
+      lockOpts(true);
+      QST.qi++;setTimeout(renderQ,2400);
+    }else{
+      if(msg)msg.textContent=T('再諗諗啦～','Have another think ~');
+    }
+  }
+}
+function startQuiz(kind,idx){
+  var qs=(kind==='s'?SQ220:SQ26)[idx];if(!qs||!qs.length)return;
+  QST={kind:kind,idx:idx,qs:qs,qi:0,tries:0};
+  renderQ();
+}
+function inject(kind,idx){
+  var z=document.getElementById('v2zone');if(!z)return;
+  if(document.getElementById('v270q'))return;
+  var host=null;
+  if(kind==='s'){
+    var m=document.getElementById('v220smsg');if(!m)return;host=m.parentNode;
+  }else{
+    if(!z.querySelector('button[onclick*="readAnswer"]'))return;
+    var m2=document.getElementById('v2zmsg');if(!m2)return;host=m2.parentNode;
+  }
+  if(!host||!host.parentNode)return;
+  var div=document.createElement('div');
+  div.innerHTML='<div class="story" id="v270q"><b>'+escS(T('再諗諗','Think a bit more'))+' 🤔</b><div id="v270qbody"></div></div>';
+  var node=div.firstChild;if(!node)return;
+  host.parentNode.insertBefore(node,host.nextSibling);
+  startQuiz(kind,idx);
+}
+function afterStory(kind,idx){seedFromDom(kind,idx);inject(kind,idx);}
+window.V270={ans:answer,_start:startQuiz,_inject:inject};
+try{
+  var _os=V220.openStory;
+  if(typeof _os==='function'&&!_os._v270){
+    var wOs=function(i){_os(i);try{afterStory('s',i);}catch(e){}};
+    wOs._v270=true;V220.openStory=wOs;
+  }
+}catch(e){}
+try{
+  var _rp=V26.readPassage;
+  if(typeof _rp==='function'&&!_rp._v270){
+    var wRp=function(i){_rp(i);try{afterStory('r',i);}catch(e){}};
+    wRp._v270=true;V26.readPassage=wRp;
+  }
+}catch(e){}
+try{
+  var z=document.getElementById('v2zone');
+  if(z&&window.MutationObserver){
+    var obs=new MutationObserver(function(){
+      try{
+        if(document.getElementById('v270q'))return;
+        var b=z.querySelector('button[onclick*="storyAnswer"]');
+        if(b){var mm=(b.getAttribute('onclick')||'').match(/storyAnswer\(this,(\d+)/);if(mm){afterStory('s',+mm[1]);}return;}
+        var b2=z.querySelector('button[onclick*="readAnswer"]');
+        if(b2){var m2=(b2.getAttribute('onclick')||'').match(/readAnswer\(this,(\d+)/);if(m2){afterStory('r',+m2[1]);}}
+      }catch(e){}
+    });
+    obs.observe(z,{childList:true,subtree:true});
+  }
+}catch(e){}
+})();
+</script>
+
 </body>
 </html>
