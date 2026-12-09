@@ -867,7 +867,7 @@ say=function(t){if(!window.speechSynthesis)return;
 var _spk4=spk;spk=function(t,l){if(l!=='en'&&cmnOK(t)){if(!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.8;u.pitch=1.1;if(window.SPK272)SPK272.speak(u);else speechSynthesis.speak(u)}else _spk4(t,l)};
 wl=function(d){var seen={},a=(WD[d.c]||[d.w]).map(cw).filter(function(x){return seen[x]?0:(seen[x]=1)});
  return a.map(function(w){return '<button class="wd" onclick="say(\''+w+'\')">'+w+'</button>'}).join('')};
-function vmUI(){var b=$('vm');if(b)b.textContent=VM==='cmn'?'🗣️ 國語（台灣）':'🗣️ 粵語';document.body.classList.toggle('cmn',VM==='cmn')}
+function vmUI(){var b=$('vm');if(b)b.textContent=VM==='cmn'?((typeof EB!=='undefined'&&EB===2)?'🗣️ Mandarin (Taiwan)':'🗣️ 國語（台灣）'):((typeof EB!=='undefined'&&EB===2)?'🗣️ Cantonese (Hong Kong)':'🗣️ 粵語');document.body.classList.toggle('cmn',VM==='cmn')}
 function togVM(){VM=VM==='cmn'?'yue':'cmn';try{localStorage.setItem('hzm',VM)}catch(e){}vmUI();
  if(VM==='cmn'&&window.speechSynthesis&&speechSynthesis.getVoices().length&&!twVoice())toast('呢部機未有台灣國語語音，會用其他中文語音讀。');
  draw();
@@ -1625,19 +1625,21 @@ function parentHtml(){var h='<h3 class="sec" style="margin-top:22px">🍁 加拿
 
 /* ---------------- 對外介面 ---------------- */
 function winterPage(){clr();show('nw');
+ var W80=(typeof EB!=='undefined')?EB:0;
+ function wT(zh,en){return W80===2?en:(W80===1?zh+'<span class="pen">'+en+'</span>':zh)}
  var bands=[
- ['1','10°C 至 0°C','涼涼哋','長袖衫加輕褸、長褲、密頭鞋。出門前睇天氣，早晚溫差大，書包放多一件後備外套。'],
- ['2','0°C 至 -10°C','開始凍','保暖底衫，加毛衣或者抓毛絨外套，再加防風外套；戴冷帽（toque）、手套、頸巾。'],
- ['3','-10°C 至 -20°C','好凍・用三層著法','底層排汗（唔好著棉，濕咗會更凍）、中層保暖（抓毛絨或者薄羽絨）、外層防風防水雪褸；再加雪褲、雪靴、頸巾遮面。'],
- ['4','-20°C 以下','極凍','三層齊全，加面罩（balaclava）同暖包，盡量唔好露出皮膚。好多學校喺風寒大約 -23°C 左右會改室內小息，出門前留意學校通知。']];
- var h=bar('NW.hub()','🧥 冬天點著衫');
- h+='<div class="big"><div class="nbig">'+(window.INPIC?window.INPIC('winter-band3','🧥','topimg'):'🧥')+'</div><h2>冬天點著衫</h2><p class="sub">洋蔥式穿法：一層一層著，入室內又可以一層一層除，唔怕焗出汗。</p></div>';
- bands.forEach(function(b){h+='<div class="story"><div style="text-align:center">'+(window.INPIC?window.INPIC('winter-band'+b[0],'','topimg'):'')+'</div><h3 style="margin:6px 0">'+b[1]+'｜'+b[2]+'</h3><p>'+b[3]+'</p></div>'});
- h+='<div class="story"><h3 style="margin:6px 0">🧅 三層點分工？</h3><p>底層：排汗，貼身唔焗。<br>中層：保暖，抓毛絨或者羽絨。<br>外層：擋風擋雪，要防風防水。<br>褲都要分層：入面保暖底褲，外面防風雪褲。</p></div>';
- h+='<div class="warn"><b>⚠️ 小朋友要記住：</b>覺得凍，要馬上同老師或者大人講，唔好死忍！手指、腳趾凍到麻痺、冇感覺，或者皮膚變白，就係凍傷嘅警號，要即刻入室內暖返。</div>';
- h+='<div class="story"><h3 style="margin:6px 0">👪 家長貼士</h3><p>外套同雪靴要喺加拿大本地買先夠暖，買嗰陣睇溫度評級（例如標示可抵禦 -30°C）。唔好將亞洲地區（香港、台灣）嘅冬天外套直接帶來就用——嗰啲褸頂多應付 0°C 左右，喺 Edmonton -20°C、-30°C 完全唔夠暖。</p></div>';
- var words=['雪褸','雪褲','雪靴','冷帽','手套','頸巾','面罩','暖包'];
- h+='<div class="story"><h3 style="margin:6px 0">🔊 衣物生字，撳一撳聽一聽</h3><p>'+words.map(function(w){return '<button class="btn l" style="margin:3px" onclick="say(\''+w+'\')">'+w+'</button>'}).join('')+'</p></div>';
+ ['1','10°C 至 0°C','涼涼哋','長袖衫加輕褸、長褲、密頭鞋。出門前睇天氣，早晚溫差大，書包放多一件後備外套。','10°C to 0°C','Cool','A long-sleeved top and a light jacket, long pants and closed shoes. Check the weather before going out — mornings and evenings are much colder, so pack a spare jacket in the school bag.'],
+ ['2','0°C 至 -10°C','開始凍','保暖底衫，加毛衣或者抓毛絨外套，再加防風外套；戴冷帽（toque）、手套、頸巾。','0°C to -10°C','Getting cold','Thermal underwear, then a sweater or fleece under a windproof jacket; wear a toque (winter hat), mittens and a scarf.'],
+ ['3','-10°C 至 -20°C','好凍・用三層著法','底層排汗（唔好著棉，濕咗會更凍）、中層保暖（抓毛絨或者薄羽絨）、外層防風防水雪褸；再加雪褲、雪靴、頸巾遮面。','-10°C to -20°C','Very cold — use three layers','A base layer that moves sweat away (no cotton — wet cotton makes you colder), a warm mid layer (fleece or light down), and a windproof, waterproof snow parka on the outside; add snow pants, snow boots and a scarf over the face.'],
+ ['4','-20°C 以下','極凍','三層齊全，加面罩（balaclava）同暖包，盡量唔好露出皮膚。好多學校喺風寒大約 -23°C 左右會改室內小息，出門前留意學校通知。','-20°C and below','Extreme cold','All three layers, plus a balaclava (face mask) and hand warmers, and keep as much skin covered as you can. Many schools move recess indoors when the wind chill reaches about -23°C, so check school notices before going out.']];
+ var h=bar('NW.hub()',W80===2?'🧥 Dressing for winter':'🧥 冬天點著衫');
+ h+='<div class="big"><div class="nbig">'+(window.INPIC?window.INPIC('winter-band3','🧥','topimg'):'🧥')+'</div><h2>'+(W80===2?'Dressing for winter':'冬天點著衫')+'</h2><p class="sub">'+wT('洋蔥式穿法：一層一層著，入室內又可以一層一層除，唔怕焗出汗。','Dress like an onion: add layers one by one outdoors, and take them off one by one indoors, so you never get sweaty and stuffy.')+'</p></div>';
+ bands.forEach(function(b){h+='<div class="story"><div style="text-align:center">'+(window.INPIC?window.INPIC('winter-band'+b[0],'','topimg'):'')+'</div><h3 style="margin:6px 0">'+(W80===2?(b[4]+'｜'+b[5]):(b[1]+'｜'+b[2]+(W80===1?'<span class="pen">'+b[4]+' · '+b[5]+'</span>':'')))+'</h3><p>'+wT(b[3],b[6])+'</p></div>'});
+ h+='<div class="story"><h3 style="margin:6px 0">'+wT('🧅 三層點分工？','🧅 How do the three layers work?')+'</h3><p>'+(W80===2?'Base layer: moves sweat away, close-fitting and breathable.<br>Mid layer: keeps the warmth in — fleece or down.<br>Outer layer: blocks wind and snow — windproof and waterproof.<br>Pants need layers too: warm thermal bottoms underneath, windproof snow pants on the outside.':('底層：排汗，貼身唔焗。<br>中層：保暖，抓毛絨或者羽絨。<br>外層：擋風擋雪，要防風防水。<br>褲都要分層：入面保暖底褲，外面防風雪褲。'+(W80===1?'<span class="pen">Base layer: moves sweat away, close-fitting and breathable. Mid layer: keeps the warmth in — fleece or down. Outer layer: blocks wind and snow — windproof and waterproof. Pants need layers too: warm thermal bottoms underneath, windproof snow pants on the outside.</span>':'')))+'</p></div>';
+ h+='<div class="warn">'+(W80===2?'<b>⚠️ Children, remember:</b> if you feel cold, tell a teacher or a grown-up right away — don\'t just put up with it! Numb fingers or toes, or skin turning white, are warning signs of frostbite. Go indoors and warm up right away.':('<b>⚠️ 小朋友要記住：</b>覺得凍，要馬上同老師或者大人講，唔好死忍！手指、腳趾凍到麻痺、冇感覺，或者皮膚變白，就係凍傷嘅警號，要即刻入室內暖返。'+(W80===1?'<span class="pen">Children, remember: if you feel cold, tell a teacher or a grown-up right away — don\'t just put up with it! Numb fingers or toes, or skin turning white, are warning signs of frostbite. Go indoors and warm up right away.</span>':'')))+'</div>';
+ h+='<div class="story"><h3 style="margin:6px 0">'+wT('👪 家長貼士','👪 Tips for parents')+'</h3><p>'+wT('外套同雪靴要喺加拿大本地買先夠暖，買嗰陣睇溫度評級（例如標示可抵禦 -30°C）。唔好將亞洲地區（香港、台灣）嘅冬天外套直接帶來就用——嗰啲褸頂多應付 0°C 左右，喺 Edmonton -20°C、-30°C 完全唔夠暖。','Buy coats and snow boots locally in Canada so they are warm enough, and check the temperature rating when you buy (for example, rated for -30°C). Do not rely on winter coats brought from Asia (Hong Kong or Taiwan) — those are made for about 0°C at best, and are nowhere near warm enough for -20°C or -30°C in Edmonton.')+'</p></div>';
+ var words=[['雪褸','snow parka'],['雪褲','snow pants'],['雪靴','snow boots'],['冷帽','toque (winter hat)'],['手套','mittens'],['頸巾','scarf'],['面罩','balaclava (face mask)'],['暖包','hand warmers']];
+ h+='<div class="story"><h3 style="margin:6px 0">'+wT('🔊 衣物生字，撳一撳聽一聽','🔊 Clothing words — tap to listen')+'</h3><p>'+words.map(function(w){return '<button class="btn l" style="margin:3px" onclick="say(\''+w[0]+'\')">'+w[0]+(W80?'<small style="display:block;font-size:12px;color:var(--sub)">'+w[1]+'</small>':'')+'</button>'}).join('')+'</p></div>';
  put(h)}
 window.NW={lyricsEn:function(){en((CU._E||[]).join(' '))},hub:hub,winter:winterPage,go:go,cards:cards,qz:qz,od:odStart,
  cu:function(k,fn,x,i){clr();show('nw');CU[fn](k,i)},
@@ -3904,7 +3906,14 @@ function plockShow(){
   var now=Date.now(),until=plockUntil();
   if(until>now){
     var mins=Math.ceil((until-now)/60000);
-    var lh='<div class="big"><p style="font-size:40px">🔒</p><p>家長頁已暫時鎖定：驗證答錯太多次。</p><p>請等 '+mins+' 分鐘後再試。其他功能唔受影響，可以照常使用。</p><p class="sub">The parent area is temporarily locked after too many wrong answers. Please try again in '+mins+' minute'+(mins===1?'':'s')+'. The rest of the app still works as usual.</p></div>';
+    var lh;
+    if(EB===2){
+      lh='<div class="big"><p style="font-size:40px">🔒</p><p>The parent area is temporarily locked after too many wrong answers.</p><p>Please try again in '+mins+' minute'+(mins===1?'':'s')+'. The rest of the app still works as usual.</p></div>';
+    }else if(EB===1){
+      lh='<div class="big"><p style="font-size:40px">🔒</p><p>家長頁已暫時鎖定：驗證答錯太多次。</p><p>請等 '+mins+' 分鐘後再試。其他功能唔受影響，可以照常使用。</p><p class="sub">The parent area is temporarily locked after too many wrong answers. Please try again in '+mins+' minute'+(mins===1?'':'s')+'. The rest of the app still works as usual.</p></div>';
+    }else{
+      lh='<div class="big"><p style="font-size:40px">🔒</p><p>家長頁已暫時鎖定：驗證答錯太多次。</p><p>請等 '+mins+' 分鐘後再試。其他功能唔受影響，可以照常使用。</p></div>';
+    }
     z10Show(z10Page('家長驗證',lh,"show('home')"));
     return;
   }
@@ -3930,7 +3939,7 @@ function plockAnswer(btn,v){
       return;
     }
     plockSetFails(f);
-    var m=$('v2zmsg');if(m)m.innerHTML='唔啱，再試過一條新題目。（已答錯 '+f+' 次，錯夠 3 次會鎖定 10 分鐘）<br><span class="sub">Not quite — try a new question. ('+f+' wrong so far; 3 wrong answers lock the parent area for 10 minutes.)</span>';
+    var m=$('v2zmsg');if(m)m.innerHTML=EB===2?('Not quite — try a new question. ('+f+' wrong so far; 3 wrong answers lock the parent area for 10 minutes.)'):EB===1?('唔啱，再試過一條新題目。（已答錯 '+f+' 次，錯夠 3 次會鎖定 10 分鐘）<br><span class="sub">Not quite — try a new question. ('+f+' wrong so far; 3 wrong answers lock the parent area for 10 minutes.)</span>'):('唔啱，再試過一條新題目。（已答錯 '+f+' 次，錯夠 3 次會鎖定 10 分鐘）');
     try{var opts=document.querySelectorAll('#v2zone .opt');Array.prototype.forEach.call(opts,function(x){x.disabled=true})}catch(e){}
     setTimeout(plockShow,1200);
   }
@@ -20096,6 +20105,18 @@ try{
 try{ winterCell278(); }catch(e){}
 try{ if(typeof decP==='function') decP(document.body); }catch(e){}
 })();
+</script>
+<script>
+/* v2.80 — 補齊漏譯：家長鎖定頁＋答錯訊息跟 EB（源頭改 plockShow/plockAnswer）、冬天點著衫成頁英文（源頭改 winterPage）、
+   語言掣標籤跟 EB（源頭改 vmUI）；呢度包 togEB，轉 EB 嗰陣即刻刷新語言掣標籤。 */
+try{
+  if(typeof togEB==='function'&&!togEB._v280){
+    var _te280=togEB;
+    var _teW280=function(){ _te280(); try{vmUI();}catch(e){} };
+    _teW280._v280=true; togEB=_teW280;
+  }
+  try{vmUI();}catch(e){}
+}catch(e){}
 </script>
 </body>
 </html>
