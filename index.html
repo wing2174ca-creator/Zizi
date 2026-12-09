@@ -16051,7 +16051,7 @@ function applyP(){
     });
     if(extrasEls)extrasEls.classList.remove('v222hid');
     var h='';
-    TABS.forEach(function(t){h+='<button class="'+(t[0]===cur?'on':'')+'" onclick="V222.ptab(\''+t[0]+'\')">'+L(t[1],t[2])+'</button>';});
+    TABS.forEach(function(t){h+='<button class="'+(t[0]===cur?'on':'')+'" onclick="V222.ptab(\''+t[0]+'\')">'+L(t[1],t[2])+'</button>';if(t[0]==='tips'){var rn276=0;try{if(window.V271&&V271._idx)rn276=Object.keys(V271._idx()).length;}catch(e){}h+='<button id="v271tabbtn" onclick="V271.open()">'+L('🎙️ 錄音','🎙️ Record')+(rn276?' ('+rn276+')':'')+'</button>';}});
     if(bar.getAttribute('data-h')!==h+EB){bar.innerHTML=h;bar.setAttribute('data-h',h+EB);}
   }catch(e){}finally{busy=false;}
 }
@@ -19673,7 +19673,7 @@ function entryHtml271(){
  h+='</div>';
  return h;
 }
-function updEntry271(){try{var s=$$('v271rec');if(s)s.innerHTML=entryHtml271();}catch(e){}}
+function updEntry271(){try{var s=$$('v271rec');if(s)s.innerHTML=entryHtml271();}catch(e){}try{var b=$$('v271tabbtn');if(b){var n276=Object.keys(idx271()).length;b.textContent=Tt('🎙️ 錄音','🎙️ Record')+(n276?' ('+n276+')':'');}}catch(e){}}
 function open271(){
  var pg=$$('v271page');
  if(!pg){try{pg=document.createElement('div');pg.id='v271page';document.body.appendChild(pg);}catch(e){}}
@@ -19845,14 +19845,7 @@ try{
  if(typeof _dp271==='function'&&!_dp271._v271){
   var wDp271=function(){
    var r=_dp271.apply(this,arguments);
-   try{
-    var old=$$('v271rec');if(old)old.remove();
-    var pg=$$('pg');if(!pg)return r;
-    var d=document.createElement('div');d.id='v271rec';d.innerHTML=entryHtml271();
-    var anchor=$$('v268lists');
-    if(anchor&&anchor.parentNode===pg)pg.insertBefore(d,anchor.nextSibling);
-    else pg.appendChild(d);
-   }catch(e){}
+   try{var old=$$('v271rec');if(old)old.remove();}catch(e){} /* v2.76：入口卡已移除，改用頂部分頁列錄音掣 */
    return r;
   };
   wDp271._v271=true;window.drawP=wDp271;
