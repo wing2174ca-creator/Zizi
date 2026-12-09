@@ -1969,10 +1969,10 @@ function addProfileFromForm(){
   var name=($('v2pname')&&$('v2pname').value||'').trim();
   var level=$('v2plevel')?$('v2plevel').value:'N';
   var emoji=$('v2pemoji')?$('v2pemoji').value:'🧒';
-  if(V2.profiles.profiles.length>=3){alert('最多 3 個小朋友。');return}
+  if(V2.profiles.profiles.length>=6){alert('最多 6 個小朋友。');return}
   if(!name)name='孩子 '+(V2.profiles.profiles.length+1);
-  var colors=['#ff8a3d','#4cb7a5','#7a6ff0'];
-  var p={id:'p'+Date.now(),name:name,level:level,emoji:emoji,color:colors[V2.profiles.profiles.length%3],data:emptyData(),log:{}};
+  var colors=['#ff8a3d','#4cb7a5','#7a6ff0','#e5484d','#3b82f6','#f59e0b'];
+  var p={id:'p'+Date.now(),name:name,level:level,emoji:emoji,color:colors[V2.profiles.profiles.length%colors.length],data:emptyData(),log:{}};
   V2.profiles.profiles.push(p);saveProfiles();
   switchProfile(p.id);
 }
@@ -2412,10 +2412,10 @@ function addProfileFromStart(){
   var name=($('v2sname')&&$('v2sname').value||'').trim();
   var level=$('v2slevel')?$('v2slevel').value:'N';
   var emoji=$('v2semoji')?$('v2semoji').value:'🧒';
-  if(V2.profiles.profiles.length>=3){alert('最多 3 個小朋友。');return}
+  if(V2.profiles.profiles.length>=6){alert('最多 6 個小朋友。');return}
   if(!name)name='孩子 '+(V2.profiles.profiles.length+1);
-  var colors=['#ff8a3d','#4cb7a5','#7a6ff0'];
-  var p={id:'p'+Date.now(),name:name,level:level,emoji:emoji,color:colors[V2.profiles.profiles.length%3],data:emptyData(),log:{}};
+  var colors=['#ff8a3d','#4cb7a5','#7a6ff0','#e5484d','#3b82f6','#f59e0b'];
+  var p={id:'p'+Date.now(),name:name,level:level,emoji:emoji,color:colors[V2.profiles.profiles.length%colors.length],data:emptyData(),log:{}};
   V2.profiles.profiles.push(p); saveProfiles();
   v2chosenSet(p.id);
   switchProfile(p.id);
@@ -5723,7 +5723,7 @@ function _P217(zh,en){ var e=_eb217(); return e===2?en:(e===1?zh+'<br><span clas
 /* ---------- 私隱政策文字（同獨立檔案一致） ---------- */
 var PP217=[
  {t:'我們收集什麼資料',te:'What information we collect',b:'我們不收集任何個人資料。App 不會要求你提供姓名、電郵、電話或任何其他可以識別你或你孩子的資料。',be:'We do not collect any personal information. The app does not ask for your name, email address, phone number, or any other information that could identify you or your child.'},
- {t:'資料儲存喺邊度',te:'Where your data is stored',b:'所有學習進度、小朋友檔案（最多 3 個）及設定，只儲存在你部裝置的 localStorage 裡面。資料不會上傳到任何伺服器，也不會傳送給我們或其他人。',be:'All learning progress, child profiles (up to 3), and settings are stored only in your device\'s localStorage. Data is never uploaded to any server, and is never sent to us or anyone else.'},
+ {t:'資料儲存喺邊度',te:'Where your data is stored',b:'所有學習進度、小朋友檔案（最多 6 個）及設定，只儲存在你部裝置的 localStorage 裡面。資料不會上傳到任何伺服器，也不會傳送給我們或其他人。',be:'All learning progress, child profiles (up to 6), and settings are stored only in your device\'s localStorage. Data is never uploaded to any server, and is never sent to us or anyone else.'},
  {t:'廣告、追蹤與分析',te:'Advertising, tracking and analytics',b:'App 內沒有廣告，沒有追蹤功能，也沒有使用任何分析工具（例如 Google Analytics）。我們不會追蹤你或你孩子如何使用 App。',be:'The app contains no advertising, no tracking, and no analytics tools (such as Google Analytics). We do not track how you or your child use the app.'},
  {t:'帳戶與購買',te:'Accounts and purchases',b:'App 不需要開設帳戶或登入。現階段亦沒有任何內購項目。',be:'The app does not require an account or sign-in. There are currently no in-app purchases.'},
  {t:'語音功能',te:'Voice features',b:'發音功能使用你部裝置本身的文字轉語音（TTS）功能。App 不會錄音，也不會上傳任何語音。',be:'The pronunciation feature uses your device\'s own text-to-speech (TTS) function. The app does not record audio and does not upload any voice data.'},
@@ -5801,6 +5801,8 @@ function renderVoice217(){
   var host=null;
   try{ host=document.getElementById('v2parentextras'); }catch(e){}
   if(!host) return;
+  var _pgt217=null;
+  try{ _pgt217=document.getElementById('pg'); }catch(e){}
   var old=null;
   try{ old=document.getElementById('v217voice'); if(old) old.remove(); }catch(e){}
   var st=V217.voiceStatus();
@@ -5820,7 +5822,7 @@ function renderVoice217(){
     h+='<p class="sub">'+_P217('點樣安裝語音：Android：設定 → 語言 → 文字轉語音 → 安裝語音資料，搵粵語／國語；iOS：設定 → 輔助使用 → 語音內容 → 語音，搵粵語／國語。','How to install a voice: Android: Settings → Language → Text-to-speech → Install voice data, find Cantonese / Mandarin; iOS: Settings → Accessibility → Spoken Content → Voices, find Cantonese / Mandarin.')+'</p>';
   }
   h+='</div></div>';
-  try{ host.insertAdjacentHTML('beforeend',h); }catch(e){}
+  try{ if(_pgt217 && _pgt217!==host){ _pgt217.insertAdjacentHTML('afterbegin',h); } else { host.insertAdjacentHTML('beforeend',h); } }catch(e){}
   /* 語音清單未載入：2.5 秒後再檢查一次（如果真係無，改顯示未搵到） */
   try{ if(window.speechSynthesis && !V217._vcHook){ V217._vcHook=true; speechSynthesis.addEventListener('voiceschanged', function(){ try{ renderVoice217(); }catch(e){} }); } }catch(e){}
   if(!st.loaded && !V217._emptyScheduled){
@@ -7586,12 +7588,12 @@ pen220('🎯 挑戰（10 題）','🎯 Challenge (10 questions)');
    hyQ：原檔 block 13（v4）第 917 行（hyQn／hyA 用 HQS.l.length 動態，唔使改）。
    fmSort：原檔 block 17（v7 IIFE）第 1190–1200 行，本身已經係 window.fmSort 賦值，照抄賦值。 */
 /* startQuiz(l)：原檔第 366 行，slice(0,6)→slice(0,10)。每日一字 startQuiz([dailyChar()]) 唔受影響（得 1 題）。 */
-window.startQuiz=function(l){qlist=shuffle(l&&l.length?l:D.filter(function(d){return d.L===lv})).slice(0,10);qi=0;qs=0;show('quiz');nextQ()}
+window.startQuiz=function(l){qlist=W65D(l&&l.length?l:D.filter(function(d){return d.L===lv}),10);qi=0;qs=0;show('quiz');nextQ()}
 /* gBuild()：原檔第 667 行，slice(0,5)→slice(0,10)（CB 得 12 個，唔抽晒）。 */
-window.gBuild=function(){gmShow('🧩 砌字遊戲');bq=shuffle(CB).slice(0,10);bi=0;bs=0;bNext()}
+window.gBuild=function(){gmShow('🧩 砌字遊戲');bq=W65D(CB,10,function(x){return x[1]});bi=0;bs=0;bNext()}
 /* gMatch()：原檔第 675–685 行，6 對→8 對（三處：<6→<8、slice(0,6)→(0,8)、left=6→8）。 */
 window.gMatch=function(){gmShow('🃏 圖字配對');
- var pool=D.filter(function(d){return d.L===lv});if(pool.length<8)pool=D;pool=shuffle(pool).slice(0,8);var R=shuffle(pool),sel=null,left=8;
+ var pool=D.filter(function(d){return d.L===lv});if(pool.length<8)pool=D;pool=W65D(pool,8);var R=shuffle(pool),sel=null,left=8;
  $('gmb').innerHTML='<p class="sub" style="text-align:center">撳一幅圖，再撳佢嘅字（先撳字都得）！</p><div class="mg"><div class="mc">'+pool.map(function(d){return '<button class="mb em" data-c="'+d.c+'" data-s="e">'+d.e+'</button>'}).join('')+'</div><div class="mc">'+R.map(function(d){return '<button class="mb ch" data-c="'+d.c+'" data-s="c">'+d.c+'</button>'}).join('')+'</div></div><div id="mm" style="text-align:center;margin-top:12px"></div>';
  Array.prototype.forEach.call($('gmb').querySelectorAll('.mb'),function(b){b.onclick=function(){
   var c=b.dataset.c,s=b.dataset.s,d=D.filter(function(x){return x.c===c})[0];
@@ -7602,7 +7604,7 @@ window.gMatch=function(){gmShow('🃏 圖字配對');
    else{sfx('no');b.style.animation='v-shake .4s';a.style.animation='v-shake .4s';setTimeout(function(){b.style.animation='';a.style.animation=''},450)}}
   else{if(sel)sel.classList.remove('sel');sel=b;b.classList.add('sel');sfx('pop')}}})}
 /* gBalloon()：原檔第 689 行，slice(0,6)→slice(0,10)（bRound 動態完局）。 */
-window.gBalloon=function(){gmShow('🎈 氣球捉字');var pool=D.filter(function(d){return d.L===lv});if(pool.length<6)pool=D;gb={pool:pool,list:shuffle(pool).slice(0,10),r:0,s:0,tok:0};bRound()}
+window.gBalloon=function(){gmShow('🎈 氣球捉字');var pool=D.filter(function(d){return d.L===lv});if(pool.length<6)pool=D;gb={pool:pool,list:W65D(pool,10),r:0,s:0,tok:0};bRound()}
 /* sjN()：原檔第 780 行，SJ.n>=8→>=10，進度「/ 8」→「/ 10」（數學＋English 共用同一個門檻）。 */
 window.sjN=function(){if(SJ.n>=10)return sjE();var q=SJ.sub=='m'?mq():eq();SJ.q=q;SJ.m=0;$('sj').innerHTML='<div class="bar"><button class="btn l" onclick="sjM()">← 返回</button><span class="sub">'+(SJ.n+1)+' / 10　⭐ '+SJ.s+'</span></div><div class="big">'+q.h+'</div><div style="text-align:center;margin-top:10px">'+q.o.map(function(o,i){return '<button class="'+(q.big?'zt':'zo')+'" onclick="sjA('+i+',this)">'+o+'</button>'}).join('')+'</div><p id="sm" style="text-align:center;font-weight:700;min-height:48px"></p>';if(q.ap)setTimeout(function(){if(SJ.q===q)spk(q.ap[0],q.ap[1])},300)}
 /* sjE()：原檔第 782 行，完局「/ 8」→「/ 10」（星星門檻唔郁）。 */
@@ -18417,6 +18419,138 @@ try{ avDailyUpd(); }catch(e){}
 setInterval(function(){ try{avTick()}catch(e){} },2000);
 })();
 
+</script>
+<script>
+/* ===== v2.65：快贏包——出題按答對率加權（W65D）＋冇中文語音當眼橫額 =====
+   (1) 加權抽題：共用 helper W65D(pool,n[,getChar])，俾核心遊戲抽目標字嗰陣用。
+       權重嚟自全域 P（hzp）：每字 {ok,bad}；答對率愈低權重愈高（1～4 倍），
+       未有答題數據（未見過／淨係睇過）用中性 1.5。用 Efraimidis–Spirakis
+       加權抽樣（唔重複、唔係死板順序）；pool 細過 n 就成池洗牌回傳。
+   (2) 語音橫額：包住全域 say／spk／speakMandarin（中文朗讀嗰陣），
+       沿用 V217.voiceStatus() 偵測——語音清單已載入而且粵語、國語都冇
+       先至出橫額；每個 session 最多出一次（sessionStorage 旗標），
+       非模態、可關閉；有中文語音就永遠唔出。 */
+(function(){
+'use strict';
+/* ---------- (1) 加權抽題 ---------- */
+function wOf(c){
+  var p=null;
+  try{ p=(typeof P!=='undefined'&&c)?P[c]:null; }catch(e){}
+  if(!p) return 1.5;
+  var ok=+p.ok||0, bad=+p.bad||0, n=ok+bad;
+  if(n<=0) return 1.5;
+  return 1+3*(1-ok/n);
+}
+function sample(pool,n,getC){
+  var a=(pool||[]).slice(), i, j, t;
+  if(a.length<=n){
+    for(i=a.length-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  var ks=a.map(function(x){
+    var c=getC?getC(x):(x?x.c:null);
+    var w=wOf(c), u=Math.random();
+    if(u<=0) u=1e-9;
+    return {x:x, k:Math.pow(u,1/w)};
+  });
+  ks.sort(function(p,q){ return q.k-p.k; });
+  var out=[];
+  for(i=0;i<n;i++) out.push(ks[i].x);
+  return out;
+}
+window.W65={wOf:wOf, sample:sample};
+window.W65D=function(pool,n,getC){
+  try{ return sample(pool,n,getC); }
+  catch(e){
+    var a=(pool||[]).slice();
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a.slice(0,n);
+  }
+};
+
+/* ---------- (2) 冇中文語音橫額 ---------- */
+var VB={shown:false, tried:false};
+function vbSeen(){ try{ return !!sessionStorage.getItem('v265vb'); }catch(e){ return VB.shown; } }
+function vbMark(){ VB.shown=true; try{ sessionStorage.setItem('v265vb','1'); }catch(e){} }
+function vbL(zh,en){
+  var e=0; try{ e=(typeof EB!=='undefined')?EB:0; }catch(err){}
+  return e===2?en:(e===1?zh+'<br><span style="font-size:13px;opacity:.85">'+en+'</span>':zh);
+}
+function vbBtn(zh,en){
+  var e=0; try{ e=(typeof EB!=='undefined')?EB:0; }catch(err){}
+  return e===2?en:zh;
+}
+function vbNoZh(){
+  try{
+    if(window.V217 && typeof V217.voiceStatus==='function'){
+      var st=V217.voiceStatus();
+      return {known:!!(st.hasSS&&st.loaded), noZh:!!(st.loaded&&!st.yue.voice&&!st.cmn.voice)};
+    }
+  }catch(e){}
+  var vs=[];
+  try{ vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[]; }catch(e){}
+  if(!vs.length) return {known:false, noZh:false};
+  var zh=false;
+  for(var i=0;i<vs.length;i++){ if(/zh|yue|cmn/i.test((vs[i]&&vs[i].lang)||'')){ zh=true; break; } }
+  return {known:true, noZh:!zh};
+}
+function vbShow(){
+  if(vbSeen()) return;
+  vbMark();
+  try{
+    var old=document.getElementById('v265vb'); if(old) old.remove();
+    if(!document.getElementById('v265vbsty')){
+      var st=document.createElement('style');
+      st.id='v265vbsty';
+      st.textContent='#v265vb{position:fixed;top:0;left:0;right:0;z-index:9960;background:#fff3cd;color:#664d03;border-bottom:2px solid #ffca2c;padding:10px 12px;font-size:15px;line-height:1.45;display:flex;gap:10px;align-items:flex-start;box-shadow:0 2px 8px rgba(0,0,0,.18)}#v265vb .vb-t{flex:1}#v265vb button{flex:none;margin:0}';
+      document.head.appendChild(st);
+    }
+    var d=document.createElement('div');
+    d.id='v265vb';
+    d.innerHTML='<div class="vb-t">\u{1F507} '+vbL('呢部裝置未裝中文語音，朗讀會冇聲。請家長去家長區睇安裝教學。','No Chinese voice is installed on this device, so read-aloud will be silent. Parents: see the voice install guide in the Parent Zone.')+'</div>'
+      +'<button class="btn" onclick="V265VB.go()">'+vbBtn('去家長區','Parent Zone')+'</button>'
+      +'<button class="btn l" onclick="V265VB.hide()" aria-label="close">\u2715</button>';
+    document.body.appendChild(d);
+  }catch(e){}
+}
+function vbCheck(){
+  if(vbSeen()) return;
+  var r=vbNoZh();
+  if(r.known){ if(r.noZh) vbShow(); return; }
+  if(!VB.tried){
+    VB.tried=true;
+    try{
+      if(window.speechSynthesis && speechSynthesis.addEventListener){
+        speechSynthesis.addEventListener('voiceschanged', function(){
+          if(vbSeen()) return;
+          var r2=vbNoZh();
+          if(r2.known && r2.noZh) vbShow();
+        });
+      }
+    }catch(e){}
+  }
+}
+window.V265VB={
+  hide:function(){ var d=document.getElementById('v265vb'); if(d) d.remove(); },
+  go:function(){ var d=document.getElementById('v265vb'); if(d) d.remove(); try{ if(typeof gate==='function') gate(); }catch(e){} },
+  check:vbCheck
+};
+function wrapZh(name){
+  try{
+    var f=window[name];
+    if(typeof f!=='function' || f._v265) return;
+    var w=function(t,l){
+      if(name!=='spk' || l!=='en'){ try{ vbCheck(); }catch(e){} }
+      return f.apply(this, arguments);
+    };
+    w._v265=true;
+    window[name]=w;
+  }catch(e){}
+}
+wrapZh('say');
+wrapZh('spk');
+wrapZh('speakMandarin');
+})();
 </script>
 </body>
 </html>
