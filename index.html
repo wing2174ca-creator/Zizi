@@ -1026,7 +1026,7 @@ var R1=[
 [/我哋/g,'我們'],[/你哋/g,'你們'],[/佢哋/g,'他們'],[/大家哋/g,'大家'],[/人哋/g,'別人'],[/([一-鿿])\1哋/g,'$1$1的'],[/佢/g,'他'],
 [/嘅/g,'的'],[/咗/g,'了'],[/喇/g,'了'],[/嘞/g,'了'],[/啦(?=[。！？；，、）】」』\s]|$)/g,'了'],[/喎/g,'喔'],[/㗎/g,'的'],[/吖/g,'啊'],
 [/喺度/g,'在這裡'],[/喺/g,'在'],[/冇/g,'沒有'],
-[/唔該/g,'謝謝'],[/唔好意思/g,'不好意思'],[/唔好/g,'不要'],[/唔使/g,'不用'],[/唔啱/g,'不對'],[/唔係/g,'不是'],[/唔/g,'不'],
+[/唔該/g,'謝謝'],[/好唔好意思/g,'很不好意思'],[/唔好意思/g,'不好意思'],[/係唔係/g,'是不是'],[/得唔得/g,'可不可以'],[/([一-鿿])唔\1(?!意思)/g,'$1不$1'],[/唔好/g,'不要'],[/唔使/g,'不用'],[/唔啱/g,'不對'],[/唔係/g,'不是'],[/唔/g,'不'],
 [/乜嘢/g,'什麼'],[/乜/g,'什麼'],[/咩咩/g,'@@SHEEP1@@'],[/咩～/g,'@@SHEEP2@@'],[/咩/g,'什麼'],
 [/邊邊/g,'哪邊'],[/邊(?=[個度一啲樣])/g,'哪'],
 [/呢度/g,'這裡'],[/嗰度/g,'那裡'],[/呢個/g,'這個'],[/嗰個/g,'那個'],[/呢啲/g,'這些'],[/呢/g,'這'],[/嗰/g,'那'],
@@ -1041,7 +1041,7 @@ var R1=[
 [/嘢/g,'東西'],[/落嚟/g,'下來'],[/起上/g,'起來'],[/嚟/g,'來'],
 [/([多少早快慢高低大小好暖涼遲])啲/g,'$1一點'],[/啲/g,'些'],[/仲/g,'還'],
 [/先(?=會|可以|不會|得)/g,'才'],[/啖/g,'口'],[/撳掣/g,'按按鈕'],[/撳/g,'按'],[/揀/g,'選'],[/諗/g,'想'],
-[/晒|哂/g,'完'],[/返去/g,'回去'],[/返嚟/g,'回來'],[/返學/g,'上學'],
+[/冷衫/g,'毛衣'],[/行街/g,'逛街'],[/阿媽/g,'媽媽'],[/阿爸/g,'爸爸'],[/魚蛋/g,'魚丸'],[/波鞋/g,'球鞋'],[/小朋友個名/g,'小朋友的名字'],[/晒衫/g,'曬衣服'],[/晒|哂/g,'完'],[/返去/g,'回去'],[/返嚟/g,'回來'],[/返學/g,'上學'],
 [/朝早/g,'早上'],[/夜晚|晚黑/g,'晚上'],[/今日/g,'今天'],[/聽日/g,'明天'],[/琴日/g,'昨天'],[/而家/g,'現在'],[/即刻/g,'馬上'],[/天光/g,'天亮'],[/成日/g,'整天'],
 [/出街/g,'出門'],[/周圍/g,'到處'],
 [/番梘/g,'肥皂'],[/紙巾/g,'面紙'],[/廁紙/g,'衛生紙'],[/抹乾/g,'擦乾'],[/抹手/g,'擦手'],[/搽/g,'抹'],[/沖涼/g,'洗澡'],[/洗面/g,'洗臉'],[/水喉/g,'水龍頭'],[/頸巾/g,'圍巾'],[/孭/g,'背'],
@@ -1069,18 +1069,26 @@ var _spk6=spk;spk=function(t,l){if(VM==='cmn'&&l!=='en')twSpeak(t);else _spk6(t,
 
 /* 畫面文字：國語模式下自動轉，轉返粵語時還原 */
 var ORIG=new WeakMap(),SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,TITLE:1};
+var PHO=new WeakMap(),PHC=new WeakMap();
+function convPH(el){if(!el||!el.getAttribute)return;var ph=el.getAttribute('placeholder');if(ph==null)return;
+ if(VM==='cmn'){if(PHC.get(el)===ph)return;PHO.set(el,ph);var m=c2m(ph);PHC.set(el,m);if(m!==ph)el.setAttribute('placeholder',m)}
+ else if(PHO.has(el)){var o=PHO.get(el);PHO.delete(el);PHC.delete(el);if(o!==ph)el.setAttribute('placeholder',o)}}
+function walkPH(root){if(!root)return;
+ if(root.nodeName==='INPUT'||root.nodeName==='TEXTAREA')convPH(root);
+ if(root.querySelectorAll)root.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(convPH)}
 function conv(n){var p=n.parentNode;if(!p||SKIP[p.nodeName])return;var s=n.nodeValue;if(!s||s.trim().length<=1)return;
  var m=c2m(s);if(m!==s){if(!ORIG.has(n))ORIG.set(n,s);n.nodeValue=m}}
 function walk(root,fn){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),a=[],n;while((n=w.nextNode()))a.push(n);a.forEach(fn)}
 var obs=new MutationObserver(function(ms){if(VM!=='cmn')return;
  ms.forEach(function(m){
   if(m.type==='characterData'){ORIG.delete(m.target);conv(m.target)}
-  else m.addedNodes.forEach(function(x){if(x.nodeType===3)conv(x);else if(x.nodeType===1)walk(x,conv)})});
+  else if(m.type==='attributes')convPH(m.target);
+  else m.addedNodes.forEach(function(x){if(x.nodeType===3)conv(x);else if(x.nodeType===1){walk(x,conv);walkPH(x)}})});
  obs.takeRecords()});
-obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder']});
 window.applyCmn=function(){
- if(VM==='cmn')walk(document.body,conv);
- else walk(document.body,function(n){if(ORIG.has(n)){n.nodeValue=ORIG.get(n);ORIG.delete(n)}});
+ if(VM==='cmn'){walk(document.body,conv);walkPH(document.body)}
+ else{walk(document.body,function(n){if(ORIG.has(n)){n.nodeValue=ORIG.get(n);ORIG.delete(n)}});walkPH(document.body)}
  obs.takeRecords()};
 var _tg=togVM;togVM=function(){_tg();applyCmn()};
 applyCmn();
