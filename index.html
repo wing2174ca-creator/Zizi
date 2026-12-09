@@ -17988,6 +17988,9 @@ var AVI=[
  {id:'out_artist',cat:'outfit',zh:'畫家',en:'Artist',price:100},
  {id:'out_police',cat:'outfit',zh:'警察',en:'Police officer',price:110},
  {id:'out_worker',cat:'outfit',zh:'建築工人',en:'Builder',price:110},
+ {id:'out_gold',cat:'outfit',zh:'黃金閃爍套裝',en:'Golden Sparkle',price:9999,streak:4},
+ {id:'out_rainbow',cat:'outfit',zh:'彩虹套裝',en:'Rainbow',price:9999,streak:8},
+ {id:'out_star',cat:'outfit',zh:'星空套裝',en:'Starry Night',price:9999,streak:12},
  /* 飾品 10 */
  {id:'acc_none',cat:'acc',zh:'冇飾品',en:'No extras',price:0},
  {id:'acc_cap',cat:'acc',zh:'棒球帽',en:'Baseball cap',price:30},
@@ -18051,6 +18054,12 @@ function avOutfit(id){
   case 'out_artist': B.body=avArms('#5b7a99')+avTorso('#5b7a99','<circle cx="80" cy="152" r="4" fill="#ff7eb6"/><circle cx="122" cy="166" r="4.5" fill="#ffd93d"/><circle cx="92" cy="180" r="3.5" fill="#4cb7a5"/><circle cx="112" cy="146" r="3" fill="#ff9f43"/>')+avLegs('#4a4a55','#263238'); B.front='<path d="M50,54 Q52,20 102,18 Q148,18 147,44 Q122,33 97,37 Q62,41 50,54 Z" fill="#37474f" stroke="'+IK+'" stroke-width="2.5"/><circle cx="103" cy="16" r="4.5" fill="#37474f" stroke="'+IK+'" stroke-width="2"/><ellipse cx="163" cy="168" rx="18" ry="13" fill="#c98f4e" stroke="'+IK+'" stroke-width="2" transform="rotate(-18 163 168)"/><circle cx="156" cy="162" r="3.2" fill="#e0524a"/><circle cx="166" cy="160" r="3.2" fill="#ffd93d"/><circle cx="170" cy="169" r="3.2" fill="#4d96ff"/><circle cx="160" cy="172" r="3.2" fill="#58b368"/><circle cx="166" cy="176" r="2.6" fill="#fdf6e3" stroke="'+IK+'" stroke-width="1"/>'; B.hood=true; break;
   case 'out_farmer': B.body=avArms('#d9534a')+avTorso('#d9534a','<path d="M68,152 L132,152 L135,192 Q100,201 65,192 Z" fill="#3d6db5"/><rect x="83" y="138" width="34" height="24" fill="#3d6db5"/><path d="M85,131 L93,131 L93,140 L85,140 Z" fill="#3d6db5"/><path d="M107,131 L115,131 L115,140 L107,140 Z" fill="#3d6db5"/><circle cx="89" cy="143" r="2.6" fill="#ffd93d"/><circle cx="111" cy="143" r="2.6" fill="#ffd93d"/><path d="M100,152 L100,196" stroke="#2c5282" stroke-width="2.5"/>')+avLegs('#3d6db5','#8a5a33'); B.front='<path d="M71,45 C71,25 85,18 100,18 C115,18 129,25 129,45 Z" fill="#f2d38a" stroke="'+IK+'" stroke-width="2.5"/><path d="M71,38 Q100,30 129,38 L129,45 Q100,37 71,45 Z" fill="#d9534a"/><ellipse cx="100" cy="47" rx="57" ry="9.5" fill="#f2d38a" stroke="'+IK+'" stroke-width="2.5"/>'; B.hood=true; break;
   case 'out_worker': B.body=avArms('#f39c2c')+avTorso('#f39c2c','<path d="M59.5,154 L140.5,154 L141.5,165 L58.5,165 Z" fill="#cfd8dc"/><path d="M58,184 L142,184 L142,196 Q100,203 58,196 Z" fill="#8a5a33"/><rect x="76" y="186" width="9" height="12" rx="2" fill="#b0bec5"/><path d="M112,186 L124,186 L122,198 L114,198 Z" fill="#e0524a"/>')+avLegs('#5d6d7e','#37474f'); B.front='<path d="M55,57 C55,29 75,20 100,20 C125,20 145,29 145,57 Q100,43 55,57 Z" fill="#ffd93d" stroke="'+IK+'" stroke-width="2.5"/><path d="M93,21 L107,21 L107,42 L93,42 Z" fill="#f5b921"/><path d="M47,57 Q100,43 153,57 Q155,66 143,65 Q100,53 57,65 Q45,66 47,57 Z" fill="#ffd93d" stroke="'+IK+'" stroke-width="2"/>'; B.hood=true; break;
+  case 'out_gold': B.body=avArms('#f2b01e')+avTorso('#f2b01e','<path d="M100,140 L86,133 L86,147 Z" fill="#d43a31"/><path d="M100,140 L114,133 L114,147 Z" fill="#d43a31"/><circle cx="100" cy="140" r="3.4" fill="#b73a34"/><path d="M84,158 L85.6,162.4 L90.2,162.6 L86.6,165.4 L87.8,169.8 L84,167.2 L80.2,169.8 L81.4,165.4 L77.8,162.6 L82.4,162.4 Z" fill="#fff3b0"/><path d="M118,146 L119.6,150.4 L124.2,150.6 L120.6,153.4 L121.8,157.8 L118,155.2 L114.2,157.8 L115.4,153.4 L111.8,150.6 L116.4,150.4 Z" fill="#ffffff"/><path d="M100,176 L101.6,180.4 L106.2,180.6 L102.6,183.4 L103.8,187.8 L100,185.2 L96.2,187.8 L97.4,183.4 L93.8,180.6 L98.4,180.4 Z" fill="#fff3b0"/><circle cx="76" cy="182" r="2" fill="#ffffff"/><circle cx="126" cy="186" r="2" fill="#ffffff"/>')+avLegs('#dd9a06','#fff3b0'); break;
+  case 'out_rainbow': { var rb=['#e0524a','#ff8a3d','#ffd93d','#58b368','#4d96ff','#9b5de5'],rs='',bi,y1,y2,lx1,rx1,lx2,rx2;
+    for(bi=0;bi<5;bi++){ y1=134+bi*10; y2=y1+10; lx1=(66-(y1-134)*0.14).toFixed(1); rx1=(134+(y1-134)*0.14).toFixed(1); lx2=(66-(y2-134)*0.14).toFixed(1); rx2=(134+(y2-134)*0.14).toFixed(1);
+      rs+='<path d="M'+lx1+','+y1+' Q100,'+(y1-2)+' '+rx1+','+y1+' L'+rx2+','+y2+' Q100,'+(y2+3)+' '+lx2+','+y2+' Z" fill="'+rb[bi]+'"/>'; }
+    B.body=avArms('#ff8a3d')+avTorso(rb[5])+rs+'<path d="M66,134 Q100,124 134,134 L142,192 Q100,202 58,192 Z" fill="none" stroke="'+IK+'" stroke-width="2.5"/>'+avLegs('#4d96ff','#ffffff'); break; }
+  case 'out_star': B.body=avArms('#2b3a67')+avTorso('#2b3a67','<circle cx="126" cy="142" r="8" fill="#ffd93d"/><circle cx="130.5" cy="139" r="6.5" fill="#2b3a67"/><path d="M78,150 L79.4,154 L83.6,154.2 L80.3,156.8 L81.4,160.9 L78,158.5 L74.6,160.9 L75.7,156.8 L72.4,154.2 L76.6,154 Z" fill="#ffd93d"/><path d="M104,168 L105.4,172 L109.6,172.2 L106.3,174.8 L107.4,178.9 L104,176.5 L100.6,178.9 L101.7,174.8 L98.4,172.2 L102.6,172 Z" fill="#ffffff"/><circle cx="90" cy="184" r="1.8" fill="#ffffff"/><circle cx="118" cy="186" r="1.8" fill="#ffd93d"/><circle cx="70" cy="166" r="1.6" fill="#ffffff"/><circle cx="132" cy="164" r="1.6" fill="#ffffff"/>')+avLegs('#232f52','#ffd93d'); break;
   default: B.body=avArms('#e0524a')+avTorso('#e0524a')+avLegs('#3d6db5','#ffffff');
  }
  return B;
@@ -18118,6 +18127,33 @@ function avSVG(a){
 }
 /* ---------------- 數據 ---------------- */
 function avToday(){ try{return todayKey()}catch(e){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); } }
+function avDayNumOf(k){ var p=(''+k).split('-'); return Math.floor(Date.UTC(+p[0],(+p[1])-1,+p[2])/86400000); }
+function avWeekId(num){ var dow=(new Date(num*86400000).getUTCDay()+6)%7; return num-dow; }
+function avStreakStats(d){
+ var days=(d&&d.days269)||[], wk={}, i, w;
+ for(i=0;i<days.length;i++){ w=avWeekId(avDayNumOf(days[i])); wk[w]=(wk[w]||0)+1; }
+ var thisW=avWeekId(avDayNumOf(avToday())), startW=thisW;
+ for(i=0;i<days.length;i++){ w=avWeekId(avDayNumOf(days[i])); if(w<startW) startW=w; }
+ var best=0, run=0;
+ for(w=startW;w<=thisW;w+=7){ if((wk[w]||0)>=5){ run++; if(run>best) best=run; } else run=0; }
+ var cur=0, wEnd=((wk[thisW]||0)>=5)?thisW:thisW-7;
+ for(w=wEnd;w>=startW;w-=7){ if((wk[w]||0)>=5) cur++; else break; }
+ return {thisCount:wk[thisW]||0, cur:cur, best:best};
+}
+function avStreakSync(d){
+ var st=avStreakStats(d), ch=false;
+ [4,8,12].forEach(function(m){
+   var it=null; AVI.forEach(function(x){ if(x.streak===m) it=x; });
+   if(it&&st.best>=m&&!avOwned(d,it.id)){ d.owned.push(it.id); ch=true; if(m>(d.cele269||0)&&m>avCelPending){ avCelPending=m; avCelItemId=it.id; } }
+ });
+ return ch;
+}
+function avLockSp(d,prev){ var r=null; ['hair','glass','outfit','acc'].forEach(function(c){ var it=avItem(prev[c]); if(it&&it.streak&&!avOwned(d,it.id)) r=it; }); return r; }
+function avCellTag(d,it,own,st){
+ if(own) return '<div class="avown">✅ '+avt('已擁有','Owned')+'</div>';
+ if(it.streak) return '<div class="avstk">🏆 '+avt('連續獎勵','Streak reward')+'</div><div class="avown" style="color:#b07d10">'+avt('連續 '+st.cur+'/'+it.streak+' 週',st.cur+'/'+it.streak+' weeks')+'</div>';
+ return '<div class="avpr">⭐ '+it.price+'</div>';
+}
 function avProf(){ try{ var P=V2.getProfiles(); if(!P||!P.profiles||!P.profiles.length) return null; for(var i=0;i<P.profiles.length;i++){ if(P.profiles[i].id===P.current) return P.profiles[i]; } return P.profiles[0]; }catch(e){ return null } }
 function avDef(){ return {hair:'hair_side',glass:'glass_none',outfit:'out_daily1',acc:'acc_none',hc:'hc_black',skin:'skin2'} }
 function avData(){
@@ -18126,7 +18162,7 @@ function avData(){
    var doneN=0; try{var hz=JSON.parse(localStorage.getItem('hz')||'{}'); for(var k in hz){ if(hz[k]) doneN++; }}catch(e){}
    var owned=[]; AVI.forEach(function(it){ if(it.price===0) owned.push(it.id); });
    var df=avDef();
-   p[AVK]={hair:df.hair,glass:df.glass,outfit:df.outfit,acc:df.acc,owned:owned,stars:doneN,init:1,hairColor:'hc_black',ownedColors:['hc_black','hc_dbrown','hc_brown'],skinTone:'skin2',daily:{d:avToday(),sec:0,got:false,qz:0}};
+   p[AVK]={hair:df.hair,glass:df.glass,outfit:df.outfit,acc:df.acc,owned:owned,stars:doneN,init:1,hairColor:'hc_black',ownedColors:['hc_black','hc_dbrown','hc_brown'],skinTone:'skin2',daily:{d:avToday(),sec:0,got:false,qz:0},days269:[],cele269:0};
    try{V2.saveProfiles()}catch(e){}
  }
  var d=p[AVK];
@@ -18141,6 +18177,13 @@ function avData(){
    if(ix>=0){ d.owned.splice(ix,1); if(d.ownedColors.indexOf(pr[1])<0) d.ownedColors.push(pr[1]); mig=true; }
    if(d.hair===pr[0]){ d.hair='hair_side'; d.hairColor=pr[1]; mig=true; }
  });
+ /* v2.69：連續獎勵——補欄位、記錄達標日（daily.got 即學滿 10 分鐘）、修剪 16 週前、同步里程碑解鎖 */
+ if(!d.days269){ d.days269=[]; mig=true; }
+ if(d.cele269===undefined||d.cele269===null){ d.cele269=0; mig=true; }
+ if(d.daily&&d.daily.got){ var _tk269=avToday(); if(d.days269.indexOf(_tk269)<0){ d.days269.push(_tk269); mig=true; } }
+ var _cut269=avDayNumOf(avToday())-112, _pr269=d.days269.filter(function(k){ return avDayNumOf(k)>=_cut269; });
+ if(_pr269.length!==d.days269.length){ d.days269=_pr269; mig=true; }
+ if(avStreakSync(d)) mig=true;
  if(mig){ try{V2.saveProfiles()}catch(e){} }
  return d;
 }
@@ -18187,7 +18230,13 @@ var css=''
 +'.avcol{flex:1 1 21%;display:flex;align-items:center;gap:5px;background:#fff;border:2px solid #f0dfc2;border-radius:12px;padding:6px 7px;cursor:pointer;font-size:12.5px;line-height:1.2}'
 +'.avcol.on{border-color:#ff8a3d;box-shadow:0 0 0 2px #ffd9ae}'
 +'.avsw{width:20px;height:20px;border-radius:50%;border:2px solid rgba(59,42,26,.25);flex:none}'
-+'@media print{#avcorner,#avpage,#avconfirm,#avprompt{display:none!important}}';
++'#avcel{position:fixed;inset:0;z-index:988;background:rgba(40,25,10,.55);display:none;align-items:center;justify-content:center;padding:18px}'
++'#avcel.on{display:flex}'
++'#avcel .avcelcard{background:#fff8e8;border:3px solid #ffd93d;border-radius:22px;padding:20px;max-width:330px;width:100%;text-align:center}'
++'#avcel .avcelfig{max-width:170px;margin:0 auto}'
++'#avcel .avcelbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}'
++'.avit .avstk{color:#b07d10;font-weight:800;font-size:12px}'
++'@media print{#avcorner,#avpage,#avconfirm,#avprompt,#avcel{display:none!important}}';
 try{ var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st); }catch(e){}
 /* ---------------- DOM ---------------- */
 function avEl(id){ return document.getElementById(id) }
@@ -18197,6 +18246,8 @@ avCorner.onclick=function(){ AV259.open(); };
 document.body.appendChild(avCorner);
 var avConf=document.createElement('div'); avConf.id='avconfirm'; document.body.appendChild(avConf);
 var avPrompt=document.createElement('div'); avPrompt.id='avprompt'; document.body.appendChild(avPrompt);
+var avCel=document.createElement('div'); avCel.id='avcel'; document.body.appendChild(avCel);
+var avCelPending=0, avCelItemId=null, avCelShowId=null;
 var avTab='hair', avPrev=null, avPending=null;
 function avCornerUpd(){
  var d=avData(); if(!d){ avCorner.style.display='none'; return; }
@@ -18223,17 +18274,18 @@ function avRender(){
    });
    h+='</div>';
  }
+ var avSt=avStreakStats(d);
  h+='<div class="avgrid">';
  AVI.forEach(function(it){
    if(it.cat!==avTab) return;
    var trial={hair:avPrev.hair,glass:avPrev.glass,outfit:avPrev.outfit,acc:avPrev.acc,hc:avPrev.hc,skin:avPrev.skin}; trial[it.cat]=it.id;
    var sel=avPrev[it.cat]===it.id, own=avOwned(d,it.id);
-   h+='<div class="avit'+(sel?' on':'')+'" onclick="AV259.pick(\''+it.id+'\')"><div class="avth">'+avSVG(trial)+'</div><div>'+avName(it)+'</div>'+(own?'<div class="avown">✅ '+avt('已擁有','Owned')+'</div>':'<div class="avpr">⭐ '+it.price+'</div>')+'</div>';
+   h+='<div class="avit'+(sel?' on':'')+'" onclick="AV259.pick(\''+it.id+'\')"><div class="avth">'+avSVG(trial)+'</div><div>'+avName(it)+'</div>'+avCellTag(d,it,own,avSt)+'</div>';
  });
  h+='</div>';
  /* 底部動作區 */
- var worn=avWorn(d), diff=[], cost=0, needBuy=[];
- ['hair','glass','outfit','acc'].forEach(function(c){ if(avPrev[c]!==worn[c]){ diff.push(c); var it=avItem(avPrev[c]); if(it&&!avOwned(d,it.id)){ needBuy.push(it); cost+=it.price; } } });
+ var worn=avWorn(d), diff=[], cost=0, needBuy=[], lockSp=null;
+ ['hair','glass','outfit','acc'].forEach(function(c){ if(avPrev[c]!==worn[c]){ diff.push(c); var it=avItem(avPrev[c]); if(it&&!avOwned(d,it.id)){ if(it.streak) lockSp=it; else { needBuy.push(it); cost+=it.price; } } } });
  if(avPrev.hc!==worn.hc){ diff.push('hc'); if(!avColOwned(d,avPrev.hc)){ var ci=avColItem(avPrev.hc); if(ci){ needBuy.push(ci); cost+=ci.price; } } }
  if(avPrev.skin!==worn.skin){ diff.push('skin'); }
  h+='<div style="margin-top:14px;text-align:center">';
@@ -18242,9 +18294,10 @@ function avRender(){
  } else if(needBuy.length){
    h+='<p style="margin:4px 0">'+avt('未擁有','Not owned yet')+'：'+needBuy.map(function(it){return avName(it)}).join('、')+'<br>⭐ '+cost+'　（'+avt('你有','You have')+' ⭐ '+d.stars+'）</p>';
    h+='<button class="btn" onclick="AV259.buy()">⭐ '+avt('買嚟著','Buy & wear')+'</button> ';
- } else {
+ } else if(!lockSp) {
    h+='<button class="btn" onclick="AV259.wear()">✅ '+avt('著呢個造型','Wear this look')+'</button> ';
  }
+ if(lockSp) h+='<p style="margin:4px 0">🏆 '+avName(lockSp)+'：'+avt('連續獎勵——要連續 '+lockSp.streak+' 星期、每星期玩 5 日先解鎖（而家連續 '+avSt.cur+' 週）','Streak reward — play 5 days a week for '+lockSp.streak+' weeks in a row to unlock (you are at '+avSt.cur+')')+'</p>';
  if(diff.length) h+='<button class="btn l" onclick="AV259.restore()">↺ '+avt('還原','Undo')+'</button>';
  h+='<p class="sub" style="margin-top:10px">'+avt('星星靠每日學習同答啱問題儲，唔使用真錢買。','Stars come from learning every day — never real money.')+'</p>';
  h+='</div></div>';
@@ -18269,6 +18322,26 @@ function avCustomized(d){
  return false;
 }
 function avPromptHide(){ avPrompt.classList.remove('on'); }
+function avCelMaybe(){
+ if(!avCelPending||!avCelItemId) return;
+ if(avCel.classList.contains('on')) return;
+ if(!avChosen()||avGateVis()||avParentVis()) return;
+ if(avConf.classList.contains('on')) return;
+ var d=avData(); if(!d) return;
+ var it=avItem(avCelItemId); if(!it){ avCelPending=0; avCelItemId=null; return; }
+ var m=avCelPending; avCelPending=0; avCelItemId=null; avCelShowId=it.id;
+ if((d.cele269||0)<m){ d.cele269=m; avSave(); }
+ var worn=avWorn(d); worn.outfit=it.id;
+ var h='<div class="avcelcard"><div style="font-size:34px">🎉🏆🎉</div>'
+  +'<h3 style="margin:6px 0 2px">'+avtB('解鎖特別版！','Special edition unlocked!')+'</h3>'
+  +'<div class="avcelfig">'+avSVG(worn)+'</div>'
+  +'<p style="margin:6px 0"><b>'+avName(it)+'</b><br>'+avt('你連續 '+m+' 星期、每星期玩足 5 日，好叻！呢套衫淨係堅持先有得著。','You played 5 days a week for '+m+' weeks in a row — this outfit is only for those who keep going!')+'</p>'
+  +'<div class="avcelbtns"><button class="btn" onclick="AV259.celGo()">🎨 '+avtB('去著佢','Wear it')+'</button>'
+  +'<button class="btn l" onclick="AV259.celLater()">'+avtB('之後先啦','Later')+'</button></div></div>';
+ avCel.innerHTML=h; avCel.classList.add('on');
+ try{ if(typeof sfx==='function') sfx('win'); }catch(e){}
+ try{ if(typeof burst==='function') burst(); }catch(e){}
+}
 function avMaybePrompt(){
  if(avPrompt.classList.contains('on')) return;
  var d=avData(); if(!d) return;
@@ -18303,12 +18376,12 @@ window.AV259={
  tab:function(c){ avTab=c; avRender(); },
  pick:function(id){ var it=avItem(id); if(!it) return; avPrev[it.cat]=id; avRender(); },
  restore:function(){ var d=avData(); if(d) avPrev=avWorn(d); avRender(); },
- wear:function(){ var d=avData(); if(!d) return; d.hair=avPrev.hair; d.glass=avPrev.glass; d.outfit=avPrev.outfit; d.acc=avPrev.acc; d.hairColor=avPrev.hc; d.skinTone=avPrev.skin; avSave(); avRender(); avCornerUpd(); try{toast('🎉 '+avt('新造型好靚！','Great new look!'))}catch(e){} },
+ wear:function(){ var d=avData(); if(!d) return; var _lk=avLockSp(d,avPrev); if(_lk){ try{toast('🏆 '+avt('特別版要連續 '+_lk.streak+' 星期先解鎖呀！','Special editions unlock with a '+_lk.streak+'-week streak!'))}catch(e){} return; } d.hair=avPrev.hair; d.glass=avPrev.glass; d.outfit=avPrev.outfit; d.acc=avPrev.acc; d.hairColor=avPrev.hc; d.skinTone=avPrev.skin; avSave(); avRender(); avCornerUpd(); try{toast('🎉 '+avt('新造型好靚！','Great new look!'))}catch(e){} },
  hcol:function(id){ if(!AVCOLM[id]) return; avPrev.hc=id; avRender(); },
  skin:function(id){ var d=avData(); if(!d||!AVSKINM[id]) return; d.skinTone=id; avSave(); if(avPrev) avPrev.skin=id; avRender(); avCornerUpd(); },
  buy:function(){
    var d=avData(); if(!d) return;
-   var need=[]; ['hair','glass','outfit','acc'].forEach(function(c){ var it=avItem(avPrev[c]); if(it&&!avOwned(d,it.id)&&need.indexOf(it)<0) need.push(it); });
+   var need=[]; ['hair','glass','outfit','acc'].forEach(function(c){ var it=avItem(avPrev[c]); if(it&&!avOwned(d,it.id)&&!it.streak&&need.indexOf(it)<0) need.push(it); });
    if(avPrev.hc!==avWorn(d).hc&&!avColOwned(d,avPrev.hc)){ var ci2=avColItem(avPrev.hc); if(ci2) need.push(ci2); }
    if(!need.length) return;
    var cost=need.reduce(function(a,it){return a+it.price},0);
@@ -18327,7 +18400,9 @@ window.AV259={
    }
    avPending=null; avConf.classList.remove('on'); avRender(); avCornerUpd();
  },
- cancelBuy:function(){ avPending=null; avConf.classList.remove('on'); }
+ cancelBuy:function(){ avPending=null; avConf.classList.remove('on'); },
+ celGo:function(){ avCel.classList.remove('on'); avOpenPage(); if(avCelShowId){ avPrev.outfit=avCelShowId; avRender(); } },
+ celLater:function(){ avCel.classList.remove('on'); }
 };
 /* ---------------- 每日進度（主頁） ---------------- */
 function avDailyUpd(){
@@ -18335,9 +18410,11 @@ function avDailyUpd(){
  var d=avData(); if(!d){ el.innerHTML=''; return; }
  var mins=Math.min(10,Math.floor(d.daily.sec/60));
  var pct=Math.min(100,Math.round(d.daily.sec/600*100));
+ var st=avStreakStats(d);
  el.innerHTML='🎨 '+avt('今日已學','Today')+' '+mins+'/10 '+avt('分鐘','min')
   +'<span class="avbar"><i style="width:'+pct+'%"></i></span>'
-  +(d.daily.got?('✅ '+avt('每日獎 +5 星已攞','Daily +5 stars claimed')):('⭐ '+avt('學滿 10 分鐘獎 5 星','Learn 10 min for +5 stars')));
+  +(d.daily.got?('✅ '+avt('每日獎 +5 星已攞','Daily +5 stars claimed')):('⭐ '+avt('學滿 10 分鐘獎 5 星','Learn 10 min for +5 stars')))
+  +'<br>🗓️ '+avt('本週已玩 '+st.thisCount+'/5 日 ・ 連續第 '+st.cur+' 週','Played '+st.thisCount+'/5 days this week · '+st.cur+'-week streak');
 }
 try{
  var home=avEl('home');
@@ -18404,6 +18481,7 @@ var avLastT=Date.now(), avDirty=0;
 function avTick(){
  var now=Date.now(), dt=(now-avLastT)/1000; avLastT=now;
  try{avMaybePrompt()}catch(e){}
+ try{avCelMaybe()}catch(e){}
  if(avGateVis()){ var _gl=avEl('v2start-list'); if(_gl&&_gl.querySelector('.v2start-btn')&&!_gl.querySelector('.avgateav')){ try{avGateDecor()}catch(e){} } }
  var showC=avShouldShow();
  avCorner.style.display=showC?'block':'none';
@@ -18412,7 +18490,7 @@ function avTick(){
    if(d&&!d.daily.got){
      d.daily.sec+=dt; avDirty++;
      if(d.daily.sec>=600){
-       d.daily.got=true; d.stars+=5; avSave(); avDailyUpd();
+       d.daily.got=true; if(d.days269&&d.days269.indexOf(avToday())<0) d.days269.push(avToday()); d.stars+=5; avSave(); avDailyUpd();
        try{toast('⭐ +5！'+avt('今日學滿 10 分鐘，好叻！','10 minutes today — +5 stars!'))}catch(e){}
      } else if(avDirty>=15){ avDirty=0; avSave(); }
      if(avEl('home')&&!avEl('home').classList.contains('hide')) avDailyUpd();
