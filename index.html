@@ -17953,8 +17953,6 @@ var AVI=[
  {id:'hair_curly',cat:'hair',zh:'捲髮',en:'Curly hair',price:35},
  {id:'hair_long',cat:'hair',zh:'長直髮',en:'Long straight',price:40},
  {id:'hair_afro',cat:'hair',zh:'爆炸頭',en:'Afro',price:60},
- {id:'hair_pink',cat:'hair',zh:'粉紅頭髮',en:'Pink hair',price:80},
- {id:'hair_blue',cat:'hair',zh:'藍色頭髮',en:'Blue hair',price:80},
  /* 眼鏡 7 */
  {id:'glass_none',cat:'glass',zh:'冇眼鏡',en:'No glasses',price:0},
  {id:'glass_round',cat:'glass',zh:'圓框眼鏡',en:'Round glasses',price:25},
@@ -17977,6 +17975,12 @@ var AVI=[
  {id:'out_hero',cat:'outfit',zh:'超級英雄',en:'Superhero',price:160},
  {id:'out_astro',cat:'outfit',zh:'太空人',en:'Astronaut',price:180},
  {id:'out_princess',cat:'outfit',zh:'公主裙',en:'Princess dress',price:180},
+ {id:'out_teacher',cat:'outfit',zh:'老師',en:'Teacher',price:90},
+ {id:'out_farmer',cat:'outfit',zh:'農夫',en:'Farmer',price:90},
+ {id:'out_nurse',cat:'outfit',zh:'護士',en:'Nurse',price:100},
+ {id:'out_artist',cat:'outfit',zh:'畫家',en:'Artist',price:100},
+ {id:'out_police',cat:'outfit',zh:'警察',en:'Police officer',price:110},
+ {id:'out_worker',cat:'outfit',zh:'建築工人',en:'Builder',price:110},
  /* 飾品 10 */
  {id:'acc_none',cat:'acc',zh:'冇飾品',en:'No extras',price:0},
  {id:'acc_cap',cat:'acc',zh:'棒球帽',en:'Baseball cap',price:30},
@@ -17991,8 +17995,30 @@ var AVI=[
 ];
 var AVMAP={}; AVI.forEach(function(it){AVMAP[it.id]=it});
 function avItem(id){return AVMAP[id]||null}
+/* v2.61：髮色（同髮型分開，解鎖一次全髮型共用）＋膚色（免費任揀） */
+var AVCOLS=[
+ {id:'hc_black',zh:'黑色',en:'Black',price:0,main:'#33302e',dark:'#241f1d'},
+ {id:'hc_dbrown',zh:'深啡色',en:'Dark brown',price:0,main:'#4a2e1e',dark:'#382217'},
+ {id:'hc_brown',zh:'啡色',en:'Brown',price:0,main:'#7a4a26',dark:'#5f3820'},
+ {id:'hc_gold',zh:'金色',en:'Gold',price:20,main:'#eda913',dark:'#c78d12'},
+ {id:'hc_red',zh:'紅色',en:'Red',price:20,main:'#c93a2e',dark:'#a02c22'},
+ {id:'hc_pink',zh:'粉紅色',en:'Pink',price:30,main:'#ff7eb6',dark:'#f05a9c'},
+ {id:'hc_blue',zh:'藍色',en:'Blue',price:30,main:'#4d96ff',dark:'#2f74d6'},
+ {id:'hc_purple',zh:'紫色',en:'Purple',price:30,main:'#9b5de5',dark:'#7d3fc9'}
+];
+var AVCOLM={}; AVCOLS.forEach(function(c){AVCOLM[c.id]=c});
+function avColOwned(d,id){ var c=AVCOLM[id]; if(!c) return false; if(c.price===0) return true; return !!(d.ownedColors&&d.ownedColors.indexOf(id)>=0); }
+function avColItem(id){ var c=AVCOLM[id]; return c?{id:c.id,cat:'color',zh:c.zh+'髮色',en:c.en+' hair colour',price:c.price}:null; }
+var AVSKINS=[
+ {id:'skin1',c:'#ffeccb',b:'.8'},
+ {id:'skin2',c:'#ffd9b3',b:'.8'},
+ {id:'skin3',c:'#f2bd87',b:'.65'},
+ {id:'skin4',c:'#dd9757',b:'.5'},
+ {id:'skin5',c:'#b57a41',b:'.38'}
+];
+var AVSKINM={}; AVSKINS.forEach(function(x){AVSKINM[x.id]=x});
 /* ---------------- SVG 圖層 ---------------- */
-var SK='#ffd9b3',IK='#3b2a1a';
+var SK='#ffd9b3',AVBL='.8',IK='#3b2a1a';
 function avArms(c){return '<path d="M68,142 L50,192" stroke="'+c+'" stroke-width="17" stroke-linecap="round" fill="none"/><path d="M132,142 L150,192" stroke="'+c+'" stroke-width="17" stroke-linecap="round" fill="none"/><circle cx="49" cy="198" r="8.5" fill="'+SK+'" stroke="'+IK+'" stroke-width="2"/><circle cx="151" cy="198" r="8.5" fill="'+SK+'" stroke="'+IK+'" stroke-width="2"/>'}
 function avLegs(c,shoe){return '<path d="M84,192 L82,218" stroke="'+c+'" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M116,192 L118,218" stroke="'+c+'" stroke-width="16" stroke-linecap="round" fill="none"/><ellipse cx="76" cy="226" rx="15" ry="6.5" fill="'+shoe+'" stroke="'+IK+'" stroke-width="2"/><ellipse cx="124" cy="226" rx="15" ry="6.5" fill="'+shoe+'" stroke="'+IK+'" stroke-width="2"/>'}
 function avTorso(c,extra){return '<path d="M66,134 Q100,124 134,134 L142,192 Q100,202 58,192 Z" fill="'+c+'" stroke="'+IK+'" stroke-width="2.5"/>'+(extra||'')}
@@ -18012,6 +18038,12 @@ function avOutfit(id){
   case 'out_hero': B.back='<path d="M64,130 Q38,176 50,226 L86,216 Q72,168 76,138 Z" fill="#d43a31"/><path d="M136,130 Q162,176 150,226 L114,216 Q128,168 124,138 Z" fill="#d43a31"/>'; B.body=avArms('#2f6fd0')+avTorso('#2f6fd0','<path d="M100,140 L104,150 L115,150 L106,157 L109,168 L100,161 L91,168 L94,157 L85,150 L96,150 Z" fill="#ffd93d" stroke="'+IK+'" stroke-width="1.5"/><path d="M60,182 L140,182 L141,192 L59,192 Z" fill="#ffd93d"/>')+avLegs('#d43a31','#ffd93d'); break;
   case 'out_astro': B.body=avArms('#eceff1')+avTorso('#eceff1','<rect x="82" y="146" width="36" height="26" rx="4" fill="#cfd8dc" stroke="'+IK+'" stroke-width="2"/><circle cx="91" cy="159" r="3.5" fill="#e0524a"/><circle cx="101" cy="159" r="3.5" fill="#4cb7a5"/><circle cx="111" cy="159" r="3.5" fill="#4d96ff"/>')+avLegs('#eceff1','#78909c'); B.front='<circle cx="100" cy="80" r="61" fill="none" stroke="#b0bec5" stroke-width="7"/><path d="M58,42 Q84,24 116,28" stroke="#e1f5fe" stroke-width="6" fill="none" opacity=".85" stroke-linecap="round"/>'; break;
   case 'out_princess': B.body=avArms('#f7a8c4')+'<path d="M68,132 Q100,122 132,132 L164,204 Q100,218 36,204 Z" fill="#7ec8f7" stroke="'+IK+'" stroke-width="2.5"/><path d="M68,132 Q100,122 132,132 L136,152 Q100,142 64,152 Z" fill="#f7a8c4"/><path d="M64,152 Q100,142 136,152 L140,162 Q100,152 60,162 Z" fill="#ffd93d"/><ellipse cx="80" cy="216" rx="13" ry="6" fill="#f7a8c4" stroke="'+IK+'" stroke-width="2"/><ellipse cx="120" cy="216" rx="13" ry="6" fill="#f7a8c4" stroke="'+IK+'" stroke-width="2"/>'; break;
+  case 'out_police': B.body=avArms('#2f4b8f')+avTorso('#2f4b8f','<circle cx="100" cy="148" r="2.4" fill="#dfe7f5"/><circle cx="100" cy="163" r="2.4" fill="#dfe7f5"/><circle cx="100" cy="178" r="2.4" fill="#dfe7f5"/><path d="M118,138 L130,138 L128,152 L120,152 Z" fill="#ffd93d" stroke="'+IK+'" stroke-width="1.5"/><path d="M124,141 L125.5,144.5 L129,144.5 L126.3,146.7 L127.3,150 L124,148 L120.7,150 L121.7,146.7 L119,144.5 L122.5,144.5 Z" fill="#e8a013"/>')+avLegs('#26324d','#1a1a1a'); B.front='<path d="M56,58 C56,29 76,21 100,21 C124,21 144,29 144,58 Q100,44 56,58 Z" fill="#2f4b8f" stroke="'+IK+'" stroke-width="2.5"/><path d="M54,58 Q100,45 146,58 Q148,67 136,65 Q100,55 64,65 Q52,67 54,58 Z" fill="#1f3565" stroke="'+IK+'" stroke-width="2"/><circle cx="100" cy="36" r="5.5" fill="#ffd93d" stroke="'+IK+'" stroke-width="1.5"/>'; B.hood=true; break;
+  case 'out_nurse': B.body=avArms('#7fc8bc')+avTorso('#7fc8bc','<path d="M86,129 L100,147 L114,129 L107,127 L100,138 L93,127 Z" fill="#ffffff" opacity=".85"/><circle cx="122" cy="150" r="8" fill="#ffffff"/><path d="M122,145 L122,155 M117,150 L127,150" stroke="#e0524a" stroke-width="3"/>')+avLegs('#eef3f4','#ffffff'); B.front='<path d="M73,36 Q100,16 127,36 L123,50 Q100,39 77,50 Z" fill="#ffffff" stroke="'+IK+'" stroke-width="2.5"/><path d="M100,24 L100,36 M94,30 L106,30" stroke="#e0524a" stroke-width="3.5"/>'; B.hood=true; break;
+  case 'out_teacher': B.body=avArms('#7a6fb0')+avTorso('#7a6fb0','<path d="M85,129 L100,148 L115,129 L108,127 L100,139 L92,127 Z" fill="#fdf6e3"/><circle cx="100" cy="160" r="2.3" fill="#4a3f78"/><circle cx="100" cy="175" r="2.3" fill="#4a3f78"/>')+avLegs('#5d5348','#37474f'); B.front='<path d="M58,158 Q81,147 100,157 Q119,147 142,158 L142,194 Q119,185 100,194 Q81,185 58,194 Z" fill="#c0392b" stroke="'+IK+'" stroke-width="2"/><path d="M64,161 Q83,152 100,161 L100,189 Q83,181 64,189 Z" fill="#ffffff"/><path d="M136,161 Q117,152 100,161 L100,189 Q117,181 136,189 Z" fill="#ffffff"/><path d="M70,168 Q84,162 95,167 M70,177 Q84,171 95,176 M105,167 Q116,162 130,168 M105,176 Q116,171 130,177" stroke="#b9c4cc" stroke-width="2" fill="none"/>'; break;
+  case 'out_artist': B.body=avArms('#5b7a99')+avTorso('#5b7a99','<circle cx="80" cy="152" r="4" fill="#ff7eb6"/><circle cx="122" cy="166" r="4.5" fill="#ffd93d"/><circle cx="92" cy="180" r="3.5" fill="#4cb7a5"/><circle cx="112" cy="146" r="3" fill="#ff9f43"/>')+avLegs('#4a4a55','#263238'); B.front='<path d="M50,54 Q52,20 102,18 Q148,18 147,44 Q122,33 97,37 Q62,41 50,54 Z" fill="#37474f" stroke="'+IK+'" stroke-width="2.5"/><circle cx="103" cy="16" r="4.5" fill="#37474f" stroke="'+IK+'" stroke-width="2"/><ellipse cx="163" cy="168" rx="18" ry="13" fill="#c98f4e" stroke="'+IK+'" stroke-width="2" transform="rotate(-18 163 168)"/><circle cx="156" cy="162" r="3.2" fill="#e0524a"/><circle cx="166" cy="160" r="3.2" fill="#ffd93d"/><circle cx="170" cy="169" r="3.2" fill="#4d96ff"/><circle cx="160" cy="172" r="3.2" fill="#58b368"/><circle cx="166" cy="176" r="2.6" fill="#fdf6e3" stroke="'+IK+'" stroke-width="1"/>'; B.hood=true; break;
+  case 'out_farmer': B.body=avArms('#d9534a')+avTorso('#d9534a','<path d="M68,152 L132,152 L135,192 Q100,201 65,192 Z" fill="#3d6db5"/><rect x="83" y="138" width="34" height="24" fill="#3d6db5"/><path d="M85,131 L93,131 L93,140 L85,140 Z" fill="#3d6db5"/><path d="M107,131 L115,131 L115,140 L107,140 Z" fill="#3d6db5"/><circle cx="89" cy="143" r="2.6" fill="#ffd93d"/><circle cx="111" cy="143" r="2.6" fill="#ffd93d"/><path d="M100,152 L100,196" stroke="#2c5282" stroke-width="2.5"/>')+avLegs('#3d6db5','#8a5a33'); B.front='<path d="M71,45 C71,25 85,18 100,18 C115,18 129,25 129,45 Z" fill="#f2d38a" stroke="'+IK+'" stroke-width="2.5"/><path d="M71,38 Q100,30 129,38 L129,45 Q100,37 71,45 Z" fill="#d9534a"/><ellipse cx="100" cy="47" rx="57" ry="9.5" fill="#f2d38a" stroke="'+IK+'" stroke-width="2.5"/>'; B.hood=true; break;
+  case 'out_worker': B.body=avArms('#f39c2c')+avTorso('#f39c2c','<path d="M59.5,154 L140.5,154 L141.5,165 L58.5,165 Z" fill="#cfd8dc"/><path d="M58,184 L142,184 L142,196 Q100,203 58,196 Z" fill="#8a5a33"/><rect x="76" y="186" width="9" height="12" rx="2" fill="#b0bec5"/><path d="M112,186 L124,186 L122,198 L114,198 Z" fill="#e0524a"/>')+avLegs('#5d6d7e','#37474f'); B.front='<path d="M55,57 C55,29 75,20 100,20 C125,20 145,29 145,57 Q100,43 55,57 Z" fill="#ffd93d" stroke="'+IK+'" stroke-width="2.5"/><path d="M93,21 L107,21 L107,42 L93,42 Z" fill="#f5b921"/><path d="M47,57 Q100,43 153,57 Q155,66 143,65 Q100,53 57,65 Q45,66 47,57 Z" fill="#ffd93d" stroke="'+IK+'" stroke-width="2"/>'; B.hood=true; break;
   default: B.body=avArms('#e0524a')+avTorso('#e0524a')+avLegs('#3d6db5','#ffffff');
  }
  return B;
@@ -18019,17 +18051,15 @@ function avOutfit(id){
 function avHair(id){
  var CAP='M45,84 C42,28 66,21 100,21 C134,21 158,28 155,84 C150,58 137,49 123,51 C131,39 117,33 99,35 C73,38 54,57 45,84 Z';
  switch(id){
-  case 'hair_side': return '<path d="'+CAP+'" fill="#33302e"/>';
-  case 'hair_pink': return '<path d="'+CAP+'" fill="#ff7eb6"/>';
-  case 'hair_blue': return '<path d="'+CAP+'" fill="#4d96ff"/>';
-  case 'hair_pony': return '<path d="M136,52 C148,34 168,38 178,57 C188,79 188,110 181,138 C176,158 167,172 157,179 C151,163 150,141 152,118 C154,94 150,68 142,56 Z" fill="#33302e"/><path d="'+CAP+'" fill="#33302e"/><ellipse cx="155" cy="46" rx="11" ry="7.5" fill="#e0524a" transform="rotate(-24 155 46)"/>';
-  case 'hair_buns': return '<circle cx="49" cy="31" r="14" fill="#33302e"/><circle cx="151" cy="31" r="14" fill="#33302e"/><circle cx="49" cy="31" r="5" fill="#e0524a"/><circle cx="151" cy="31" r="5" fill="#e0524a"/><path d="'+CAP+'" fill="#33302e"/>';
-  case 'hair_braids': var b=''; [44,156].forEach(function(x){ for(var i=0;i<3;i++){ b+='<ellipse cx="'+x+'" cy="'+(102+i*24)+'" rx="10.5" ry="13" fill="#33302e"/>'; } b+='<circle cx="'+x+'" cy="176" r="4.5" fill="#e0524a"/>'; }); return b+'<path d="'+CAP+'" fill="#33302e"/>';
-  case 'hair_bob': return '<path d="M41,88 C36,24 64,16 100,16 C136,16 164,24 159,88 L157,122 Q146,128 144,96 L144,60 Q120,44 100,44 Q80,44 56,60 L56,96 Q54,128 43,122 Z" fill="#33302e"/>';
-  case 'hair_curly': var c='',pts=[[48,66],[44,44],[58,28],[80,20],[100,17],[120,20],[142,28],[156,44],[152,66],[62,34],[138,34],[100,30]]; pts.forEach(function(p){c+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="14" fill="#4a3226"/>'}); return c;
-  case 'hair_buzz': return '<path d="M47,74 C46,34 68,25 100,25 C132,25 154,34 153,74 C146,48 128,42 100,42 C72,42 54,48 47,74 Z" fill="#33302e"/>';
-  case 'hair_long': return '<path d="M43,84 C40,26 64,18 100,18 C136,18 160,26 157,84 L156,168 Q144,174 142,120 L142,58 Q118,42 100,42 Q82,42 58,58 L58,120 Q56,174 44,168 Z" fill="#33302e"/>';
-  case 'hair_afro': var a='',ap=[[34,70],[30,46],[44,26],[68,14],[96,9],[124,14],[148,26],[162,46],[158,70],[52,44],[146,44],[96,26],[70,30],[122,30]]; ap.forEach(function(p){a+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="17" fill="#5b3a29"/>'}); return a;
+  case 'hair_side': return '<path d="'+CAP+'" fill="%%HC%%"/>';
+  case 'hair_pony': return '<path d="M136,52 C148,34 168,38 178,57 C188,79 188,110 181,138 C176,158 167,172 157,179 C151,163 150,141 152,118 C154,94 150,68 142,56 Z" fill="%%HC%%"/><path d="'+CAP+'" fill="%%HC%%"/><ellipse cx="155" cy="46" rx="11" ry="7.5" fill="#e0524a" transform="rotate(-24 155 46)"/>';
+  case 'hair_buns': return '<circle cx="49" cy="31" r="14" fill="%%HC%%"/><circle cx="151" cy="31" r="14" fill="%%HC%%"/><circle cx="49" cy="31" r="5" fill="#e0524a"/><circle cx="151" cy="31" r="5" fill="#e0524a"/><path d="'+CAP+'" fill="%%HC%%"/>';
+  case 'hair_braids': var b=''; [44,156].forEach(function(x){ for(var i=0;i<3;i++){ b+='<ellipse cx="'+x+'" cy="'+(102+i*24)+'" rx="10.5" ry="13" fill="%%HC%%"/>'; } b+='<circle cx="'+x+'" cy="176" r="4.5" fill="#e0524a"/>'; }); return b+'<path d="'+CAP+'" fill="%%HC%%"/>';
+  case 'hair_bob': return '<path d="M41,88 C36,24 64,16 100,16 C136,16 164,24 159,88 L157,122 Q146,128 144,96 L144,60 Q120,44 100,44 Q80,44 56,60 L56,96 Q54,128 43,122 Z" fill="%%HC%%"/>';
+  case 'hair_curly': var c='',pts=[[48,66],[44,44],[58,28],[80,20],[100,17],[120,20],[142,28],[156,44],[152,66],[62,34],[138,34],[100,30]]; pts.forEach(function(p){c+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="14" fill="%%HD%%"/>'}); return c;
+  case 'hair_buzz': return '<path d="M47,74 C46,34 68,25 100,25 C132,25 154,34 153,74 C146,48 128,42 100,42 C72,42 54,48 47,74 Z" fill="%%HC%%"/>';
+  case 'hair_long': return '<path d="M43,84 C40,26 64,18 100,18 C136,18 160,26 157,84 L156,168 Q144,174 142,120 L142,58 Q118,42 100,42 Q82,42 58,58 L58,120 Q56,174 44,168 Z" fill="%%HC%%"/>';
+  case 'hair_afro': var a='',ap=[[34,70],[30,46],[44,26],[68,14],[96,9],[124,14],[148,26],[162,46],[158,70],[52,44],[146,44],[96,26],[70,30],[122,30]]; ap.forEach(function(p){a+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="17" fill="%%HD%%"/>'}); return a;
   case 'hair_bald': return '<path d="M74,42 Q90,31 106,36" stroke="#ffffff" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>';
  }
  return '';
@@ -18066,36 +18096,49 @@ function avFace(){
  +'<path d="M67,67 Q78,62 89,67" stroke="'+IK+'" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M111,67 Q122,62 133,67" stroke="'+IK+'" stroke-width="3" fill="none" stroke-linecap="round"/>'
  +'<circle cx="78" cy="84" r="5.5" fill="'+IK+'"/><circle cx="122" cy="84" r="5.5" fill="'+IK+'"/>'
  +'<circle cx="80" cy="82" r="1.8" fill="#fff"/><circle cx="124" cy="82" r="1.8" fill="#fff"/>'
- +'<ellipse cx="60" cy="99" rx="9.5" ry="5.5" fill="#ff9d9d" opacity=".8"/><ellipse cx="140" cy="99" rx="9.5" ry="5.5" fill="#ff9d9d" opacity=".8"/>'
+ +'<ellipse cx="60" cy="99" rx="9.5" ry="5.5" fill="#ff9d9d" opacity="'+AVBL+'"/><ellipse cx="140" cy="99" rx="9.5" ry="5.5" fill="#ff9d9d" opacity="'+AVBL+'"/>'
  +'<path d="M87,103 Q100,114 113,103" stroke="'+IK+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
 }
 function avSVG(a){
+ var hc=AVCOLM[a.hc]||AVCOLM.hc_black, skn=AVSKINM[a.skin]||AVSKINM.skin2;
+ SK=skn.c; AVBL=skn.b;
  var o=avOutfit(a.outfit);
  var s='<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto" aria-hidden="true">';
  s+=o.back+o.body+'<rect x="91" y="120" width="18" height="16" fill="'+SK+'"/>'+avFace()+o.front+avGlass(a.glass);
  if(!o.hood) s+=avHair(a.hair);
  s+=avAcc(a.acc)+'</svg>';
- return s;
+ return s.split('%%HC%%').join(hc.main).split('%%HD%%').join(hc.dark);
 }
 /* ---------------- 數據 ---------------- */
 function avToday(){ try{return todayKey()}catch(e){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); } }
 function avProf(){ try{ var P=V2.getProfiles(); if(!P||!P.profiles||!P.profiles.length) return null; for(var i=0;i<P.profiles.length;i++){ if(P.profiles[i].id===P.current) return P.profiles[i]; } return P.profiles[0]; }catch(e){ return null } }
-function avDef(){ return {hair:'hair_side',glass:'glass_none',outfit:'out_daily1',acc:'acc_none'} }
+function avDef(){ return {hair:'hair_side',glass:'glass_none',outfit:'out_daily1',acc:'acc_none',hc:'hc_black',skin:'skin2'} }
 function avData(){
  var p=avProf(); if(!p) return null;
  if(!p[AVK]){
    var doneN=0; try{var hz=JSON.parse(localStorage.getItem('hz')||'{}'); for(var k in hz){ if(hz[k]) doneN++; }}catch(e){}
    var owned=[]; AVI.forEach(function(it){ if(it.price===0) owned.push(it.id); });
    var df=avDef();
-   p[AVK]={hair:df.hair,glass:df.glass,outfit:df.outfit,acc:df.acc,owned:owned,stars:doneN,init:1,daily:{d:avToday(),sec:0,got:false,qz:0}};
+   p[AVK]={hair:df.hair,glass:df.glass,outfit:df.outfit,acc:df.acc,owned:owned,stars:doneN,init:1,hairColor:'hc_black',ownedColors:['hc_black','hc_dbrown','hc_brown'],skinTone:'skin2',daily:{d:avToday(),sec:0,got:false,qz:0}};
    try{V2.saveProfiles()}catch(e){}
  }
  var d=p[AVK];
  if(!d.daily||d.daily.d!==avToday()){ d.daily={d:avToday(),sec:0,got:false,qz:0}; }
+ /* v2.61 遷移：補新欄位；舊粉紅/藍髮款退役，折算做對應髮色解鎖（唔蝕俾用家） */
+ var mig=false;
+ if(!d.hairColor){ d.hairColor='hc_black'; mig=true; }
+ if(!d.ownedColors){ d.ownedColors=['hc_black','hc_dbrown','hc_brown']; mig=true; }
+ if(!d.skinTone){ d.skinTone='skin2'; mig=true; }
+ [['hair_pink','hc_pink'],['hair_blue','hc_blue']].forEach(function(pr){
+   var ix=d.owned.indexOf(pr[0]);
+   if(ix>=0){ d.owned.splice(ix,1); if(d.ownedColors.indexOf(pr[1])<0) d.ownedColors.push(pr[1]); mig=true; }
+   if(d.hair===pr[0]){ d.hair='hair_side'; d.hairColor=pr[1]; mig=true; }
+ });
+ if(mig){ try{V2.saveProfiles()}catch(e){} }
  return d;
 }
 function avSave(){ try{V2.saveProfiles()}catch(e){} }
-function avWorn(d){ return {hair:d.hair,glass:d.glass,outfit:d.outfit,acc:d.acc} }
+function avWorn(d){ return {hair:d.hair,glass:d.glass,outfit:d.outfit,acc:d.acc,hc:d.hairColor||'hc_black',skin:d.skinTone||'skin2'} }
 function avEB(){ try{return (typeof EB!=='undefined')?EB:0}catch(e){return 0} }
 function avt(zh,en){ var e=avEB(); return e===2?en:zh }
 function avtB(zh,en){ var e=avEB(); return e===2?en:(e===1?zh+' · '+en:zh) }
@@ -18124,6 +18167,14 @@ var css=''
 +'.avbar{display:inline-block;width:104px;height:9px;background:#f0dfc2;border-radius:99px;overflow:hidden;vertical-align:middle;margin:0 5px}'
 +'.avbar i{display:block;height:100%;background:#4cb7a5;border-radius:99px}'
 +'.avgateav{display:inline-block;width:36px;vertical-align:-10px;margin-right:5px}'
++'.avskinrow{display:flex;align-items:center;gap:8px;justify-content:center;margin:2px 0 4px;font-weight:700;font-size:14.5px}'
++'.avskin{width:34px;height:34px;border-radius:50%;border:2px solid #f0dfc2;cursor:pointer;padding:0;flex:none}'
++'.avskin.on{border-color:#ff8a3d;box-shadow:0 0 0 2px #ffd9ae}'
++'.avlab{font-weight:700;margin:10px 0 2px;font-size:15px}'
++'.avcols{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}'
++'.avcol{flex:1 1 21%;display:flex;align-items:center;gap:5px;background:#fff;border:2px solid #f0dfc2;border-radius:12px;padding:6px 7px;cursor:pointer;font-size:12.5px;line-height:1.2}'
++'.avcol.on{border-color:#ff8a3d;box-shadow:0 0 0 2px #ffd9ae}'
++'.avsw{width:20px;height:20px;border-radius:50%;border:2px solid rgba(59,42,26,.25);flex:none}'
 +'@media print{#avcorner,#avpage,#avconfirm{display:none!important}}';
 try{ var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st); }catch(e){}
 /* ---------------- DOM ---------------- */
@@ -18149,11 +18200,20 @@ function avRender(){
  var h='<div class="avwrap">';
  h+='<div class="bar"><button class="btn l" onclick="AV259.close()">← '+avtB('返回','Back')+'</button><span class="sub">🎨 '+avtB('我的造型','My Look')+'</span><span class="sub">⭐ '+d.stars+'</span></div>';
  h+='<div class="avprev">'+avSVG(avPrev)+'</div>';
+ h+='<div class="avskinrow"><span>'+avtB('膚色','Skin tone')+'</span>'+AVSKINS.map(function(x){ return '<button class="avskin'+(avPrev.skin===x.id?' on':'')+'" style="background:'+x.c+'" onclick="AV259.skin(\''+x.id+'\')" aria-label="'+x.id+'"></button>'; }).join('')+'</div>';
  h+='<div class="avtabs">'+AVCATS.map(function(c){ return '<button class="avtab'+(avTab===c[0]?' on':'')+'" onclick="AV259.tab(\''+c[0]+'\')">'+avtB(c[1],c[2])+'</button>'; }).join('')+'</div>';
+ if(avTab==='hair'){
+   h+='<div class="avlab">🎨 '+avtB('髮色','Hair colour')+'</div><div class="avcols">';
+   AVCOLS.forEach(function(c){
+     var own=avColOwned(d,c.id), sel=avPrev.hc===c.id;
+     h+='<div class="avcol'+(sel?' on':'')+'" onclick="AV259.hcol(\''+c.id+'\')"><span class="avsw" style="background:'+c.main+'"></span><span>'+avName(c)+'</span>'+(own?'<span class="avown">✅</span>':'<span class="avpr">⭐ '+c.price+'</span>')+'</div>';
+   });
+   h+='</div>';
+ }
  h+='<div class="avgrid">';
  AVI.forEach(function(it){
    if(it.cat!==avTab) return;
-   var trial={hair:avPrev.hair,glass:avPrev.glass,outfit:avPrev.outfit,acc:avPrev.acc}; trial[it.cat]=it.id;
+   var trial={hair:avPrev.hair,glass:avPrev.glass,outfit:avPrev.outfit,acc:avPrev.acc,hc:avPrev.hc,skin:avPrev.skin}; trial[it.cat]=it.id;
    var sel=avPrev[it.cat]===it.id, own=avOwned(d,it.id);
    h+='<div class="avit'+(sel?' on':'')+'" onclick="AV259.pick(\''+it.id+'\')"><div class="avth">'+avSVG(trial)+'</div><div>'+avName(it)+'</div>'+(own?'<div class="avown">✅ '+avt('已擁有','Owned')+'</div>':'<div class="avpr">⭐ '+it.price+'</div>')+'</div>';
  });
@@ -18161,6 +18221,8 @@ function avRender(){
  /* 底部動作區 */
  var worn=avWorn(d), diff=[], cost=0, needBuy=[];
  ['hair','glass','outfit','acc'].forEach(function(c){ if(avPrev[c]!==worn[c]){ diff.push(c); var it=avItem(avPrev[c]); if(it&&!avOwned(d,it.id)){ needBuy.push(it); cost+=it.price; } } });
+ if(avPrev.hc!==worn.hc){ diff.push('hc'); if(!avColOwned(d,avPrev.hc)){ var ci=avColItem(avPrev.hc); if(ci){ needBuy.push(ci); cost+=ci.price; } } }
+ if(avPrev.skin!==worn.skin){ diff.push('skin'); }
  h+='<div style="margin-top:14px;text-align:center">';
  if(!diff.length){
    h+='<p class="sub">✨ '+avt('呢個就係你而家嘅造型','This is your current look')+'</p>';
@@ -18197,10 +18259,13 @@ window.AV259={
  tab:function(c){ avTab=c; avRender(); },
  pick:function(id){ var it=avItem(id); if(!it) return; avPrev[it.cat]=id; avRender(); },
  restore:function(){ var d=avData(); if(d) avPrev=avWorn(d); avRender(); },
- wear:function(){ var d=avData(); if(!d) return; d.hair=avPrev.hair; d.glass=avPrev.glass; d.outfit=avPrev.outfit; d.acc=avPrev.acc; avSave(); avRender(); avCornerUpd(); try{toast('🎉 '+avt('新造型好靚！','Great new look!'))}catch(e){} },
+ wear:function(){ var d=avData(); if(!d) return; d.hair=avPrev.hair; d.glass=avPrev.glass; d.outfit=avPrev.outfit; d.acc=avPrev.acc; d.hairColor=avPrev.hc; d.skinTone=avPrev.skin; avSave(); avRender(); avCornerUpd(); try{toast('🎉 '+avt('新造型好靚！','Great new look!'))}catch(e){} },
+ hcol:function(id){ if(!AVCOLM[id]) return; avPrev.hc=id; avRender(); },
+ skin:function(id){ var d=avData(); if(!d||!AVSKINM[id]) return; d.skinTone=id; avSave(); if(avPrev) avPrev.skin=id; avRender(); avCornerUpd(); },
  buy:function(){
    var d=avData(); if(!d) return;
    var need=[]; ['hair','glass','outfit','acc'].forEach(function(c){ var it=avItem(avPrev[c]); if(it&&!avOwned(d,it.id)&&need.indexOf(it)<0) need.push(it); });
+   if(avPrev.hc!==avWorn(d).hc&&!avColOwned(d,avPrev.hc)){ var ci2=avColItem(avPrev.hc); if(ci2) need.push(ci2); }
    if(!need.length) return;
    var cost=need.reduce(function(a,it){return a+it.price},0);
    if(d.stars<cost){ try{toast('⭐ '+avt('星星未夠呀，去學習儲多啲啦！','Not enough stars yet — keep learning!'))}catch(e){} return; }
@@ -18211,8 +18276,8 @@ window.AV259={
    var cost=avPending.reduce(function(a,it){return a+it.price},0);
    if(d.stars>=cost){
      d.stars-=cost;
-     avPending.forEach(function(it){ if(!avOwned(d,it.id)) d.owned.push(it.id); });
-     d.hair=avPrev.hair; d.glass=avPrev.glass; d.outfit=avPrev.outfit; d.acc=avPrev.acc;
+     avPending.forEach(function(it){ if(it.cat==='color'){ if(d.ownedColors.indexOf(it.id)<0) d.ownedColors.push(it.id); } else if(!avOwned(d,it.id)) d.owned.push(it.id); });
+     d.hair=avPrev.hair; d.glass=avPrev.glass; d.outfit=avPrev.outfit; d.acc=avPrev.acc; d.hairColor=avPrev.hc; d.skinTone=avPrev.skin;
      avSave();
      try{toast('🎉 '+avt('買到啦，新造型好靚！','New look unlocked!'))}catch(e){}
    }
@@ -18247,7 +18312,7 @@ function avGateDecor(){
      if(b.querySelector('.avgateav')) return;
      var m=/chooseChild\('([^']+)'\)/.exec(b.getAttribute('onclick')||'');
      var av=avDef();
-     if(m&&typeof V2!=='undefined'&&V2.getProfiles){ V2.getProfiles().profiles.forEach(function(p){ if(p.id===m[1]&&p[AVK]) av={hair:p[AVK].hair,glass:p[AVK].glass,outfit:p[AVK].outfit,acc:p[AVK].acc}; }); }
+     if(m&&typeof V2!=='undefined'&&V2.getProfiles){ V2.getProfiles().profiles.forEach(function(p){ if(p.id===m[1]&&p[AVK]) av={hair:p[AVK].hair,glass:p[AVK].glass,outfit:p[AVK].outfit,acc:p[AVK].acc,hc:p[AVK].hairColor,skin:p[AVK].skinTone}; }); }
      var sp=document.createElement('span'); sp.className='avgateav'; sp.innerHTML=avSVG(av);
      b.insertBefore(sp,b.firstChild);
    });
