@@ -18163,6 +18163,11 @@ var css=''
 +'#avconfirm{position:fixed;inset:0;z-index:990;background:rgba(40,25,10,.5);display:none;align-items:center;justify-content:center;padding:18px}'
 +'#avconfirm.on{display:flex}'
 +'#avconfirm .avccard{background:#fff;border-radius:22px;padding:20px;max-width:330px;width:100%;text-align:center}'
++'#avprompt{position:fixed;inset:0;z-index:985;background:rgba(40,25,10,.5);display:none;align-items:center;justify-content:center;padding:18px}'
++'#avprompt.on{display:flex}'
++'#avprompt .avpcard{background:#fff8e8;border:2px solid #f0dfc2;border-radius:22px;padding:20px;max-width:330px;width:100%;text-align:center}'
++'#avprompt .avpfig{max-width:170px;margin:0 auto}'
++'#avprompt .avpbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}'
 +'#avdaily{font-size:14.5px;color:#8a6f55;margin:4px 0 2px}'
 +'.avbar{display:inline-block;width:104px;height:9px;background:#f0dfc2;border-radius:99px;overflow:hidden;vertical-align:middle;margin:0 5px}'
 +'.avbar i{display:block;height:100%;background:#4cb7a5;border-radius:99px}'
@@ -18175,7 +18180,7 @@ var css=''
 +'.avcol{flex:1 1 21%;display:flex;align-items:center;gap:5px;background:#fff;border:2px solid #f0dfc2;border-radius:12px;padding:6px 7px;cursor:pointer;font-size:12.5px;line-height:1.2}'
 +'.avcol.on{border-color:#ff8a3d;box-shadow:0 0 0 2px #ffd9ae}'
 +'.avsw{width:20px;height:20px;border-radius:50%;border:2px solid rgba(59,42,26,.25);flex:none}'
-+'@media print{#avcorner,#avpage,#avconfirm{display:none!important}}';
++'@media print{#avcorner,#avpage,#avconfirm,#avprompt{display:none!important}}';
 try{ var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st); }catch(e){}
 /* ---------------- DOM ---------------- */
 function avEl(id){ return document.getElementById(id) }
@@ -18184,6 +18189,7 @@ var avCorner=document.createElement('div'); avCorner.id='avcorner'; avCorner.sty
 avCorner.onclick=function(){ AV259.open(); };
 document.body.appendChild(avCorner);
 var avConf=document.createElement('div'); avConf.id='avconfirm'; document.body.appendChild(avConf);
+var avPrompt=document.createElement('div'); avPrompt.id='avprompt'; document.body.appendChild(avPrompt);
 var avTab='hair', avPrev=null, avPending=null;
 function avCornerUpd(){
  var d=avData(); if(!d){ avCorner.style.display='none'; return; }
@@ -18239,10 +18245,39 @@ function avRender(){
 }
 function avOpenPage(){
  var d=avData(); if(!d){ try{toast(avt('請先揀小朋友','Pick a child first'))}catch(e){} return; }
+ if(!d.promptSeen){ d.promptSeen=true; avSave(); }
+ avPrompt.classList.remove('on');
  avPrev=avWorn(d); avRender(); avPage.classList.add('on'); avCorner.style.display='none';
  try{window.scrollTo(0,0)}catch(e){}
 }
 function avClosePage(){ avPage.classList.remove('on'); avCornerUpd(); }
+/* ---------------- v2.64：造型一次性提示（唔強制，只彈一次） ---------------- */
+function avCustomized(d){
+ var df=avDef();
+ if(d.hair!==df.hair||d.glass!==df.glass||d.outfit!==df.outfit||d.acc!==df.acc) return true;
+ if((d.hairColor||'hc_black')!==df.hc||(d.skinTone||'skin2')!==df.skin) return true;
+ var freeN=0; AVI.forEach(function(it){ if(it.price===0) freeN++; });
+ if((d.owned||[]).length>freeN) return true;
+ if((d.ownedColors||[]).length>3) return true;
+ return false;
+}
+function avPromptHide(){ avPrompt.classList.remove('on'); }
+function avMaybePrompt(){
+ if(avPrompt.classList.contains('on')) return;
+ var d=avData(); if(!d) return;
+ if(d.promptSeen) return;
+ if(avCustomized(d)){ d.promptSeen=true; avSave(); return; }
+ if(!avChosen()||avGateVis()||avParentVis()) return;
+ if(avPage.classList.contains('on')||avConf.classList.contains('on')) return;
+ var home=avEl('home'); if(!home||home.classList.contains('hide')) return;
+ d.promptSeen=true; avSave();
+ var h='<div class="avpcard"><div class="avpfig">'+avSVG(avWorn(d))+'</div>'
+  +'<h3 style="margin:8px 0 2px">🎨 '+avtB('想唔想幫自己設計一個造型？','Want to design your own look?')+'</h3>'
+  +'<p class="sub" style="margin:2px 0">'+avtB('揀髮型、眼鏡、衫同飾品，襯出你自己嘅樣！','Pick hair, glasses, clothes and extras to make your own look!')+'</p>'
+  +'<div class="avpbtns"><button class="btn" onclick="AV259.promptGo()">🎨 '+avtB('去設計造型','Design my look')+'</button>'
+  +'<button class="btn l" onclick="AV259.promptLater()">'+avtB('之後先啦','Later')+'</button></div></div>';
+ avPrompt.innerHTML=h; avPrompt.classList.add('on');
+}
 function avConfirmShow(){
  var d=avData(); if(!d||!avPending) return;
  var cost=avPending.reduce(function(a,it){return a+it.price},0);
@@ -18256,6 +18291,8 @@ function avConfirmShow(){
 window.AV259={
  open:avOpenPage,
  close:avClosePage,
+ promptGo:function(){ avPromptHide(); avOpenPage(); },
+ promptLater:function(){ avPromptHide(); },
  tab:function(c){ avTab=c; avRender(); },
  pick:function(id){ var it=avItem(id); if(!it) return; avPrev[it.cat]=id; avRender(); },
  restore:function(){ var d=avData(); if(d) avPrev=avWorn(d); avRender(); },
@@ -18328,7 +18365,7 @@ function avGateDecor(){
 try{
  if(typeof show==='function'&&!show._av259){
    var _shA=show;
-   var _shW=function(id){ _shA(id); try{ if(id==='home'){ avDailyUpd(); } avCornerUpd(); }catch(e){} };
+   var _shW=function(id){ _shA(id); try{ if(id==='home'){ avDailyUpd(); setTimeout(function(){ try{avMaybePrompt()}catch(e){} },400); } avCornerUpd(); }catch(e){} };
    _shW._av259=true; show=_shW;
  }
 }catch(e){}
@@ -18359,6 +18396,7 @@ try{
 var avLastT=Date.now(), avDirty=0;
 function avTick(){
  var now=Date.now(), dt=(now-avLastT)/1000; avLastT=now;
+ try{avMaybePrompt()}catch(e){}
  if(avGateVis()){ var _gl=avEl('v2start-list'); if(_gl&&_gl.querySelector('.v2start-btn')&&!_gl.querySelector('.avgateav')){ try{avGateDecor()}catch(e){} } }
  var showC=avShouldShow();
  avCorner.style.display=showC?'block':'none';
