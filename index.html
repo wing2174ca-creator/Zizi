@@ -5345,6 +5345,8 @@ function wsentry215(){
    學習內容（生字、短文、歌詞、筆順規則內容、部首字本身）唔喺白名單，唔會郁。
    動態字串（第 N 題、完成數、N 個字、錯 N · 啱 M 等）用 regex。 ---------- */
 var ZONE_UI215={
+/* v2.81 分類名（D.g）白名單補齊（141 組）；插喺最前，原有 entry 喺後面，重複 key 以原有為準 */
+'動物':'Animals','動物':'Animals','👧 人物稱呼':'👧 Names for people','人物稱呼':'Names for people','👤 姓氏人名':'👤 Surnames & names','姓氏人名':'Surnames & names','📏 命令與規則':'📏 Commands & rules','命令與規則':'Commands & rules','💭 情緒心思':'💭 Feelings & thoughts','情緒心思':'Feelings & thoughts','🔊 聲音與口':'🔊 Sounds & the mouth','聲音與口':'Sounds & the mouth','✋ 手部動作':'✋ Hand actions','手部動作':'Hand actions','🚶 行進移動':'🚶 On the move','行進移動':'On the move','🔧 製作與規格':'🔧 Making & standards','製作與規格':'Making & standards','💰 買賣與價值':'💰 Buying, selling & value','買賣與價值':'Buying, selling & value','🛠️ 工具與材料':'🛠️ Tools & materials','工具與材料':'Tools & materials','🌿 草木地形與地方':'🌿 Plants, land & places','草木地形與地方':'Plants, land & places','🌱 身體與生長':'🌱 Body & growing','身體與生長':'Body & growing','🔤 虛詞位置與次序':'🔤 Little words & word order','虛詞位置與次序':'Little words & word order','✨ 性質與狀態':'✨ Qualities & states','性質與狀態':'Qualities & states','🏠 生活事務':'🏠 Everyday matters','生活事務':'Everyday matters','👩 人物族群與身體':'👩 People groups & body','人物族群與身體':'People groups & body','💬 言語與表達':'💬 Words & expressions','言語與表達':'Words & expressions','🔊 口與聲音':'🔊 Mouth & sounds','口與聲音':'Mouth & sounds','💭 情緒與心思':'💭 Feelings & thoughts','情緒與心思':'Feelings & thoughts','⚔️ 衝突與是非':'⚔️ Conflict & right or wrong','衝突與是非':'Conflict & right or wrong','🔨 製作與加工':'🔨 Making & crafting','製作與加工':'Making & crafting','🧵 絲線與編織':'🧵 Thread & weaving','絲線與編織':'Thread & weaving','🚶 行進與運載':'🚶 Travel & transport','行進與運載':'Travel & transport','💧 水與液體':'💧 Water & liquids','水與液體':'Water & liquids','🌱 草木與農作':'🌱 Plants & farming','草木與農作':'Plants & farming','🔧 器物':'🔧 Tools & things','器物':'Tools & things','📚 學習與知識':'📚 Learning & knowledge','學習與知識':'Learning & knowledge','🕐 時間與空間':'🕐 Time & space','時間與空間':'Time & space','🌟 態度與光彩':'🌟 Attitudes & glory','態度與光彩':'Attitudes & glory','📏 虛詞與程度':'📏 Little words & degree','虛詞與程度':'Little words & degree','👩 人物與姓名':'👩 People & names','人物與姓名':'People & names','🧍 身體與感官':'🧍 Body & senses','身體與感官':'Body & senses','📏 度量與數量':'📏 Measuring & amounts','度量與數量':'Measuring & amounts','🏔️ 自然與地形':'🏔️ Nature & landforms','自然與地形':'Nature & landforms','🌿 草木與材料':'🌿 Plants & materials','草木與材料':'Plants & materials','😊 情緒與態度':'😊 Feelings & attitudes','情緒與態度':'Feelings & attitudes','🗣️ 言語與聲音':'🗣️ Speech & sounds','言語與聲音':'Speech & sounds','🔍 查看與研究':'🔍 Looking & studying','查看與研究':'Looking & studying','🏛️ 社會與規則':'🏛️ Society & rules','社會與規則':'Society & rules','📍 位置與關係':'📍 Position & relationships','位置與關係':'Position & relationships','⏰ 虛詞與時間':'⏰ Little words & time','虛詞與時間':'Little words & time','🌟 修整與展示':'🌟 Tidying & showing','修整與展示':'Tidying & showing','🛠️ 器物與形狀':'🛠️ Things & shapes','器物與形狀':'Things & shapes','🌍 地名音譯':'🌍 Foreign place names','地名音譯':'Foreign place names','🚶 行走與移動':'🚶 Walking & moving','行走與移動':'Walking & moving','👀 身體與感官':'👀 Body & senses','身體與感官':'Body & senses','💰 買賣與財物':'💰 Money & property','買賣與財物':'Money & property','💧 水與天氣':'💧 Water & weather','水與天氣':'Water & weather','🌿 草木與食物':'🌿 Plants & food','草木與食物':'Plants & food','🥄 日用器物':'🥄 Everyday utensils','日用器物':'Everyday utensils','🏠 地方與地形':'🏠 Places & landforms','地方與地形':'Places & landforms','📏 性質與狀態':'📏 Qualities & states','性質與狀態':'Qualities & states','💡 事理與意義':'💡 Ideas & meanings','事理與意義':'Ideas & meanings','✨ 祝福與光彩':'✨ Blessings & glory','祝福與光彩':'Blessings & glory','🔚 結束與消耗':'🔚 Endings & using up','結束與消耗':'Endings & using up','🛠️ 準備與製作':'🛠️ Preparing & making','準備與製作':'Preparing & making','🐾 動物':'🐾 Animals','動物':'Animals','🚶 行進與移動':'🚶 Moving around','行進與移動':'Moving around','🍚 飲食與作物':'🍚 Food & crops','飲食與作物':'Food & crops','🌿 草木與藥':'🌿 Plants & medicine','草木與藥':'Plants & medicine','⛰️ 自然與地形':'⛰️ Nature & landforms','自然與地形':'Nature & landforms','🏠 地方與建築':'🏠 Places & buildings','地方與建築':'Places & buildings','🛠️ 器物與工具':'🛠️ Things & tools','器物與工具':'Things & tools','💭 情緒與態度':'💭 Feelings & attitudes','情緒與態度':'Feelings & attitudes','👤 人物與稱呼':'👤 People & forms of address','人物與稱呼':'People & forms of address','⏰ 數量與時序':'⏰ Numbers & sequence','數量與時序':'Numbers & sequence','💰 買賣與交換':'💰 Buying, selling & swapping','買賣與交換':'Buying, selling & swapping','🧵 絲線與繪畫':'🧵 Thread & drawing','絲線與繪畫':'Thread & drawing','🧭 抽象與方向':'🧭 Abstract ideas & directions','抽象與方向':'Abstract ideas & directions','👩 人物與身分':'👩 People & identity','人物與身分':'People & identity','🩸 生命與身體':'🩸 Life & the body','生命與身體':'Life & the body','🗣️ 口與聲音':'🗣️ Mouth & sounds','口與聲音':'Mouth & sounds','💧 水與地形':'💧 Water & landforms','水與地形':'Water & landforms','💗 情緒與品德':'💗 Feelings & character','情緒與品德':'Feelings & character','🌿 草木與礦物':'🌿 Plants & minerals','草木與礦物':'Plants & minerals','🐑 動物與牧養':'🐑 Animals & herding','動物與牧養':'Animals & herding','🏛️ 制度與政事':'🏛️ Systems & government','制度與政事':'Systems & government','🔢 數量與單位':'🔢 Amounts & units','數量與單位':'Amounts & units','👀 查看與判斷':'👀 Looking & judging','查看與判斷':'Looking & judging','🔤 虛詞與程度':'🔤 Little words & degree','虛詞與程度':'Little words & degree','👕 衣冠與環境':'👕 Clothes & surroundings','衣冠與環境':'Clothes & surroundings','🏠 場所與時間':'🏠 Places & time','場所與時間':'Places & time','🤝 人事與行為':'🤝 People & actions','人事與行為':'People & actions','🤒 疾病與不適':'🤒 Illness & discomfort','疾病與不適':'Illness & discomfort','🧍 身體與睡眠':'🧍 Body & sleep','身體與睡眠':'Body & sleep','🐺 動物':'🐺 Animals','動物':'Animals','🌿 草木植物':'🌿 Plants','草木植物':'Plants','👤 人物與姓名':'👤 People & names','人物與姓名':'People & names','🤝 事務與社會':'🤝 Matters & society','事務與社會':'Matters & society','💰 買賣與利益':'💰 Buying, selling & profit','買賣與利益':'Buying, selling & profit','💧 水與火':'💧 Water & fire','水與火':'Water & fire','🏆 結束與勝負':'🏆 Endings, winning & losing','結束與勝負':'Endings, winning & losing','🧵 器物與紋飾':'🧵 Things & patterns','器物與紋飾':'Things & patterns','🔢 虛詞與次序':'🔢 Little words & order','虛詞與次序':'Little words & order','💬 言語與文字':'💬 Words & writing','言語與文字':'Words & writing','🔥 火與天氣':'🔥 Fire & weather','火與天氣':'Fire & weather','🤒 疾病與保養':'🤒 Illness & keeping well','疾病與保養':'Illness & keeping well','🌿 竹木與作物':'🌿 Bamboo, trees & crops','竹木與作物':'Bamboo, trees & crops','👻 神話與靈魂':'👻 Myths & spirits','神話與靈魂':'Myths & spirits','❤️ 情緒與品德':'❤️ Feelings & character','情緒與品德':'Feelings & character','🔧 器物與金屬':'🔧 Tools & metal','器物與金屬':'Tools & metal','💎 玉石與顏色':'💎 Jade & colours','玉石與顏色':'Jade & colours','⚖️ 罪責與廢棄':'⚖️ Blame & throwing away','罪責與廢棄':'Blame & throwing away','⏰ 時間與數量':'⏰ Time & amounts','時間與數量':'Time & amounts','🧩 事理與條件':'🧩 Reasons & conditions','事理與條件':'Reasons & conditions','👀 看與認知':'👀 Seeing & knowing','看與認知':'Seeing & knowing','⚔️ 戰鬥與競爭':'⚔️ Fighting & competing','戰鬥與競爭':'Fighting & competing','🔥 火與光':'🔥 Fire & light','火與光':'Fire & light','🌿 草木':'🌿 Plants','草木':'Plants','🩺 身體與疾病':'🩺 Body & illness','身體與疾病':'Body & illness','🏔️ 地方與地形':'🏔️ Places & landforms','地方與地形':'Places & landforms','📜 紀錄與技藝':'📜 Records & skills','紀錄與技藝':'Records & skills','😊 情緒與品德':'😊 Feelings & character','情緒與品德':'Feelings & character','👀 看與查':'👀 Looking & checking','看與查':'Looking & checking','🔪 切削':'🔪 Cutting','切削':'Cutting','💧 水火與日曬':'💧 Water, fire & sunshine','水火與日曬':'Water, fire & sunshine','🌿 草木與農事':'🌿 Plants & farming','草木與農事':'Plants & farming','🧍 身體與姿勢':'🧍 Body & posture','身體與姿勢':'Body & posture','👕 衣著與紡織':'👕 Clothes & textiles','衣著與紡織':'Clothes & textiles','👤 人物稱呼':'👤 Names for people','人物稱呼':'Names for people','🥄 器物與材料':'🥄 Things & materials','器物與材料':'Things & materials','🚫 虛詞與否定':'🚫 Little words & negatives','虛詞與否定':'Little words & negatives','🙏 給與需求':'🙏 Giving & needs','給與需求':'Giving & needs','🔊 聲音與氣氛':'🔊 Sounds & atmosphere','聲音與氣氛':'Sounds & atmosphere','📋 次序與宗旨':'📋 Order & purpose','次序與宗旨':'Order & purpose','👄 口與聲音':'👄 Mouth & sounds','口與聲音':'Mouth & sounds','💛 情緒與品德':'💛 Feelings & character','情緒與品德':'Feelings & character','🌱 草木與食物':'🌱 Plants & food','草木與食物':'Plants & food','🐾 動物與習性':'🐾 Animals & their habits','動物與習性':'Animals & their habits','🛠️ 器物與金屬':'🛠️ Tools & metal','器物與金屬':'Tools & metal','💰 買賣與錢財':'💰 Buying, selling & money','買賣與錢財':'Buying, selling & money','🧵 絲線與織物':'🧵 Thread & fabrics','絲線與織物':'Thread & fabrics','📝 虛詞與程度':'📝 Little words & degree','虛詞與程度':'Little words & degree','🌱 草木與花':'🌱 Plants & flowers','草木與花':'Plants & flowers','🍲 飲食':'🍲 Food & drink','飲食':'Food & drink','💰 買賣':'💰 Buying & selling','買賣':'Buying & selling','💎 光彩與玉石':'💎 Glory & jade','光彩與玉石':'Glory & jade','🎵 音樂與樂器':'🎵 Music & instruments','音樂與樂器':'Music & instruments','👪 家人與親屬':'👪 Family & relatives','家人與親屬':'Family & relatives','🏘️ 社區與地方':'🏘️ Community & places','社區與地方':'Community & places',
 /* zPage 標題用唔帶 emoji 嘅區名（h1 嗰啲帶 emoji 嘅喺下面） */
 '家長驗證':'Parent check','家長驗證：請答啱下面條數，先可以入家長頁。':'Parent check: please answer the question below to enter the parent page.','小朋友唔好撳，叫爸爸媽媽嚟答。':"Children, please don't tap — ask a grown-up to answer.",'初級（N／K1／K2）':'Beginner (N / K1 / K2)','中級（N–K3）':'Intermediate (N–K3)','進階（全部字）':'Advanced (all characters)',
 '注音符號':'Zhuyin symbols',
@@ -20117,6 +20119,69 @@ try{
   }
   try{vmUI();}catch(e){}
 }catch(e){}
+</script>
+<script>
+/* v2.81 — 分類名（D.g 分組）英文對照補齊：P5–P16／SUP 嘅分組名之前冇 PEN entry，
+   主頁 grid 分組標題（V222 fold 查 PEN）喺 EB=2 留中文（Wing 15:06 截圖：進階十三嗰 19 個分類）；
+   學習區主題格仔嗰邊就源頭補入 ZONE_UI215 白名單（見 v2.15 段）。照既有雙 key 慣例補 PEN：
+   全名（連 emoji）＋淨名各一條；只補未有嘅，唔覆蓋舊 entry。譯名按淨名對照，emoji 前綴由 g 本身砌返。 */
+(function(){
+'use strict';
+try{
+  if(typeof PEN==='undefined'||typeof D==='undefined')return;
+var CAT281={
+'手部動作':'Hand actions','性質與狀態':'Qualities & states','行進與移動':'Moving around',
+'學習與知識':'Learning & knowledge','地方與建築':'Places & buildings','身體與感官':'Body & senses',
+'水與天氣':'Water & weather','水與液體':'Water & liquids','言語與聲音':'Speech & sounds',
+'情緒與心思':'Feelings & thoughts','器物與金屬':'Tools & metal','言語與表達':'Words & expressions',
+'絲線與編織':'Thread & weaving','動物':'Animals','情緒與品德':'Feelings & character',
+'飲食':'Food & drink','買賣與價值':'Buying, selling & value','人物與姓名':'People & names',
+'口與聲音':'Mouth & sounds','虛詞與時間':'Little words & time','人物稱呼':'Names for people',
+'火與光':'Fire & light','買賣與財物':'Money & property','情緒心思':'Feelings & thoughts',
+'行進移動':'On the move','草木地形與地方':'Plants, land & places','草木與材料':'Plants & materials',
+'人事與行為':'People & actions','草木與食物':'Plants & food','虛詞位置與次序':'Little words & word order',
+'自然與地形':'Nature & landforms','行走與移動':'Walking & moving','器物與工具':'Things & tools',
+'言語與文字':'Words & writing','水火與日曬':'Water, fire & sunshine','草木與農事':'Plants & farming',
+'命令與規則':'Commands & rules','時間與空間':'Time & space','度量與數量':'Measuring & amounts',
+'日用器物':'Everyday utensils','飲食與作物':'Food & crops','數量與時序':'Numbers & sequence',
+'水與地形':'Water & landforms','虛詞與否定':'Little words & negatives','社區與地方':'Community & places',
+'製作與規格':'Making & standards','社會與規則':'Society & rules','疾病與不適':'Illness & discomfort',
+'身體與睡眠':'Body & sleep','草木植物':'Plants','竹木與作物':'Bamboo, trees & crops',
+'時間與數量':'Time & amounts','身體與疾病':'Body & illness','器物與材料':'Things & materials',
+'人物族群與身體':'People groups & body','器物':'Tools & things','地方與地形':'Places & landforms',
+'事理與意義':'Ideas & meanings','結束與消耗':'Endings & using up','情緒與態度':'Feelings & attitudes',
+'抽象與方向':'Abstract ideas & directions','生命與身體':'Life & the body','制度與政事':'Systems & government',
+'事務與社會':'Matters & society','器物與紋飾':'Things & patterns','疾病與保養':'Illness & keeping well',
+'神話與靈魂':'Myths & spirits','戰鬥與競爭':'Fighting & competing','草木與花':'Plants & flowers',
+'工具與材料':'Tools & materials','生活事務':'Everyday matters','行進與運載':'Travel & transport',
+'草木與農作':'Plants & farming','查看與研究':'Looking & studying','位置與關係':'Position & relationships',
+'器物與形狀':'Things & shapes','祝福與光彩':'Blessings & glory','草木與藥':'Plants & medicine',
+'絲線與繪畫':'Thread & drawing','草木與礦物':'Plants & minerals','虛詞與程度':'Little words & degree',
+'衣冠與環境':'Clothes & surroundings','場所與時間':'Places & time','水與火':'Water & fire',
+'結束與勝負':'Endings, winning & losing','罪責與廢棄':'Blame & throwing away','紀錄與技藝':'Records & skills',
+'給與需求':'Giving & needs','聲音與氣氛':'Sounds & atmosphere','姓氏人名':'Surnames & names',
+'聲音與口':'Sounds & the mouth','衝突與是非':'Conflict & right or wrong','製作與加工':'Making & crafting',
+'準備與製作':'Preparing & making','人物與稱呼':'People & forms of address','買賣與交換':'Buying, selling & swapping',
+'數量與單位':'Amounts & units','查看與判斷':'Looking & judging','虛詞與次序':'Little words & order',
+'火與天氣':'Fire & weather','事理與條件':'Reasons & conditions','看與認知':'Seeing & knowing',
+'草木':'Plants','次序與宗旨':'Order & purpose','動物與習性':'Animals & their habits',
+'買賣與錢財':'Buying, selling & money','家人與親屬':'Family & relatives','身體與生長':'Body & growing',
+'態度與光彩':'Attitudes & glory','修整與展示':'Tidying & showing','地名音譯':'Foreign place names',
+'人物與身分':'People & identity','動物與牧養':'Animals & herding','買賣與利益':'Buying, selling & profit',
+'玉石與顏色':'Jade & colours','看與查':'Looking & checking','切削':'Cutting',
+'光彩與玉石':'Glory & jade','身體與姿勢':'Body & posture','衣著與紡織':'Clothes & textiles',
+'絲線與織物':'Thread & fabrics','買賣':'Buying & selling','音樂與樂器':'Music & instruments'
+};
+  var seen={};
+  D.forEach(function(d){
+    var g=d&&d.g; if(!g||g==='N'||seen[g])return; seen[g]=1;
+    var i=g.indexOf(' '), nm=i>0?g.slice(i+1):g, en=CAT281[nm]; if(!en)return;
+    if(PEN[g]===undefined)PEN[g]=(i>0?g.slice(0,i+1):'')+en;
+    if(PEN[nm]===undefined)PEN[nm]=en;
+  });
+  try{ if(typeof decP==='function') decP(document.body); }catch(e){}
+}catch(e){}
+})();
 </script>
 </body>
 </html>
