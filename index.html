@@ -355,6 +355,7 @@ var S={'一':['M15 52 L85 52'],'二':['M28 36 L72 36','M14 70 L86 70'],'三':['M
 var K=[['一','jat1','1️⃣','一個','一條棍仔就係「一」。天上有一個太陽。','數字','<path d="M14 50 H86"/>'],['二','ji6','2️⃣','二樓','兩條棍仔疊起上，就係「二」。我有兩隻手。','數字','<path d="M24 34 H76 M14 68 H86"/>'],['三','saam1','3️⃣','三隻','三條棍仔，就係「三」。','數字','<path d="M26 24 H74 M32 50 H68 M14 76 H86"/>'],['四','sei3','4️⃣','四方','一二三四，拍拍手。「四」字四四方方，好似一個窗口。','數字'],['五','ng5','5️⃣','五指','數到五，伸開一隻手剛好有五隻手指。「五」字有橫有豎，寫得穩穩陣陣。','數字'],['六','luk6','6️⃣','六粒','數到六啦。「六」字上面有一點，好似頂小帽。','數字'],['七','cat1','7️⃣','七色','彩虹有七種顏色。「七」好似一把小鋤頭。','數字'],['八','baat3','8️⃣','八月','「八」好似兩條腿企開。章魚有八隻腳！','數字'],['九','gau2','9️⃣','九個','「九」尾巴彎彎鉤鉤。數到九，仲差一個就十。','數字'],['十','sap6','🔟','十隻手指','一橫一豎，打個交叉，就係「十」。十隻手指，數晒啦！','數字','<path d="M14 50 H86 M50 14 V86"/>'],['紅','hung4','🍎','紅色','蘋果紅卜卜，消防車都係紅色。','顏色'],['黃','wong4','🍌','黃色','香蕉黃黃哋，鴨仔毛都係黃色。','顏色'],['藍','laam4','🐳','藍色','海水藍藍哋，藍鯨喺入面游。','顏色'],['綠','luk6','🐸','綠色','青蛙綠油油，樹葉都係綠色。','顏色'],['白','baak6','☁️','白色','白雲飄呀飄，小白兔白雪雪。','顏色'],['黑','hak1','🌑','黑色','夜晚黑漆漆，黑貓蹲喺窗邊。','顏色'],['頭','tau4','😀','頭髮','頭喺最上面，有眼有耳有口。摸摸自己個頭！','身體'],['耳','ji5','👂','耳仔','用耳仔聽聲音。「耳」字似一隻耳仔嘅樣。','身體'],['牙','ngaa4','🦷','牙刷','朝早晚黑都要刷牙，牙齒先會健康。','身體'],['足','zuk1','🦶','足球','「足」係腳。足球就係用腳踢嘅球。','身體'],['心','sam1','❤️','開心','「心」係心臟，跳呀跳。開心嘅時候，心跳得快啲。','身體'],['爸','baa4','👨','爸爸','爸爸高高大大，放假帶我哋出街玩。','家人'],['媽','maa1','👩','媽媽','媽媽煮飯俾我食，我同媽媽講：多謝！','家人'],['哥','go1','👦','哥哥','哥哥比我大，會陪我玩。','家人'],['姐','ze2','👧','姐姐','姐姐會教我寫字、講故仔。','家人'],['弟','dai6','🧒','弟弟','弟弟比我細，我要照顧佢。','家人'],['妹','mui6','👶','妹妹','妹妹細細個，笑起上好可愛。','家人']];
 K.forEach(function(k){D.push({c:k[0],j:k[1],e:k[2],w:k[3],s:k[4],g:k[5],p:k[6]||''})});
 D.forEach(function(d){d.g=d.g||'N'});
+var EB=0;try{EB=+localStorage.getItem('hze')||0}catch(e){}
 var lv='N',vis=[],P={},IV=[0,1,3,7,14,30],wk=0,pts=[],dr=false,ul=null,NS='http://www.w3.org/2000/svg',BS='fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:7;';
 try{P=JSON.parse(localStorage.getItem('hzp')||'{}')}catch(e){}
 Object.keys(done).forEach(function(c){if(!P[c])P[c]={box:0,seen:1,ok:0,bad:0,tr:0,due:Date.now()+864e5}});
@@ -1658,7 +1659,7 @@ var ht=document.querySelector('#home .tabs');if(ht)ht.insertAdjacentHTML('before
 <script>
 /* 中英對照：🌐 中文 → 中英對照（中文加英文）→ 只讀英文 */
 var EN={};'日sun / day|月moon / month|山mountain|水water|火fire|木tree / wood|人person|口mouth|目eye|手hand|大big|田field|一one|二two|三three|四four|五five|六six|七seven|八eight|九nine|十ten|紅red|黃yellow|藍blue|綠green|白white|黑black|頭head|耳ear|牙tooth|足foot|心heart|爸dad|媽mom|哥older brother|姐older sister|弟younger brother|妹younger sister|上up / above|下down / below|左left|右right|中middle|小small|天sky|地ground / earth|雨rain|風wind|花flower|草grass|魚fish|鳥bird|牛cow|羊sheep|馬horse|狗dog|貓cat|米rice|果fruit|學to learn|校school|老old|師teacher|書book|筆pen / pencil|你you|我me / I|他he / him|好good|愛love|朋friend|友friend|食to eat|飲to drink|玩to play|看to look / watch|跑to run|笑to laugh / smile|走to walk|開to open'.split('|').forEach(function(x){EN[x[0]]=x.slice(1)});
-var EB=0;try{EB=+localStorage.getItem('hze')||0}catch(e){}
+try{EB=+localStorage.getItem('hze')||0}catch(e){}
 var EBL=['🌐 中文','🌐 中英對照','🌐 只讀英文'];
 function enT(){return (EN[cur.c]||'').replace(/ \/ /g,', ')}
 function enQ(t){if(!window.speechSynthesis||!t)return;var u=new SpeechSynthesisUtterance(t),v=envoice();u.lang='en-CA';if(v)u.voice=v;u.rate=.8;u.pitch=1.1;speechSynthesis.speak(u)}
@@ -7594,15 +7595,16 @@ window.startQuiz=function(l){qlist=W65D(l&&l.length?l:D.filter(function(d){retur
 /* gBuild()：原檔第 667 行，slice(0,5)→slice(0,10)（CB 得 12 個，唔抽晒）。 */
 window.gBuild=function(){gmShow('🧩 砌字遊戲');bq=W65D(CB,10,function(x){return x[1]});bi=0;bs=0;bNext()}
 /* gMatch()：原檔第 675–685 行，6 對→8 對（三處：<6→<8、slice(0,6)→(0,8)、left=6→8）。 */
-window.gMatch=function(){gmShow('🃏 圖字配對');
- var pool=D.filter(function(d){return d.L===lv});if(pool.length<8)pool=D;pool=W65D(pool,8);var R=shuffle(pool),sel=null,left=8;
+window.gMatch=function(custom){gmShow('🃏 圖字配對');
+ var pool;if(custom&&custom.length>=2){pool=custom.slice();try{window._gmLast=custom;}catch(e){}}else{pool=D.filter(function(d){return d.L===lv});if(pool.length<8)pool=D;try{window._gmLast=null;}catch(e){}}
+ var NP=Math.min(8,pool.length);pool=W65D(pool,NP);var R=shuffle(pool),sel=null,left=NP;
  $('gmb').innerHTML='<p class="sub" style="text-align:center">撳一幅圖，再撳佢嘅字（先撳字都得）！</p><div class="mg"><div class="mc">'+pool.map(function(d){return '<button class="mb em" data-c="'+d.c+'" data-s="e">'+d.e+'</button>'}).join('')+'</div><div class="mc">'+R.map(function(d){return '<button class="mb ch" data-c="'+d.c+'" data-s="c">'+d.c+'</button>'}).join('')+'</div></div><div id="mm" style="text-align:center;margin-top:12px"></div>';
  Array.prototype.forEach.call($('gmb').querySelectorAll('.mb'),function(b){b.onclick=function(){
   var c=b.dataset.c,s=b.dataset.s,d=D.filter(function(x){return x.c===c})[0];
   if(s==='c')say(c);else say(d.w);
   if(sel&&sel.dataset.s!==s){var a=sel;sel=null;a.classList.remove('sel');
    if(a.dataset.c===c){[a,b].forEach(function(x){x.classList.add('ok');x.disabled=true});rec(c,'q',true);left--;say(c);
-    if(!left){T(function(){sfx('win');burst($('mm'),24);$('mm').innerHTML='<div style="font-size:54px">🎉</div><p><button class="btn" onclick="gMatch()">再玩</button><button class="btn l" onclick="show(\'home\')">返回</button></p>'},500)}}
+    if(!left){T(function(){sfx('win');burst($('mm'),24);$('mm').innerHTML='<div style="font-size:54px">🎉</div><p><button class="btn" onclick="gMatch(window._gmLast||undefined)">再玩</button><button class="btn l" onclick="show(\'home\')">返回</button></p>'},500)}}
    else{sfx('no');b.style.animation='v-shake .4s';a.style.animation='v-shake .4s';setTimeout(function(){b.style.animation='';a.style.animation=''},450)}}
   else{if(sel)sel.classList.remove('sel');sel=b;b.classList.add('sel');sfx('pop')}}})}
 /* gBalloon()：原檔第 689 行，slice(0,6)→slice(0,10)（bRound 動態完局）。 */
@@ -16200,7 +16202,8 @@ function ans(b){
 }
 
 /* ---------- 2. 聽寫 ---------- */
-function dictStart(){
+function dictStart(custom){
+  if(custom&&custom.length){V227._d={qs:shuf(custom.slice()).slice(0,Math.min(5,custom.length)),i:0,ok:0,shown:false};dictShow();return;}
   var seen=D.filter(function(d){try{return P[d.c]&&P[d.c].seen;}catch(e){return false;}});
   var pool=seen.length>=5?seen:D.filter(function(d){return d.L==='K'||d.L==='K2'||d.L==='K3'||d.L==='A';});
   /* 弱字優先：box 低嘅先 */
@@ -18635,11 +18638,11 @@ mastery:masteryData
 function tileHtml(){
 var n=dueChars().length;
 if(n>0){
-return '<div class="warn" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
+return '<div class="warn" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#d9f0ec;border:2px solid #4db6ac">'
 +'<span style="font-size:17px;font-weight:700">🔁 '+T('今日複習','Review today')+'（'+n+' '+T('字','characters')+'）</span>'
 +'<button class="btn g" onclick="V266.startReview()">'+T('開始複習','Start review')+'</button></div>';
 }
-return '<div class="warn" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
+return '<div class="warn" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#eef7f5;border:2px solid #b2dfdb">'
 +'<span style="font-size:17px;font-weight:700">🔁 '+T('今日複習','Review today')+'：'+T('冇字到期','nothing due')+' 🎉</span>'
 +'<span class="sub">'+T('學吓新字啦！','Time to learn some new characters!')+'</span></div>';
 }
@@ -18817,15 +18820,17 @@ window.V267={start:start267,next:next267,exit:exit267,closeDone:closeDone267,don
 /* ---------- 主頁「今日課堂」主打磚（包 draw，插喺 #due 後面，同今日複習磚並存） ---------- */
 function tileHtml267(){
  if(doneToday267()){
-  return '<div class="warn" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#e8f7e8">'
+  return '<div class="warn" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,#c5e8c7,#8fce94)">'
   +'<span style="font-size:17px;font-weight:700">📚 '+T('今日課堂','Today\'s lesson')+'：'+T('完成','Done')+' ✓</span>'
+  +'<span style="background:#fff;color:#2e7d32;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap">⭐ '+T('每日','DAILY')+'</span>'
   +'<span class="sub">'+T('今日已經上咗一課，好叻！','You finished today\'s lesson. Well done!')+'</span>'
   +'<button class="btn l" onclick="V267.start()">'+T('再上一課','One more lesson')+'</button></div>';
  }
  var dn=0;try{dn=V266.dueChars().length;}catch(e){}
- return '<div class="warn" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff3e2">'
+ return '<div class="warn" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,#ff9a3d,#f4511e);color:#fff;border:none;box-shadow:0 3px 10px rgba(244,81,30,.35)">'
  +'<span style="font-size:17px;font-weight:700">📚 '+T('今日課堂','Today\'s lesson')+'</span>'
- +'<span class="sub">'+T('複習','Review')+(dn?' '+dn+' '+T('字','words')+' · ':' · ')+T('學新字 · 玩遊戲 · 描紅，約 10 分鐘','new words · a game · tracing, about 10 minutes')+'</span>'
+ +'<span style="background:#fff;color:#e64a19;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap">⭐ '+T('每日','DAILY')+'</span>'
+ +'<span class="sub" style="color:#ffe9d6">'+T('複習','Review')+(dn?' '+dn+' '+T('字','words')+' · ':' · ')+T('學新字 · 玩遊戲 · 描紅，約 10 分鐘','new words · a game · tracing, about 10 minutes')+'</span>'
  +'<button class="btn g" onclick="V267.start()">'+T('開始上課','Start lesson')+'</button></div>';
 }
 try{
@@ -18866,5 +18871,293 @@ try{
 }catch(e){}
 })();
 </script>
+<script>
+/* ===== v2.68：家長自訂字表（跟檔案走 p.wl268）＋主頁「我的字表」練習入口 =====
+   家長喺家長頁（家長鎖後）建立字表（例如中文學校功課字）：搜尋加字（沿用 doSearch 嗰套分級配對邏輯同幫手函數）＋按級別勾選；
+   小朋友喺主頁「📝 我的字表」磚入去，用字表字描紅（openWrite）／聽寫（V227.dict 已加 custom 池）／聽音揀字（startQuiz）／圖字配對（gMatch 已加 custom 池）；
+   答題全部經現有 rec() 入 P，字表字自然入到間隔複習調度。列印練習紙用同格式/同 CSS 類別嘅本地 builder（wsPageHtml 係 V210 閉包內部函數，冇全域匯出）。 */
+(function(){
+'use strict';
+function $$(id){return document.getElementById(id);}
+function T(zh,en){var e=0;try{e=EB;}catch(_){}return e===2?en:(e===1?zh+'<span style="font-size:12px;font-weight:400;color:var(--acc2)"> · '+en+'</span>':zh);}
+function Tt(zh,en){var e=0;try{e=EB;}catch(_){}return e===2?en:(e===1?zh+' · '+en:zh);}
+function esc268(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+var LVLS268=['N','K','K2','K3','A','P1','P2','P3','P4','P5','P6','P7','P8','P9','P10','P11','P12','P13','P14','P15','P16','SUP'];
+var LVN268={N:'牙牙班 N',K:'低班 K1',K2:'中班 K2',K3:'高班 K3',A:'進階一',P1:'進階二',P2:'進階三',P3:'進階四',P4:'進階五',P5:'進階六',P6:'進階七',P7:'進階八',P8:'進階九',P9:'進階十',P10:'進階十一',P11:'進階十二',P12:'進階十三',P13:'進階十四',P14:'進階十五',P15:'進階十六',P16:'進階十七',SUP:'常用補充'};
+function prof268(){try{var ps=V2.getProfiles();if(!ps||!ps.profiles||!ps.profiles.length)return null;for(var i=0;i<ps.profiles.length;i++){if(ps.profiles[i].id===ps.current)return ps.profiles[i];}return ps.profiles[0];}catch(e){return null;}}
+function store268(){var p=prof268();if(!p)return null;if(!p.wl268||typeof p.wl268!=='object')p.wl268={lists:[]};if(!Array.isArray(p.wl268.lists))p.wl268.lists=[];return p.wl268;}
+function lists268(){var s=store268();return s?s.lists:[];}
+function save268(){try{V2.saveProfiles();}catch(e){}}
+function listById268(id){var ls=lists268();for(var i=0;i<ls.length;i++)if(ls[i].id===id)return ls[i];return null;}
+function dOf268(c){if(typeof D==='undefined')return null;for(var i=0;i<D.length;i++)if(D[i].c===c)return{i:i,d:D[i]};return null;}
+function entries268(L){var out=[];if(!L)return out;L.chars.forEach(function(c){var f=dOf268(c);if(f)out.push(f.d);});return out;}
+var _uid268=0;
+var ED268={id:null,lv:'N',q:'',renameId:null};
+/* ---------- 搜尋（配對邏輯同 doSearch 一致：字本身/成詞/英文成字 → 讀音 → 英文詞義/emoji） ---------- */
+function search268(q){
+ q=(q||'').trim();if(!q||typeof D==='undefined')return [];
+ var ql=q.toLowerCase(),qn=(typeof normPy==='function')?normPy(ql):ql;
+ function sub(f){f=String(f||'').toLowerCase();return !!f&&(f.indexOf(ql)>=0||(qn!==ql&&f.indexOf(qn)>=0))}
+ function enTok(en){if(!/^[a-z']+$/.test(ql))return false;return String(en||'').toLowerCase().split(/[^a-z0-9']+/).indexOf(ql)>=0;}
+ var t1=[],t2=[],t3=[];
+ for(var i=0;i<D.length;i++){
+  var d=D[i],py='';try{py=pyOf(d.c);}catch(e){}
+  var en=((typeof EN!=='undefined'&&EN[d.c])||'');
+  if(d.c===q||(q.length>=2&&!!d.w&&d.w===q)||enTok(en)){t1.push(d);continue}
+  if(sub(d.j)||sub((d.j||'').replace(/\d/g,''))||sub((typeof ZY!=='undefined'&&ZY[d.c])||'')||sub(py)||sub((typeof normPy==='function')?normPy(py):py)){t2.push(d);continue}
+  if(sub(en)||sub(d.e)){t3.push(d)}
+ }
+ return t1.concat(t2,t3).slice(0,12);
+}
+/* ---------- 家長區 section ---------- */
+function hitsHtml268(L){
+ if(!ED268.q)return '<p class="sub">'+T('打字、粵拼、注音、拼音、英文都搵到。','Type a character, Jyutping, Zhuyin, Pinyin or English.')+'</p>';
+ var hits=search268(ED268.q);
+ if(!hits.length)return '<p class="sub">'+T('搵唔到，試吓第二個寫法。','No matches — try another spelling.')+'</p>';
+ return '<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">'+hits.map(function(d){
+  var inL=L.chars.indexOf(d.c)>=0,ph='';try{ph=phonOf(d);}catch(e){}
+  return '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:26px">'+esc268(d.c)+'</span><span class="sub">'+esc268(ph||d.j||'')+' · '+esc268(d.w||'')+'</span><span style="flex:1"></span>'
+  +(inL?'<span class="sub">✓ '+T('已加入','Added')+'</span>':'<button class="btn g" onclick="V268.addChar(\''+L.id+'\',\''+d.c+'\')">＋ '+T('加入','Add')+'</button>')
+  +'</div>';}).join('')+'</div>';
+}
+function editorHtml268(L){
+ var h='<div style="margin-top:10px;border-top:1px dashed var(--line);padding-top:10px">';
+ h+='<p style="margin:4px 0"><b>'+T('字表啲字','Words in this list')+'（'+L.chars.length+'）</b></p>';
+ if(L.chars.length){
+  h+='<div style="display:flex;flex-wrap:wrap;gap:6px">'+L.chars.map(function(c){return '<span class="chip" style="font-size:18px"><b>'+esc268(c)+'</b> <a href="javascript:void(0)" onclick="V268.removeChar(\''+L.id+'\',\''+c+'\')" style="color:#c0392b;text-decoration:none;font-weight:700">✕</a></span>';}).join('')+'</div>';
+ }else{
+  h+='<p class="sub">'+T('未有字，用下面搜尋或者按級別加字。','No words yet — add some below.')+'</p>';
+ }
+ h+='<p style="margin:12px 0 4px"><b>'+T('🔍 搜尋加字','🔍 Search to add')+'</b></p>'
+  +'<div style="display:flex;gap:6px"><input id="v268q" type="search" autocomplete="off" placeholder="貓、maau1、cat…" value="'+esc268(ED268.q)+'" style="flex:1;min-width:0;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)" oninput="V268.setQ(this.value)"><button class="btn" onclick="V268.doSearchBtn()">'+T('搜尋','Search')+'</button></div>'
+  +'<div id="v268hits">'+hitsHtml268(L)+'</div>';
+ h+='<p style="margin:12px 0 4px"><b>'+T('📚 按級別揀字','📚 Browse by level')+'</b></p>'
+  +'<div style="display:flex;gap:4px;flex-wrap:wrap">'+LVLS268.map(function(l){return '<button class="btn'+(ED268.lv===l?' g':' l')+'" onclick="V268.setLv(\''+l+'\')">'+LVN268[l]+'</button>';}).join('')+'</div>'
+  +'<div class="grid" style="margin-top:8px">'+D.filter(function(d){return d.L===ED268.lv}).map(function(d){
+    var inL=L.chars.indexOf(d.c)>=0,ph='';try{ph=rj(d);}catch(e){}
+    return '<button class="cell'+(inL?' done':'')+'" onclick="V268.toggleChar(\''+L.id+'\',\''+d.c+'\')"><span class="e">'+cePic(d.e)+'</span><span class="c">'+d.c+'</span><span class="j">'+esc268(ph)+'</span></button>';
+   }).join('')+'</div>'
+  +'<p class="sub">'+T('㩒字格加入／移出字表（綠色＝已加入）。','Tap a character to add or remove it (green = in the list).')+'</p>';
+ h+='</div>';
+ return h;
+}
+function sectionHtml268(){
+ var p=prof268(),ls=lists268();
+ var h='<h3 class="sec">📝 '+T('自訂字表','Custom word lists')+'</h3><div class="story">';
+ h+='<p class="sub">'+T('幫小朋友建立自己嘅生字表（例如中文學校每星期嘅功課字）。小朋友會喺主頁「📝 我的字表」度用呢啲字練習：描紅、聽寫、遊戲；練習成績會照常入複習調度。','Build word lists for your child (e.g. this week\'s Chinese-school homework words). Your child practises them from "📝 My Word Lists" on the home page — tracing, dictation and games — and the results count toward review scheduling as usual.')+'</p>';
+ if(p)h+='<p class="sub">'+T('而家管理緊邊個小朋友嘅字表：','Lists for: ')+'<b>'+esc268(p.name||'')+'</b></p>';
+ if(!ls.length)h+='<p>'+T('仲未有字表。','No lists yet.')+'</p>';
+ ls.forEach(function(L){
+  h+='<div style="border:2px solid var(--line);border-radius:12px;padding:10px;margin:8px 0">';
+  if(ED268.renameId===L.id){
+   h+='<input id="v268rename" type="text" value="'+esc268(L.name)+'" style="font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:100%"> <button class="btn g" onclick="V268.renameSave(\''+L.id+'\')">'+T('儲存','Save')+'</button>';
+  }else{
+   h+='<b style="font-size:17px">'+esc268(L.name)+'</b> <span class="sub">（'+L.chars.length+' '+T('隻字','words')+'）</span>';
+  }
+  h+='<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'
+   +'<button class="btn" onclick="V268.edit(\''+L.id+'\')">'+(ED268.id===L.id?T('收起編輯','Close editor'):T('✏️ 編輯啲字','✏️ Edit words'))+'</button>'
+   +'<button class="btn" onclick="V268.renamePrompt(\''+L.id+'\')">'+T('改名','Rename')+'</button>'
+   +'<button class="btn" onclick="V268.printList(\''+L.id+'\')">'+T('🖨️ 印練習紙','🖨️ Print practice sheet')+'</button>'
+   +'<button class="btn l" onclick="V268.del(\''+L.id+'\',this)">'+T('刪除','Delete')+'</button>'
+   +'</div>';
+  if(ED268.id===L.id)h+=editorHtml268(L);
+  h+='</div>';
+ });
+ h+='<p style="margin-top:10px"><input id="v268newname" type="text" placeholder="'+esc268(Tt('新字表名，例如：中文學校第 5 週','New list name, e.g. Chinese School Week 5'))+'" style="font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:100%"> <button class="btn g" onclick="V268.create()">'+T('＋ 建立字表','＋ Create list')+'</button></p>';
+ h+='<div id="v268printprev"></div>';
+ h+='</div>';
+ return h;
+}
+function rerender268(){var s=$$('v268lists');if(s)s.innerHTML=sectionHtml268();}
+/* ---------- 家長操作 ---------- */
+function create268(){
+ var inp=$$('v268newname'),name=inp?inp.value:'';
+ var L=createListImpl268(name);if(!L)return;
+ ED268.id=L.id;ED268.q='';rerender268();
+}
+function createListImpl268(name){
+ var s=store268();if(!s)return null;
+ var L={id:'w'+Date.now().toString(36)+(_uid268++),name:String(name||'').trim()||Tt('我的字表','My word list'),chars:[]};
+ s.lists.push(L);save268();return L;
+}
+function renamePrompt268(id){ED268.renameId=id;rerender268();var i=$$('v268rename');if(i){i.focus();try{i.select();}catch(e){}}}
+function renameSave268(id){var L=listById268(id);if(!L)return;var i=$$('v268rename');var v=i?String(i.value||'').trim():'';if(v)L.name=v;ED268.renameId=null;save268();rerender268();}
+function del268(id,btn){
+ if(btn&&!btn.getAttribute('data-armed')){
+  btn.setAttribute('data-armed','1');btn.textContent=Tt('再㩒一次確認刪除','Tap again to confirm delete');
+  setTimeout(function(){try{btn.removeAttribute('data-armed');btn.textContent=Tt('刪除','Delete');}catch(e){}},3000);
+  return;
+ }
+ var s=store268();if(!s)return;
+ s.lists=s.lists.filter(function(L){return L.id!==id;});
+ if(ED268.id===id)ED268.id=null;
+ if(ED268.renameId===id)ED268.renameId=null;
+ save268();rerender268();
+}
+function edit268(id){ED268.id=(ED268.id===id?null:id);rerender268();}
+function setQ268(v){ED268.q=v;var L=listById268(ED268.id);var el=$$('v268hits');if(el&&L)el.innerHTML=hitsHtml268(L);}
+function setLv268(l){ED268.lv=l;rerender268();}
+function addChar268(id,c){var L=listById268(id);if(!L)return;if(L.chars.indexOf(c)<0){L.chars.push(c);save268();}rerender268();}
+function removeChar268(id,c){var L=listById268(id);if(!L)return;L.chars=L.chars.filter(function(x){return x!==c;});save268();rerender268();}
+function toggleChar268(id,c){var L=listById268(id);if(!L)return;if(L.chars.indexOf(c)>=0)L.chars=L.chars.filter(function(x){return x!==c;});else L.chars.push(c);save268();rerender268();}
+/* 工作紙 builder：格式同 V210 內部 wsPageHtml 一致（每字 1 示範＋3 描紅＋2 空白，v2ws-* 類別共用同一份 CSS）；
+   wsPageHtml 本身係 V210 閉包內部函數冇全域匯出，所以呢度自備一份等價實作。 */
+var OT268='matrix(0.09766 0 0 -0.09766 0 87.89)';
+function wsCell268(c,mode){
+ var grid='<rect x="1" y="1" width="98" height="98" fill="none" stroke="#999" stroke-width="1.5"/><path d="M50 1V99M1 50H99M1 1L99 99M99 1L1 99" fill="none" stroke="#e8a3a3" stroke-width="1" stroke-dasharray="3 3"/>';
+ if(mode==='blank')return '<svg viewBox="0 0 100 100" class="v2ws-svg">'+grid+'</svg>';
+ var ol=(typeof OL!=='undefined')?OL[c]:null;
+ if(ol&&ol.length){
+  var fill=mode==='demo'?'#000':'#c9c9c9';
+  return '<svg viewBox="0 0 100 100" class="v2ws-svg">'+grid+ol.map(function(d){return '<path d="'+esc268(d)+'" transform="'+OT268+'" fill="'+fill+'"/>';}).join('')+'</svg>';
+ }
+ var col=mode==='demo'?'#000':'#c9c9c9';
+ return '<svg viewBox="0 0 100 100" class="v2ws-svg">'+grid+'<text x="50" y="74" text-anchor="middle" font-size="64" fill="'+col+'" font-family="\'Kaiti TC\',\'BiauKai\',serif">'+esc268(c)+'</text></svg>';
+}
+function wsRow268(c){
+ var f=dOf268(c);if(!f)return '';
+ var d=f.d,ph='';try{ph=rj(d);}catch(e){}if(!ph)ph=d.j||'';
+ var hasS=(typeof S!=='undefined'&&S[c]);
+ var h='<div class="v2ws-row"><div class="v2ws-info"><div class="v2ws-ph">'+esc268(ph)+'</div>'+(hasS?'<div class="v2ws-strokes">共 '+S[c].length+' 筆</div>':'')+'</div><div class="v2ws-cells">';
+ h+='<div class="v2ws-cell demo">'+wsCell268(c,'demo')+'</div>';
+ for(var k=0;k<3;k++)h+='<div class="v2ws-cell">'+wsCell268(c,'trace')+'</div>';
+ for(var k2=0;k2<2;k2++)h+='<div class="v2ws-cell">'+wsCell268(c,'blank')+'</div>';
+ return h+'</div></div>';
+}
+function wsPage268(chars,pageIdx,pageCount,title){
+ var h='<div class="v2ws-page"><div class="v2ws-head"><h2>'+esc268(title)+'</h2><span class="v2ws-pgnum">'+(pageIdx+1)+'/'+pageCount+'</span></div>'
+ +'<p class="v2ws-sub">每字：1個示範，3個描紅，2個自己寫</p><p class="v2ws-name">姓名 ________　日期 ________</p>';
+ chars.forEach(function(c){h+=wsRow268(c);});
+ return h+'<p class="v2ws-foot">字形及筆順資料來源：Hanzi Writer Data（Make Me a Hanzi）· Arphic Public License · 字字有故事</p></div>';
+}
+function buildPrint268(L){
+ var prev=$$('v268printprev');
+ var chars=L.chars.slice(),pages=[];
+ for(var i=0;i<chars.length;i+=8)pages.push(chars.slice(i,i+8));
+ var title=L.name+' 寫字表';
+ var html=pages.map(function(pg,ix){return wsPage268(pg,ix,pages.length,title);}).join('');
+ var pr=$$('v2print');if(pr)pr.innerHTML=html;
+ if(prev)prev.innerHTML='<p><button class="btn g" onclick="V268.doPrint()">🖨️ '+T('打印','Print')+'</button> <span class="sub">'+T('下面係列印預覽（同印出嚟一樣）。','Preview below — exactly what will print.')+'</span></p>'+html;
+}
+function printList268(id){
+ var L=listById268(id);if(!L)return;
+ var prev=$$('v268printprev');
+ if(!L.chars.length){if(prev)prev.innerHTML='<p class="sub">'+T('呢個字表未有字，印唔到。','This list has no words yet.')+'</p>';return;}
+ var need=L.chars.some(function(c){return !(typeof OL!=='undefined'&&OL[c]);});
+ if(need&&typeof fetch==='function'){
+  if(prev)prev.innerHTML='<p class="sub">'+T('載入筆順資料中…','Loading stroke data…')+'</p>';
+  Promise.all([fetch('sx.json').then(function(r){return r.json();}),fetch('olx.json').then(function(r){return r.json();})]).then(function(js){try{Object.assign(S,js[0]);Object.assign(OL,js[1]);}catch(e){}buildPrint268(L);}).catch(function(){buildPrint268(L);});
+ }else{
+  buildPrint268(L);
+ }
+}
+function doPrint268(){try{window.print();}catch(e){}}
+function page268(title,inner,back){
+ var z=$$('v2zone');if(!z)return;
+ z.innerHTML='<div class="bar"><button class="btn l" onclick="'+(back||"show('home')")+'">← '+Tt('返回','Back')+'</button><span class="sub">'+esc268(title)+'</span></div>'+inner;
+ try{show('v2zone');}catch(e){}
+}
+/* ---------- 小朋友練習 ---------- */
+function kidTileHtml268(){
+ var ls=lists268().filter(function(L){return L.chars.length;});
+ if(ls.length){
+  return '<div class="warn" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#eef4fb;border:2px solid #a9c6e8">'
+  +'<span style="font-size:17px;font-weight:700">📝 '+T('我的字表','My word lists')+'（'+ls.length+'）</span>'
+  +'<span class="sub">'+T('練吓為你揀好嘅字','Practise the words picked for you')+'</span>'
+  +'<button class="btn g" onclick="V268.kidHome()">'+T('去練習','Practise')+'</button></div>';
+ }
+ return '<div class="warn" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
+ +'<span style="font-size:17px;font-weight:700">📝 '+T('我的字表','My word lists')+'</span>'
+ +'<span class="sub">'+T('仲未有字表，請家長喺家長頁建立','No lists yet — a parent can create one in the parent area')+'</span></div>';
+}
+function kidHome268(){
+ var ls=lists268(),inner='';
+ if(!ls.length){
+  inner='<div class="big"><div style="font-size:48px">📝</div><p>'+T('仲未有字表。請爸爸媽媽喺家長頁「自訂字表」幫你建立啦！','No word lists yet. Ask a parent to create one in the parent area!')+'</p></div>';
+ }else{
+  inner='<div style="display:flex;flex-direction:column;gap:10px">'+ls.map(function(L){
+   var h='<div class="story" style="text-align:left"><b style="font-size:19px">'+esc268(L.name)+'</b> <span class="sub">（'+L.chars.length+' '+T('隻字','words')+'）</span>';
+   if(L.chars.length){
+    h+='<div style="margin:6px 0">'+L.chars.map(function(c){return '<span class="chip"><b>'+esc268(c)+'</b></span>';}).join(' ')+'</div>'
+     +'<button class="btn g" onclick="V268.kidList(\''+L.id+'\')">'+T('練習呢個字表','Practise this list')+'</button>';
+   }else{
+    h+='<p class="sub">'+T('呢個字表未有字。','This list has no words yet.')+'</p>';
+   }
+   return h+'</div>';
+  }).join('')+'</div>';
+ }
+ page268(Tt('📝 我的字表','📝 My word lists'),inner,"show('home')");
+}
+function kidList268(id){
+ var L=listById268(id);if(!L){kidHome268();return;}
+ var es=entries268(L);
+ var inner='<p>'+L.chars.map(function(c){return '<span class="chip"><b>'+esc268(c)+'</b></span>';}).join(' ')+'</p>'
+ +'<p><button class="btn g" onclick="V268.traceMenu(\''+id+'\')">✍️ '+T('描紅','Tracing')+'</button> '
+ +'<button class="btn g" onclick="V268.dict(\''+id+'\')">👂 '+T('聽寫','Dictation')+'</button></p>'
+ +'<p><button class="btn g" onclick="V268.game(\''+id+'\')">🎧 '+T('聽音揀字','Listen & pick')+'</button> '
+ +(es.length>=2?'<button class="btn g" onclick="V268.match(\''+id+'\')">🃏 '+T('圖字配對','Picture matching')+'</button>':'<span class="sub">'+T('（圖字配對要至少 2 隻字）','(Picture matching needs at least 2 words)')+'</span>')+'</p>';
+ page268(L.name,inner,"V268.kidHome()");
+}
+function traceMenu268(id){
+ var L=listById268(id);if(!L)return;
+ var inner='<p class="sub">'+T('㩒一隻字去描紅','Tap a character to trace it')+'</p><div class="grid">'
+ +entries268(L).map(function(d){
+   var ph='';try{ph=rj(d);}catch(e){}
+   return '<button class="cell" onclick="V268.traceChar(\''+id+'\',\''+d.c+'\')"><span class="e">'+cePic(d.e)+'</span><span class="c">'+d.c+'</span><span class="j">'+esc268(ph)+'</span></button>';
+  }).join('')+'</div>';
+ page268(L.name,inner,"V268.kidList('"+id+"')");
+}
+function traceChar268(id,c){
+ var f=dOf268(c);
+ if(!f)return;
+ try{window.idx=f.i;window.cur=f.d;}catch(e){}
+ try{openWrite();}catch(e){}
+}
+function dict268(id){var L=listById268(id);if(!L)return;var es=entries268(L);if(!es.length)return;try{V227.dict(es);}catch(e){}}
+function game268(id){var L=listById268(id);if(!L)return;var es=entries268(L);if(!es.length)return;try{startQuiz(es);}catch(e){}}
+function match268(id){var L=listById268(id);if(!L)return;var es=entries268(L);if(es.length<2)return;try{gMatch(es);}catch(e){}}
+window.V268={
+ create:create268,renamePrompt:renamePrompt268,renameSave:renameSave268,del:del268,edit:edit268,
+ setQ:setQ268,doSearchBtn:function(){rerender268();},setLv:setLv268,
+ addChar:addChar268,removeChar:removeChar268,toggleChar:toggleChar268,
+ printList:printList268,doPrint:doPrint268,
+ kidHome:kidHome268,kidList:kidList268,traceMenu:traceMenu268,traceChar:traceChar268,
+ dict:dict268,game:game268,match:match268,
+ _lists:lists268,_search:search268,_prof:prof268,_entries:entries268,_createList:createListImpl268
+};
+/* ---------- 家長頁 section（包 drawP 最外層，插喺熟練度視圖後面） ---------- */
+try{
+ var _dp268=window.drawP;
+ if(typeof _dp268==='function'&&!_dp268._v268){
+  var wDp268=function(){var r;try{r=_dp268.apply(this,arguments);}catch(e){}
+   try{
+    var pg=$$('pg');if(!pg)return r;
+    var old=$$('v268lists');if(old)old.remove();
+    var d=document.createElement('div');d.id='v268lists';d.innerHTML=sectionHtml268();
+    var m=$$('v266mastery');
+    if(m&&m.parentNode===pg&&m.nextSibling)pg.insertBefore(d,m.nextSibling);else pg.appendChild(d);
+   }catch(_){}
+   return r;};
+  wDp268._v268=true;window.drawP=wDp268;
+ }
+}catch(e){}
+/* ---------- 主頁「我的字表」磚（包 draw 最外層，插喺今日課堂磚後面） ---------- */
+try{
+ var _draw268=window.draw;
+ if(typeof _draw268==='function'&&!_draw268._v268){
+  var wDraw268=function(){var r;try{r=_draw268.apply(this,arguments);}catch(e){}
+   try{
+    var due=$$('due');if(!due||!due.parentNode)return r;
+    var t=$$('v268tile');
+    if(!t){t=document.createElement('div');t.id='v268tile';var anchor=$$('v267tile');if(anchor&&anchor.parentNode===due.parentNode)due.parentNode.insertBefore(t,anchor.nextSibling);else due.parentNode.insertBefore(t,due.nextSibling);}
+    t.innerHTML=kidTileHtml268();
+   }catch(_){}
+   return r;};
+  wDraw268._v268=true;window.draw=wDraw268;
+ }
+}catch(e){}
+})();
+</script>
+
 </body>
 </html>
