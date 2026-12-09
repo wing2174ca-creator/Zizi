@@ -1949,11 +1949,12 @@ function curProfile(){
 }
 function saveProfiles(){lsSet(LSKEY,JSON.stringify(V2.profiles))}
 function emptyData(){var o={};LEGACY.forEach(function(k){o[k]=null});return o}
+function defProfName(n){return (typeof EB!=='undefined'&&EB===2)?('Child '+n):('孩子 '+n)}
 function loadProfiles(){
   try{V2.profiles=JSON.parse(lsGet(LSKEY)||'null')}catch(e){V2.profiles=null}
   if(!V2.profiles||!V2.profiles.profiles||!V2.profiles.profiles.length){
     var data={};LEGACY.forEach(function(k){data[k]=lsGet(k)});
-    V2.profiles={version:2,current:'p1',profiles:[{id:'p1',name:'孩子 1',level:'N',emoji:'🧒',color:'#ff8a3d',data:data,log:{}}]};
+    V2.profiles={version:2,current:'p1',profiles:[{id:'p1',name:defProfName(1),level:'N',emoji:'🧒',color:'#ff8a3d',data:data,log:{}}]};
     saveProfiles();
   }
   V2.current=V2.profiles.current;
@@ -1982,7 +1983,7 @@ function addProfileFromForm(){
   var level=$('v2plevel')?$('v2plevel').value:'N';
   var emoji=$('v2pemoji')?$('v2pemoji').value:'🧒';
   if(V2.profiles.profiles.length>=6){alert('最多 6 個小朋友。');return}
-  if(!name)name='孩子 '+(V2.profiles.profiles.length+1);
+  if(!name)name=defProfName(V2.profiles.profiles.length+1);
   var colors=['#ff8a3d','#4cb7a5','#7a6ff0','#e5484d','#3b82f6','#f59e0b'];
   var p={id:'p'+Date.now(),name:name,level:level,emoji:emoji,color:colors[V2.profiles.profiles.length%colors.length],data:emptyData(),log:{}};
   V2.profiles.profiles.push(p);saveProfiles();
@@ -2425,7 +2426,7 @@ function addProfileFromStart(){
   var level=$('v2slevel')?$('v2slevel').value:'N';
   var emoji=$('v2semoji')?$('v2semoji').value:'🧒';
   if(V2.profiles.profiles.length>=6){alert('最多 6 個小朋友。');return}
-  if(!name)name='孩子 '+(V2.profiles.profiles.length+1);
+  if(!name)name=defProfName(V2.profiles.profiles.length+1);
   var colors=['#ff8a3d','#4cb7a5','#7a6ff0','#e5484d','#3b82f6','#f59e0b'];
   var p={id:'p'+Date.now(),name:name,level:level,emoji:emoji,color:colors[V2.profiles.profiles.length%colors.length],data:emptyData(),log:{}};
   V2.profiles.profiles.push(p); saveProfiles();
