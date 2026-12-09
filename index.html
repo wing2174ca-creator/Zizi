@@ -5792,13 +5792,13 @@ function _statusLine217(target,st){
   var txt;
   if(!st.hasSS){ txt=_P217('呢部機唔支援文字轉語音。','This device does not support text-to-speech.'); }
   else if(!st.loaded && !V217._emptyTimer){ txt=_P217('檢查緊語音…','Checking voices…'); }
-  else if(!st.loaded){ txt=_P217('❌ 未搵到任何中文語音，發音會用預設語音讀。','❌ No Chinese voice found — speech will use the default voice.'); }
-  else if(info.ideal){ txt=_P217('✅ 已裝好（'+_esc217(info.voice.name)+'）','✅ Installed ('+_esc217(info.voice.name)+')'); }
+  else if(!st.loaded){ txt=_P217('❌ 未搵到任何中文語音。','❌ No Chinese voice found.'); }
+  else if(info.ideal){ txt=_P217('✅ 已裝好','✅ Installed'); }
   else if(info.voice){
     var need=isYue?'粵語':'國語', needEn=isYue?'Cantonese':'Mandarin';
-    txt=_P217('⚠️ 未裝'+need+'語音，暫時會用「'+_esc217(info.voice.name)+'」讀','⚠️ '+needEn+' voice not installed — will use “'+_esc217(info.voice.name)+'” for now');
+    txt=_P217('⚠️ 未裝'+need+'語音，暫時會用其他中文語音讀','⚠️ '+needEn+' voice not installed — another Chinese voice will be used for now');
   }
-  else { txt=_P217('❌ 呢部機無任何中文語音，發音會用預設語音讀。','❌ No Chinese voice on this device — speech will use the default voice.'); }
+  else { txt=_P217('❌ 呢部機無任何中文語音。','❌ No Chinese voice on this device.'); }
   return '<p>'+label+'：'+txt+'</p>';
 }
 
@@ -5820,10 +5820,6 @@ function renderVoice217(){
     h+='<p>📢 '+_P217('呢部裝置未裝中文語音，㩒粵語／國語朗讀會冇聲。請去：設定 → 文字轉語音（Text-to-speech）→ 揀「Google 文字轉語音」→ 齒輪／安裝語音資料 → 下載「粵語（香港）」，裝完返嚟就會有聲。','No Chinese voice is installed on this device, so Cantonese / Mandarin read-aloud will be silent. Go to: Settings → Text-to-speech → choose Google Text-to-speech → Install voice data → download Cantonese (Hong Kong), then come back and it will work.')+'</p>';
   }
   h+='<p><button class="btn" onclick="V217.testSpeak()">'+_L217('🔊 測試朗讀','🔊 Test read-aloud')+'</button></p>';
-  if(V217.lastSpoken){
-    var ls=V217.lastSpoken;
-    h+='<p class="sub">'+(ls.voice?_P217('啱啱用咗：'+_esc217(ls.voice),'Last used: '+_esc217(ls.voice)):_P217('啱啱用預設語音讀（無中文語音）','Read with the default voice (no Chinese voice)'))+'</p>';
-  }
   if(st.hasSS && (!st.yue.ideal || !st.cmn.ideal)){
     h+='<p class="sub">'+_P217('點樣安裝語音：Android：設定 → 語言 → 文字轉語音 → 安裝語音資料，搵粵語／國語；iOS：設定 → 輔助使用 → 語音內容 → 語音，搵粵語／國語。','How to install a voice: Android: Settings → Language → Text-to-speech → Install voice data, find Cantonese / Mandarin; iOS: Settings → Accessibility → Spoken Content → Voices, find Cantonese / Mandarin.')+'</p>';
   }
@@ -19568,7 +19564,7 @@ function pickHtml271(){
  }else{
   var ls=myLists271();
   if(!ls.length){
-   h+='<p class="sub">'+T('你仲未有自訂字表。去上面「📝 自訂字表」嗰區建立咗先，或者用搜尋／按級別揀字。','No custom word lists yet. Create one in the "📝 Custom word lists" section above, or pick characters by search / level.')+'</p>';
+   h+='<p class="sub">'+T('你仲未有自訂字表。返去家長區「📝 自訂字表」嗰區建立咗先，或者用搜尋／按級別揀字。','No custom word lists yet. Create one in the "📝 Custom word lists" section of the parent area, or pick characters by search / level.')+'</p>';
   }else{
    if(!ST271.listId||!ls.some(function(L){return L.id===ST271.listId;}))ST271.listId=ls[0].id;
    h+='<div style="display:flex;gap:4px;flex-wrap:wrap">'+ls.map(function(L){return '<button class="btn'+(ST271.listId===L.id?' g':' l')+'" onclick="V271.setList(\''+L.id+'\')">'+esc271(L.name)+'（'+L.chars.length+'）</button>';}).join('')+'</div>';
@@ -19596,7 +19592,7 @@ function selHtml271(){
  var h='<div style="border:2px solid var(--line);border-radius:12px;padding:10px;margin:6px 0">';
  h+='<div style="display:flex;align-items:center;gap:10px"><span style="font-size:44px;font-weight:700">'+esc271(c)+'</span><span class="sub">'+esc271(ph||'')+(d&&d.w?' · '+esc271(d.w):'')+'</span></div>';
  if(m)h+='<p style="margin:6px 0">🎙️ '+T('已有錄音','Recording saved')+'（'+fmtSec271(m.d)+' · '+fmtKB271(m.s)+'） <button class="btn" onclick="V271.play(\''+c+'\')">▶️ '+T('試聽','Play')+'</button> <button class="btn l" onclick="V271.del(\''+c+'\',this)">🗑 '+T('刪除','Delete')+'</button></p>';
- else h+='<p class="sub" style="margin:6px 0">'+T('呢隻字仲未有錄音，而家朗讀會用返裝置嘅 TTS 聲。','No recording yet — read-aloud will use the device TTS voice for this character.')+'</p>';
+ else h+='<p class="sub" style="margin:6px 0">'+T('呢隻字仲未有錄音，㩒下面「開始錄音」就錄得。','No recording yet — tap Start recording below to make one.')+'</p>';
  if(MR271.state==='recording'){
   h+='<p style="margin:8px 0"><button class="btn" style="background:var(--no);font-size:18px" onclick="V271.recStop()">⏹ '+T('停止','Stop')+'</button> <b>🔴 '+T('錄緊…','Recording…')+' <span id="v271rectime">0.0</span> / 8 '+T('秒','s')+'</b></p>';
  }else if(MR271.state==='preview'){
@@ -19624,9 +19620,36 @@ function listHtml271(){
  h+='<p class="sub" style="margin-top:6px">'+T('共','Total')+' '+ks.length+' '+T('段','recordings')+' · '+T('約','about')+' '+fmtKB271(tot)+'</p>';
  return h;
 }
-function sectionHtml271(){
- var h='<h3 class="sec">🎙️ '+T('家長錄音','Parent voice recordings')+'</h3><div class="story">';
- h+='<p class="sub">'+T('錄低你自己讀單字嘅聲音，小朋友㩒朗讀嗰陣，嗰隻字就會播返你把聲（詞語同句子照舊用裝置 TTS）。錄音只會儲存在呢部裝置入面，唔會上傳到任何伺服器，亦唔會傳送俾任何人；錄音係成部裝置共用，唔分小朋友檔案。','Record your own voice reading single characters. When your child taps read-aloud, that character will play your voice (words and sentences keep using the device TTS). Recordings are stored only on this device, never uploaded, and never sent to anyone; they are shared across all child profiles on this device.')+'</p>';
+/* ---------- v2.73：獨立錄音頁（#v271page overlay，跟 AV259 開頁慣例）＋頁頂介紹 ---------- */
+function introHtml271(){
+ var h='<div class="story" style="text-align:left">';
+ h+='<p style="margin:2px 0 4px"><b>🎯 '+T('點解要錄','Why record?')+'</b></p>';
+ h+='<p>'+T('小朋友學字嗰陣，聽到屋企人把聲會特別親切、特別留心。喺呢度錄低你自己讀單字嘅聲音，錄咗嘅字，小朋友㩒朗讀嗰陣就會播返你把聲。如果部機讀中文字讀得唔清楚、讀音唔啱，或者直情冇聲，你錄咗嘅字就唔使靠部機讀。錄音只會用喺讀單字嗰陣。','Children pay extra attention when they hear a familiar voice from home. Record your own voice reading single characters here: whenever your child taps read-aloud for a character you have recorded, they will hear your voice. If the device reads Chinese unclearly, with the wrong sounds, or not at all, your recorded characters no longer depend on the device. Recordings are used only when a single character is read aloud.')+'</p>';
+ h+='<p style="margin:10px 0 4px"><b>📖 '+T('點樣用','How to use')+'</b></p>';
+ h+='<ol style="margin:4px 0;padding-left:22px;line-height:1.55">'
+  +'<li>'+T('揀字：用下面嘅「搜尋」、「按級別」或者「我的字表」，揀一隻想錄嘅字。','Pick a character: use Search, By level, or My word lists below to choose one.')+'</li>'
+  +'<li>'+T('錄音：㩒「🎤 開始錄音」，讀一次隻字，再㩒「⏹ 停止」。','Record: tap "🎤 Start recording", read the character once, then tap "⏹ Stop".')+'</li>'
+  +'<li>'+T('試聽同保存：㩒「試聽」聽返，滿意就㩒「保存」；唔滿意可以「重錄」。','Listen and save: tap Play to check it — if you are happy, tap Save; if not, record it again.')+'</li>'
+  +'<li>'+T('播返：小朋友開字卡或者玩聽音遊戲嗰陣，㩒朗讀就會自動播你把聲（錄咗音嘅字先會）。隨時返嚟呢頁就可以重錄或者刪除。','Playback: when your child opens a character card or plays a listening game, tapping read-aloud automatically plays your voice for characters you have recorded. Come back to this page any time to re-record or delete.')+'</li>'
+  +'<li>'+T('亦都可以㩒「📥 匯入音檔」，用返你喺其他錄音 App 錄好嘅聲音檔案。','You can also tap "📥 Import audio file" to use a recording made in another recorder app.')+'</li>'
+  +'</ol>';
+ h+='<p style="margin:10px 0 4px"><b>⚠️ '+T('注意事項','Please note')+'</b></p>';
+ h+='<ul style="margin:4px 0;padding-left:22px;line-height:1.55">'
+  +'<li>'+T('錄音只會存喺呢部裝置入面，唔會上傳去任何地方。','Recordings are stored only on this device and are never uploaded anywhere.')+'</li>'
+  +'<li>'+T('每隻字只存一段；新保存嘅一段會取代舊嗰段。','Only one recording is kept for each character; saving a new one replaces the old one.')+'</li>'
+  +'<li>'+T('錄音係成部裝置共用，唔分小朋友檔案。','Recordings are shared across the whole device — they are not separated by child profile.')+'</li>'
+  +'<li>'+T('錄音唔包括喺備份匯出入面：如果你清除咗網站資料，或者換咗另一部裝置，錄音會冇咗，要重新錄過。','Recordings are NOT included in backup exports: if you clear the site data, or move to another device, the recordings will be gone and you will need to record them again.')+'</li>'
+  +'<li>'+T('第一次錄音嗰陣，部機會問你俾唔俾用麥克風，記得㩒「允許」。','The first time you record, the device will ask for microphone permission — remember to tap "Allow".')+'</li>'
+  +'<li>'+T('錄嗰陣搵個靜啲嘅地方，讀清楚啲，效果會最好。','For the best results, record somewhere quiet and read slowly and clearly.')+'</li>'
+  +'<li>'+T('刪除咗嘅錄音冇得復原；㩒刪除嗰陣會問多你一次先真刪。','Deleted recordings cannot be recovered; you will be asked to confirm before anything is deleted.')+'</li>'
+  +'</ul>';
+ h+='</div>';
+ return h;
+}
+function pageHtml271(){
+ var h='<div class="bar"><button class="btn l" onclick="V271.close()">← '+Tt('返回','Back')+'</button><span class="sub">'+Tt('🎙️ 家長錄音','🎙️ Parent voice recordings')+'</span></div>';
+ h+=introHtml271();
+ h+='<div class="story">';
  h+='<div id="v271warn">'+warnHtml271()+'</div>';
  h+='<p style="margin:8px 0 2px"><b>'+T('第一步：揀字','Step 1: pick a character')+'</b></p><div id="v271pick">'+pickHtml271()+'</div>';
  h+='<p style="margin:10px 0 2px"><b>'+T('第二步：錄音','Step 2: record')+'</b></p><div id="v271sel">'+selHtml271()+'</div>';
@@ -19634,9 +19657,35 @@ function sectionHtml271(){
  h+='</div>';
  return h;
 }
-function rerender271(){var s=$$('v271rec');if(s)s.innerHTML=sectionHtml271();}
+function entryHtml271(){
+ var n=0;try{n=Object.keys(idx271()).length;}catch(e){}
+ var h='<h3 class="sec">🎙️ '+T('家長錄音','Parent voice recordings')+'</h3><div class="story">';
+ h+='<p class="sub">'+T('錄低你自己讀單字嘅聲音，小朋友㩒朗讀嗰陣就會聽返你把聲。','Record your own voice reading single characters, and your child will hear your voice when they tap read-aloud.')+'</p>';
+ h+='<p style="margin:6px 0">'+T('已錄','Recorded')+' <b>'+n+'</b> '+T('段','recordings')+' <button class="btn g" onclick="V271.open()">'+T('打開錄音頁','Open recording page')+' →</button></p>';
+ h+='</div>';
+ return h;
+}
+function updEntry271(){try{var s=$$('v271rec');if(s)s.innerHTML=entryHtml271();}catch(e){}}
+function open271(){
+ var pg=$$('v271page');
+ if(!pg){try{pg=document.createElement('div');pg.id='v271page';document.body.appendChild(pg);}catch(e){}}
+ if(!pg)return;
+ pg.innerHTML='<div class="v271wrap">'+pageHtml271()+'</div>';
+ pg.classList.add('on');
+ try{pg.scrollTop=0;}catch(e){}
+}
+function close271(){
+ try{
+  if(MR271.state==='recording'){MR271.state='idle';clearRecTimers271();if(MR271.mr){try{MR271.mr.stop();}catch(e){}}stopTracks271();}
+  else if(MR271.state==='preview'){MR271.state='idle';MR271.blob=null;}
+ }catch(e){}
+ try{stopAud271();}catch(e){}
+ var pg=$$('v271page');if(pg)pg.classList.remove('on');
+ updEntry271();
+}
+function rerender271(){var pg=$$('v271page');if(pg&&pg.classList.contains('on'))pg.innerHTML='<div class="v271wrap">'+pageHtml271()+'</div>';}
 function rerenderSel271(){var s=$$('v271sel');if(s)s.innerHTML=selHtml271();}
-function rerenderList271(){var s=$$('v271list');if(s)s.innerHTML=listHtml271();var p=$$('v271pick');if(p)p.innerHTML=pickHtml271();}
+function rerenderList271(){var s=$$('v271list');if(s)s.innerHTML=listHtml271();var p=$$('v271pick');if(p)p.innerHTML=pickHtml271();updEntry271();}
 function rerenderWarn271(){var s=$$('v271warn');if(s)s.innerHTML=warnHtml271();}
 /* ---------- 錄音 ---------- */
 function pickMime271(){
@@ -19763,6 +19812,7 @@ function del271(c,btn){
 }
 /* ---------- 對外 ---------- */
 window.V271={
+ open:open271,close:close271,
  sel:function(c){ST271.char=c;ST271.selMsg='';if(MR271.state!=='recording'){MR271.state='idle';MR271.blob=null;}rerenderSel271();var p=$$('v271pick');if(p)p.innerHTML=pickHtml271();},
  setMode:function(m){ST271.mode=m;rerender271();},
  setQ:function(v){ST271.q=v;var el=$$('v271hits');if(el)el.innerHTML=hitsHtml271();},
@@ -19774,6 +19824,13 @@ window.V271={
  _idx:idx271,_hasRec:hasRec271,_playRec:playRec271,_dbGet:dbGet271,_dbPut:dbPut271,_importFile:importFile271,
  _aud:function(){return _aud;},_impAud:function(){return _impAud;},_st:function(){return ST271;},_mr:function(){return MR271;}
 };
+/* ---------- v2.73：獨立頁樣式＋容器 ---------- */
+try{
+ var _st271=document.createElement('style');
+ _st271.textContent='#v271page{position:fixed;inset:0;z-index:945;background:#fff8e8;overflow-y:auto;display:none;padding:14px 14px 46px}#v271page.on{display:block}#v271page .v271wrap{max-width:560px;margin:0 auto}@media print{#v271page{display:none!important}}';
+ document.head.appendChild(_st271);
+ var _pg271=document.createElement('div');_pg271.id='v271page';document.body.appendChild(_pg271);
+}catch(e){}
 /* ---------- 家長頁 section（包 drawP 最外層） ---------- */
 try{
  var _dp271=window.drawP;
@@ -19783,7 +19840,7 @@ try{
    try{
     var old=$$('v271rec');if(old)old.remove();
     var pg=$$('pg');if(!pg)return r;
-    var d=document.createElement('div');d.id='v271rec';d.innerHTML=sectionHtml271();
+    var d=document.createElement('div');d.id='v271rec';d.innerHTML=entryHtml271();
     var anchor=$$('v268lists');
     if(anchor&&anchor.parentNode===pg)pg.insertBefore(d,anchor.nextSibling);
     else pg.appendChild(d);
@@ -19820,7 +19877,7 @@ function fail(){
   }
   var old=document.getElementById('v265vb');if(old)old.remove();
   var e=0;try{e=EB;}catch(_){}
-  var zh='🔊 朗讀暫時冇聲？唔使擔心，唔一定係部機壞咗。可以試吓：完全關閉 App 再開過；或者去 Android 設定 → 文字轉語音睇吓引擎設定（例如揀 Google 文字轉語音，再下載粵語語音）。';
+  var zh='🔊 朗讀暫時冇聲？唔使擔心，唔一定係部機壞咗。可以試吓：完全關閉 App 再開過；或者去 Android 設定 → 文字轉語音，揀「Google 文字轉語音」，再下載粵語語音。';
   var en='No sound from read-aloud right now? It may not be your device. Try fully closing and reopening the app, or check Android Settings → Text-to-speech (for example, choose Google Text-to-speech and download a Cantonese voice).';
   var d=document.createElement('div');d.id='v265vb';
   d.innerHTML='<div class="vb-t">'+(e===2?en:(e===1?zh+'<br><span style="font-size:13px;opacity:.85">'+en+'</span>':zh))+'</div>'
