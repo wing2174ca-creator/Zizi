@@ -20289,7 +20289,8 @@ try{
    stage 入面全部絕對定位子元素走晒去對 viewport 定位（場景散開：計數圓圈／mini 飛去頁頂壓住 bar、
    曲奇盤跌落頁底黐住全域導航、中間全空）。另：集數頁 bar 加 ck285-bar 容許換行；開集數頁時經
    avShouldShow＋avCk285Vis 隱藏常駐頭像（同家長區 avParentVis 同一機制），離開自動恢復。
-   v2.88：幕 3 兩盤改用 .ck285-stack 流式上下排＋盤內曲奇縮 48px（原 tray A 用 bottom:86px 硬估，窄屏每盤摺兩行就疊住 tray A 第 4、5 塊，Wing 截圖「擋住」）；旁白「數下」改讀「數一數」（顯示字幕保留「一齊數下」——Wing 指正 TTS 引擎將「數」讀去「掃」個音）；電話鈴 TTS 改讀「ling ling ling」（原「鈴鈴鈴」俾引擎讀成「零零零」）；幕 4 客人取消句同問題合併做一句過讀出、問題 UI 改 silent 顯示——原設計 1.4 秒後 askQ 再 say() 會 cancel 咗客人句（Wing 真機聽唔到成句）；幕 5 動物 bottom 140→150px 同盤面留返間距。 */
+   v2.88：幕 3 兩盤改用 .ck285-stack 流式上下排＋盤內曲奇縮 48px（原 tray A 用 bottom:86px 硬估，窄屏每盤摺兩行就疊住 tray A 第 4、5 塊，Wing 截圖「擋住」）；旁白「數下」改讀「數一數」（顯示字幕保留「一齊數下」——Wing 指正 TTS 引擎將「數」讀去「掃」個音）；電話鈴 TTS 改讀「ling ling ling」（原「鈴鈴鈴」俾引擎讀成「零零零」）；幕 4 客人取消句同問題合併做一句過讀出、問題 UI 改 silent 顯示——原設計 1.4 秒後 askQ 再 say() 會 cancel 咗客人句（Wing 真機聽唔到成句）；幕 5 動物 bottom 140→150px 同盤面留返間距。
+   v2.89：Wing 真機再聽，「數一數」一樣俾引擎讀去「掃」個音——成集所有讀出嚟嘅句子一律避開「數」字（幕 2／幕 3 改讀「睇吓有幾多塊」、數完嗰句改「好喇，一共五塊」、結尾改「多謝你幫手！五加四係九，九減二係七，我哋學識啦！」（用「學識啦」唔用「學識咗啦」，避開國語轉換出「了了」））；顯示字幕完全唔改，保留「一齊數下／數數」。 */
 (function(){
 'use strict';
 var S={run:0,cnt:0,target:0,mistake:0,earnedRun:0,phase:''};
@@ -20379,7 +20380,7 @@ function scene2(){
   tray+='</div>';
   chrome(countStage(tray));
   setSub(T('貓貓：「有人訂咗 5 塊曲奇！」㩒吓啲曲奇，一齊數下啦！','Kitty says: “Someone ordered 5 cookies!” Tap the cookies and count together.'));
-  say2('有人訂咗五塊曲奇！一齊數一數有幾多塊啦。','Someone ordered five cookies! Let us count them together.');
+  say2('有人訂咗五塊曲奇！一齊睇吓有幾多塊啦。','Someone ordered five cookies! Let us count them together.');
   setCtl('');
 }
 
@@ -20396,7 +20397,7 @@ function scene3(){
   +'<div class="ck285-mini" style="right:4%;top:8px">'+animal('🐶')+'</div>'
   +'<div class="ck285-cnt" id="ck285Cnt">5</div><div class="ck285-stack">'+trayA+trayB+'</div>');
   setSub(T('仲有人訂多 4 塊！再㩒吓新呢盤，一齊數下啦！','Someone else ordered 4 more! Tap the new tray and keep counting.'));
-  say2('仲有人訂多四塊！再一齊數一數呢一盤啦。','Someone else ordered four more! Let us count this tray too.');
+  say2('仲有人訂多四塊！再睇吓呢一盤有幾多塊啦。','Someone else ordered four more! Let us count this tray too.');
   setCtl('');
 }
 window.CK285_tap=function(b){
@@ -20412,7 +20413,7 @@ window.CK285_tap=function(b){
       S.phase='counted5';
       later(function(){
         setSub('🎉 '+T('數好喇，一共 5 塊！','All counted — 5 cookies!'));
-        say2('數好喇，一共五塊！','All counted! Five cookies!');
+        say2('好喇，一共五塊！','All counted! Five cookies!');
         sfx2('ok');
         setCtl(bigBtn(T('繼續','Next')+' →','CK285_go(3)'));
       },650);
@@ -20499,7 +20500,7 @@ function scene5(){
   +'<div class="ck285-cat happy" style="right:10%;bottom:150px">'+animal('🐶')+'</div>'+plate);
   var starNote=S.earnedRun>0?('<br>⭐ +'+S.earnedRun):'';
   setSub('🎉 '+T('得返 7 塊曲奇！貓貓同小狗開心咁分嚟食。多謝你幫手數數！','Seven cookies left! Kitty and Puppy share them happily. Thank you for counting!')+starNote);
-  say2('得返七塊曲奇！貓貓同小狗開心咁分嚟食。多謝你幫手數數！','Seven cookies left! Kitty and Puppy share them happily. Thank you for helping!');
+  say2('得返七塊曲奇！貓貓同小狗開心咁分嚟食。多謝你幫手！五加四係九，九減二係七，我哋學識啦！','Seven cookies left! Kitty and Puppy share them happily. Thank you for helping!');
   sfx2('win');
   try{ if(typeof burst==='function') burst(); }catch(e){}
   setCtl(bigBtn('🔁 '+T('再玩一次','Play again'),'CK285_open()')
