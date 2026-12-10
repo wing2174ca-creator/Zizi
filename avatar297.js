@@ -169,3 +169,11 @@ window.AV298NOTE=function(d,B,cmn){
   +'<div class="avpbtns"><button class="btn" onclick="AV259.noteOk298()">✨ '
   +B(cmn?'知道了':'知道喇','Got it')+'</button></div></div>'};
 };
+
+/* v2.99 全身寵物：地上右下、肩上跟錨點、飛右上。 */
+window.AV299PET=function(id,a,u){
+ var P={pet_cat:[81,83,32],pet_dog:[81,83,31],pet_bunny:[81,83,31],pet_panda:[81,83,32],pet_penguin:[81,82,34],pet_fox:[81,82,33],pet_chick:[0,0,21],pet_bird:[0,0,22],pet_owl:[0,0,22],pet_butterfly:[81,19,22],pet_bee:[84,18,21]}[id];
+ if(!P||!u) return '';
+ var x=P[0]||a[0]+18,y=P[1]||a[1]+9.5;
+ return '<img src="'+u+'" alt="" style="position:absolute;left:'+x+'%;top:'+y+'%;height:'+P[2]+'%;width:auto;transform:translate(-50%,-50%);pointer-events:none">';
+};
