@@ -4,17 +4,23 @@
 window.AV297LIB=(function(){
 'use strict';
 var AVA297={
- out_artist:[46.5,37,7,0,0,0,1,63,23], out_astro:[50,34,6.5,0,0,0,1,67,20],
- out_chef:[53.5,40,6.5,0,0,0,1,71,29], out_daily1:[42,31,6.5,20,18.5,1,1,57,14],
- out_daily2:[50,35,7.5,22,19,1,1,67,16], out_daily3:[57.5,41,5.5,0,0,0,1,72,24],
- out_dino:[43,34,5,0,0,0,1,56,20], out_doctor:[50,37,7.5,25,19,1,1,67,18],
- out_farmer:[56,39,6.5,0,0,0,1,75,24], out_fire:[46.5,38,7,0,0,0,1,64,20],
- out_gold:[50,36,7.5,24,18,1,1,66,18], out_hero:[52,40,7.5,24,20,1,0,71,17],
- out_hockey:[40,35,6,0,0,0,1,56,18], out_nurse:[50,41,7.5,0,0,0,1,68,23],
- out_police:[55.5,39,6.5,0,0,0,1,74,24], out_princess:[48,38,7.5,24,19.5,1,1,66,17],
- out_rainbow:[50,35,6.5,24,18,1,1,66,18], out_snow:[55.5,42,5.5,0,0,0,1,72,28],
- out_sport:[42.5,38,6.5,23,19.5,1,1,59,16], out_star:[50,35,6.5,23,17,1,1,65,17],
- out_teacher:[52,38,8.5,24,22,1,0,73,15], out_worker:[46,38,6.5,0,0,0,1,62,20]};
+ out_daily1:[47.2,32.0,7.3,21.5,18.5,1,1,58.5,14.5], out_daily2:[50.0,39.2,9.1,24.5,21,1,1,65,16],
+ out_daily3:[50.0,43.3,7.0,0,0,0,1,63,25], out_sport:[50.9,40.8,8.7,26,21,1,1,67,13.5],
+ out_chef:[51.5,46.6,8.0,0,0,0,1,65,34], out_fire:[50.3,39.5,7.7,0,0,0,1,64.5,29.5],
+ out_doctor:[50.1,40.7,8.6,25,21,1,1,65,17], out_hockey:[49.8,38.1,8.4,0,0,0,1,66,26.5],
+ out_snow:[50,41.2,8.3,0,0,0,1,68,18], out_dino:[47.2,35.5,6.6,0,0,0,1,63,24],
+ out_hero:[50.1,39.9,9.7,25,22,1,0,67,18], out_astro:[49.8,40.4,9.3,0,0,0,1,67,19],
+ out_princess:[50.1,39.6,9.4,24.5,21.5,1,1,67,18], out_teacher:[49.8,39.4,9.6,25,22.5,1,0,68,17],
+ out_farmer:[50.5,41.6,8.9,0,0,0,1,68,20], out_nurse:[50.2,44.7,10.4,0,0,0,1,66,23],
+ out_artist:[50.1,39.4,9.6,0,0,0,1,64,21], out_police:[50.1,41.7,9.7,0,0,0,1,66,20],
+ out_worker:[51,38.6,8.5,0,0,0,1,66,20], out_gold:[50.2,37.6,10.2,25,22,1,1,66,15],
+ out_rainbow:[50.2,34,8.5,23.5,20,1,1,63,17], out_star:[50.7,35.9,7.4,24.5,19.5,1,1,61,20],
+ out_ballet:[50,42,7.5,29.5,20,1,1,62,24], out_mermaid:[50,41.5,7.5,29,19.5,1,1,62,24],
+ out_unicorn:[50,41.5,7.5,0,0,0,1,64,26], out_panda:[50,41.5,7.5,0,0,0,1,64,26],
+ out_cat:[50,41.5,7,0,0,0,1,64,26], out_winter:[50,41,7.5,28,19.5,1,1,63,24],
+ out_rain:[50,43,7.5,0,0,0,1,63,25], out_musician:[50,43,7.5,0,0,0,1,63,25],
+ out_scientist:[50,42.5,7.5,0,0,0,1,63,25], out_ski:[49.5,41.5,7.5,0,0,0,1,62,24],
+ out_wizard:[50,43,7.5,0,0,0,1,63,25], out_lunar:[50,43,7.5,0,0,0,1,63,25]};
 var AVCLIP297={acc_bow:1,acc_bowrb:1,acc_flower:1,acc_starclip:1,acc_maple:1,acc_crown:1,acc_bday:1,acc_antler:1,acc_catears:1,acc_bunny:1,acc_earmuff:1};
 function avA297(id){ return AVA297[id]||AVA297.out_daily2; }
 function avShowGlass297(w){ return w.glass&&w.glass!=='glass_none'&&!!avA297(w.outfit)[6]; }
@@ -30,7 +36,7 @@ function avBow297(cx,cy,s,c,d){ d=d||'#c93a5e';
  +'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+avN297(s*.34)+'" ry="'+avN297(s*.42)+'" fill="'+d+'" stroke="#3b2a1a" stroke-width=".8"/>'
  +'<path d="M'+(cx-s*1.15)+','+(cy-s*.45)+' Q'+(cx-s*.7)+','+(cy-s*.6)+' '+(cx-s*.35)+','+(cy-s*.25)+'" stroke="#ffffff" stroke-width="1" fill="none" opacity=".7"/>'; }
 function avGlass297(id,a){
- var cx=a[0],y=a[1],d=a[2],L=cx-d,R=cx+d,r=d*.86+.7;
+ var cx=a[0],y=a[1],d=a[2],L=cx-d,R=cx+d,r=d*.75+.4;
  var M={glass_round:['#3b2a1a','rgba(190,225,255,.18)','round'],glass_red:['#e0524a','rgba(255,220,220,.16)','round'],
   glass_pink:['#ff6b9d','rgba(255,200,225,.2)','round'],glass_square:['#2f6fd0','rgba(190,225,255,.16)','square'],
   glass_teal:['#12907e','rgba(190,245,235,.18)','square'],glass_cat:['#9b5de5','rgba(225,200,255,.2)','cat'],
@@ -143,3 +149,23 @@ function avPet297(id){
 }
 return {AVA297:AVA297,AVCLIP297:AVCLIP297,avA297:avA297,avShowGlass297:avShowGlass297,avShowAcc297:avShowAcc297,avN297:avN297,avGlass297:avGlass297,avAcc297:avAcc297,avFrame297:avFrame297,avPet297:avPet297};
 })();
+
+/* v2.98：一次性星星說明（開戶轉換／收起造型退星）。金額只讀已落盤紀錄：
+   initN298 係開戶嗰刻寫低，refund297 係 v2.97 退星金額；冇紀錄就唔估、唔提示。 */
+window.AV298NOTE=function(d,B,cmn){
+ 'use strict';
+ var lines=[],keys=[];
+ var n=+d.initN298||0,r=+d.refund297||0;
+ if(n>0&&!d.initNote298){ keys.push('initNote298');
+  lines.push(B(cmn?('你之前學了 '+n+' 個字，變成 '+n+' 顆星星！'):('你之前學咗 '+n+' 隻字，變咗 '+n+' 顆星星！'),
+   'You learned '+n+' characters before, so they became '+n+' stars!')); }
+ if(r>0&&!d.refundNote298){ keys.push('refundNote298');
+  lines.push(B(cmn?('收起來的造型，已經退回 '+r+' 顆星星給你。'):('收起咗嘅造型，已經退返 '+r+' 顆星星俾你。'),
+   'The retired looks gave you back '+r+' stars.')); }
+ if(!lines.length) return null;
+ return {keys:keys,html:'<div class="avpcard"><div style="font-size:38px">⭐</div>'
+  +'<h3 style="margin:6px 0">'+B(cmn?'你的星星':'你嘅星星','Your stars')+'</h3>'
+  +lines.map(function(x){return '<p style="margin:8px 0">'+x+'</p>'}).join('')
+  +'<div class="avpbtns"><button class="btn" onclick="AV259.noteOk298()">✨ '
+  +B(cmn?'知道了':'知道喇','Got it')+'</button></div></div>'};
+};
