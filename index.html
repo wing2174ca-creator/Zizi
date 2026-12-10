@@ -18261,6 +18261,18 @@ var AVI=[
  {id:'out_artist',cat:'outfit',zh:'畫家',en:'Artist',price:100},
  {id:'out_police',cat:'outfit',zh:'警察',en:'Police officer',price:110},
  {id:'out_worker',cat:'outfit',zh:'建築工人',en:'Builder',price:110},
+ {id:'out_ballet',cat:'outfit',zh:'芭蕾舞',en:'Ballet',price:120},
+ {id:'out_mermaid',cat:'outfit',zh:'美人魚',en:'Mermaid',price:150},
+ {id:'out_unicorn',cat:'outfit',zh:'獨角獸',en:'Unicorn',price:150},
+ {id:'out_panda',cat:'outfit',zh:'熊貓裝',en:'Panda suit',price:90},
+ {id:'out_cat',cat:'outfit',zh:'貓貓裝',en:'Cat suit',price:90},
+ {id:'out_winter',cat:'outfit',zh:'冬天雪裝',en:'Winter snowsuit',price:70},
+ {id:'out_rain',cat:'outfit',zh:'雨衣水靴',en:'Raincoat and boots',price:60},
+ {id:'out_musician',cat:'outfit',zh:'音樂家',en:'Musician',price:110},
+ {id:'out_scientist',cat:'outfit',zh:'科學家',en:'Scientist',price:110},
+ {id:'out_ski',cat:'outfit',zh:'滑雪',en:'Ski outfit',price:100},
+ {id:'out_wizard',cat:'outfit',zh:'魔法師',en:'Wizard',price:140},
+ {id:'out_lunar',cat:'outfit',zh:'新年唐裝',en:'Lunar New Year outfit',price:100},
  {id:'out_gold',cat:'outfit',zh:'黃金閃爍套裝',en:'Golden Sparkle',price:9999,streak:4},
  {id:'out_rainbow',cat:'outfit',zh:'彩虹套裝',en:'Rainbow',price:9999,streak:8},
  {id:'out_star',cat:'outfit',zh:'星空套裝',en:'Starry Night',price:9999,streak:12},
@@ -18906,7 +18918,7 @@ function avData(){
    var doneN=0; if(!p.avInit295){ try{var hz=JSON.parse(localStorage.getItem('hz')||'{}'); for(var k in hz){ if(hz[k]) doneN++; }}catch(e){} } p.avInit295=1; /* v2.95：已學字 1:1 開戶只准一次 */
    var owned=[]; AVI.forEach(function(it){ if(it.price===0) owned.push(it.id); });
    var df=avDef();
-   p[AVK]={hair:df.hair,glass:df.glass,outfit:df.outfit,acc:df.acc,frame:df.frame,pet:df.pet,owned:owned,stars:doneN,init:1,hairColor:'hc_black',ownedColors:['hc_black','hc_dbrown','hc_brown'],skinTone:'skin2',daily:{d:avToday(),sec:0,got:false,qz:0},days269:[],cele269:0};
+   p[AVK]={hair:df.hair,glass:df.glass,outfit:df.outfit,acc:df.acc,frame:df.frame,pet:df.pet,owned:owned,stars:doneN,initN298:doneN,init:1,hairColor:'hc_black',ownedColors:['hc_black','hc_dbrown','hc_brown'],skinTone:'skin2',daily:{d:avToday(),sec:0,got:false,qz:0},days269:[],cele269:0};
    try{V2.saveProfiles()}catch(e){}
  }
  var d=p[AVK];
@@ -19101,7 +19113,7 @@ function avStage297(w,opt){
 function avNote297(w){
  var a=avA297(w.outfit),n=[];
  if(w.glass&&w.glass!=='glass_none'&&!a[6]) n.push(w.outfit==='out_hero'?avt('超級英雄已經有眼罩，唔使戴眼鏡啦。','The superhero already has a mask, so no glasses here.'):avt('老師本身已經戴咗眼鏡啦。','The teacher is already wearing glasses.'));
- if(w.acc&&w.acc!=='acc_none'&&!AVCLIP297[w.acc]&&!a[5]) n.push(w.outfit==='out_daily3'?avt('呢套衫紮咗高馬尾，帽會留返俾其他衫戴；髮飾就照戴得。','This look has a high ponytail. Your hat is saved for other outfits, and hair clips still work.'):avt('呢套衫本身已經有帽，帽會留返俾其他衫戴；髮飾就照戴得。','This outfit already has its own hat. Your hat is saved for other outfits, and hair clips still work.'));
+ if(w.acc&&w.acc!=='acc_none'&&!AVCLIP297[w.acc]&&!a[5]) n.push(['out_daily3','out_rain','out_musician','out_scientist','out_ski','out_wizard','out_lunar'].indexOf(w.outfit)>=0?avt('呢套衫紮咗高馬尾，帽會留返俾其他衫戴；髮飾就照戴得。','This look has a high ponytail. Your hat is saved for other outfits, and hair clips still work.'):avt('呢套衫本身已經有帽，帽會留返俾其他衫戴；髮飾就照戴得。','This outfit already has its own hat. Your hat is saved for other outfits, and hair clips still work.'));
  return n.length?'<p class="avnote295">'+n.join('<br>')+'</p>':'';
 }
 function avStreakLeft295(it,st){ return Math.max(0,(it.streak||0)-((st&&st.cur)||0)); }
@@ -19223,6 +19235,16 @@ function avCelMaybe(){
  try{ if(typeof sfx==='function') sfx('win'); }catch(e){}
  try{ if(typeof burst==='function') burst(); }catch(e){}
 }
+function avStarNote298(){
+ if(avPrompt.classList.contains('on')||avConf.classList.contains('on')||avCel.classList.contains('on')) return false;
+ if(!avChosen()||avGateVis()||avParentVis()) return false;
+ var home=avEl('home');
+ if(!avPage.classList.contains('on')&&(!home||home.classList.contains('hide'))) return false;
+ var d=avData(); if(!d||!window.AV298NOTE) return false;
+ var n=window.AV298NOTE(d,avtB,(typeof VM!=='undefined'&&VM==='cmn')); if(!n) return false;
+ n.keys.forEach(function(k){ d[k]=1; }); avSave();
+ avPrompt.innerHTML=n.html; avPrompt.classList.add('on'); return true;
+}
 function avMaybePrompt(){
  if(avPrompt.classList.contains('on')) return;
  var d=avData(); if(!d) return;
@@ -19262,6 +19284,7 @@ window.AV259={
  close:avClosePage,
  promptGo:function(){ avPromptHide(); avOpenPage(); },
  promptLater:function(){ avPromptHide(); },
+ noteOk298:function(){ avPromptHide(); },
  tab:function(c){ avTab=c; avRender(); },
  pick:function(id){ var it=avItem(id); if(!it) return; avPrev[it.cat]=id; avRender(); },
  restore:function(){ var d=avData(); if(d) avPrev=avWorn(d); avRender(); },
@@ -19426,8 +19449,8 @@ try{ document.addEventListener('visibilitychange',function(){ if(document.visibi
 function avTick(){
  avRollover293();
  var now=Date.now(), dt=(now-avLastT)/1000; avLastT=now;
- try{avMaybePrompt()}catch(e){}
- try{avCelMaybe()}catch(e){}
+ var _n298=false; try{_n298=avStarNote298()}catch(e){}
+ if(!_n298){ try{avMaybePrompt()}catch(e){} try{avCelMaybe()}catch(e){} }
  if(avGateVis()){ var _gl=avEl('v2start-list'); if(_gl&&_gl.querySelector('.v2start-btn')&&!_gl.querySelector('.avgateav')){ try{avGateDecor()}catch(e){} } }
  var showC=avShouldShow();
  avCorner.style.display=showC?'block':'none';
