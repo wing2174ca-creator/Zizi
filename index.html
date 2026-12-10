@@ -18299,7 +18299,8 @@ function avCornerUpd(){
 function avGateVis(){ var g=avEl('v2start'); return !!(g&&g.style.display!=='none'); }
 function avParentVis(){ var p=avEl('parent'); return !!(p&&!p.classList.contains('hide')); }
 function avChosen(){ try{return !!sessionStorage.getItem('v2chosen')}catch(e){return false} }
-function avShouldShow(){ return avChosen()&&!avGateVis()&&!avParentVis()&&!avPage.classList.contains('on'); }
+function avCk285Vis(){ var s=avEl('ck285Stage'),p=avEl('sj'); return !!(s&&p&&!p.classList.contains('hide')); }
+function avShouldShow(){ return avChosen()&&!avGateVis()&&!avParentVis()&&!avPage.classList.contains('on')&&!avCk285Vis(); }
 /* ---------------- 造型頁 ---------------- */
 function avRender(){
  var d=avData(); if(!d) return;
@@ -20283,7 +20284,11 @@ try{
    有人訂 5 塊、有人訂 4 塊，一齊數 5+4；客人打電話嚟唔要 2 塊，變 9−2。
    對象約 3 歲：SVG/CSS 場景＋App 畫圖（ANYPIC 貓／小狗）＋TTS 旁白＋大掣慢節奏，唔用 AI 影片。
    星星：答啱（第一次就啱）經 AV259Earn 入賬；每題「每日最多入賬一次」（localStorage ck285d 按日旗標，
-   重玩同日唔再入賬，防刷星）；入口跟 v2.84 封頂閘 AV259Full（滿咗唔開＋AV259CapNotice 提示）。 */
+   重玩同日唔再入賬，防刷星）；入口跟 v2.84 封頂閘 AV259Full（滿咗唔開＋AV259CapNotice 提示）。
+   v2.86：補返 .ck285-stage 容器 CSS（position:relative＋clamp 等比高度＋overflow:hidden）——v2.85 漏寫呢條，
+   stage 入面全部絕對定位子元素走晒去對 viewport 定位（場景散開：計數圓圈／mini 飛去頁頂壓住 bar、
+   曲奇盤跌落頁底黐住全域導航、中間全空）。另：集數頁 bar 加 ck285-bar 容許換行；開集數頁時經
+   avShouldShow＋avCk285Vis 隱藏常駐頭像（同家長區 avParentVis 同一機制），離開自動恢復。 */
 (function(){
 'use strict';
 var S={run:0,cnt:0,target:0,mistake:0,earnedRun:0,phase:''};
@@ -20321,7 +20326,7 @@ function cookieBtn(seed){ return '<button type="button" class="ck285-ck" onclick
 function cookieStatic(seed,badge){ return '<span class="ck285-ck done" style="cursor:default">'+cookieSVG(seed)+(badge?'<span class="ck285-badge" style="display:block">'+badge+'</span>':'')+'<span class="ck285-x">✕</span></span>'; }
 function chrome(stage){
   show('sj');
-  el('sj').innerHTML='<div class="bar"><button class="btn l" onclick="CK285_exit()">← '+T('返回數學','Back to Maths')+'</button><span class="sub">🐱 '+T('貓貓賣曲奇 · 故事數學','Kitty sells cookies · Story maths')+'</span></div>'
+  el('sj').innerHTML='<div class="bar ck285-bar"><button class="btn l" onclick="CK285_exit()">← '+T('返回數學','Back to Maths')+'</button><span class="sub">🐱 '+T('貓貓賣曲奇 · 故事數學','Kitty sells cookies · Story maths')+'</span></div>'
   +'<div class="ck285-stage" id="ck285Stage">'+stage+'</div>'
   +'<p class="ck285-sub" id="ck285Sub"></p>'
   +'<div id="ck285Ctl" style="text-align:center"></div>';
@@ -20489,8 +20494,8 @@ function scene5(){
   var plate='<div class="ck285-tray">';
   for(var i=0;i<7;i++) plate+=cookieStatic(i+1,0);
   plate+='</div>';
-  chrome('<div class="ck285-cat happy" style="left:10%;bottom:64px">'+animal('🐱')+'</div>'
-  +'<div class="ck285-cat happy" style="right:10%;bottom:64px">'+animal('🐶')+'</div>'+plate);
+  chrome('<div class="ck285-cat happy" style="left:10%;bottom:140px">'+animal('🐱')+'</div>'
+  +'<div class="ck285-cat happy" style="right:10%;bottom:140px">'+animal('🐶')+'</div>'+plate);
   var starNote=S.earnedRun>0?('<br>⭐ +'+S.earnedRun):'';
   setSub('🎉 '+T('得返 7 塊曲奇！貓貓同小狗開心咁分嚟食。多謝你幫手數數！','Seven cookies left! Kitty and Puppy share them happily. Thank you for counting!')+starNote);
   say2('得返七塊曲奇！貓貓同小狗開心咁分嚟食。多謝你幫手數數！','Seven cookies left! Kitty and Puppy share them happily. Thank you for helping!');
@@ -20543,6 +20548,10 @@ try{
   +'.ck285-phone{position:absolute;left:50%;transform:translateX(-50%);top:8px;width:64px;height:64px;z-index:3}'
   +'.ck285-phone.ringing{animation:ck285ring .45s infinite}'
   +'.ck285-cat.happy{animation:ck285bounce .7s infinite alternate}'
+  +'.ck285-stage{position:relative;width:100%;max-width:540px;margin:10px auto 6px;height:clamp(300px,88vw,360px);background:linear-gradient(180deg,#d9f2ff,#fdf3d8 82%);border:3px solid #f0dfc2;border-radius:18px;overflow:hidden}'
+  +'.ck285-sub{font-size:19px;line-height:1.55;font-weight:600;text-align:center;margin:10px 6px 2px}'
+  +'.ck285-bar{flex-wrap:wrap;row-gap:4px}'
+  +'#ck285Ctl{padding-bottom:16px}'
   +'@keyframes ck285knock{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}'
   +'@keyframes ck285pop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}'
   +'@keyframes ck285ring{0%,100%{transform:translateX(-50%) rotate(-7deg)}50%{transform:translateX(-50%) rotate(7deg)}}'
