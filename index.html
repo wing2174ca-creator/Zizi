@@ -341,10 +341,10 @@ function nextQ(){if(qi>=qlist.length){$('qn').textContent='完成！';$('qp').te
 draw();
 </script>
 <div id="write" class="hide">
-<div class="bar"><button class="btn l" onclick="show('detail')">← 返回</button><span class="sub" id="wp"></span></div>
+<div class="bar"><button class="btn l" id="wBackBtn" onclick="writeBack292()">← 返回</button><span class="sub" id="wp"></span></div>
 <svg id="ws" viewBox="0 0 100 100"><rect x="1" y="1" width="98" height="98" class="bd"/><path d="M1 1L99 99M99 1L1 99M50 1V99M1 50H99" class="gd"/><path id="tp" style="fill:none;stroke:none"/><g id="gh"></g><g id="gdn"></g><g id="gcur"></g><g id="gu"></g></svg>
 <p style="text-align:center" id="wm"></p><p class="sub" style="text-align:center;font-size:12px">筆順資料：Make Me a Hanzi／Hanzi Writer Data（Arphic Public License）。字形以台灣字體為主，請對照教育局字表。</p>
-<p style="text-align:center"><button class="btn g" onclick="wAnim()">▶ 睇筆順</button><button class="btn" onclick="wReset()">↺ 重寫</button><button class="btn l" onclick="say(cur.c)">🔊</button></p>
+<p style="text-align:center"><button class="btn g" id="wAnimBtn" onclick="wAnim()">▶ 睇筆順</button><button class="btn" id="wResetBtn" onclick="wReset()">↺ 重寫</button><button class="btn l" onclick="say(cur.c)">🔊</button></p>
 </div>
 <div id="parent" class="hide">
 <div class="bar"><button class="btn l" onclick="show('home')">← 返回</button><span class="sub">家長頁</span></div>
@@ -356,6 +356,44 @@ var K=[['一','jat1','1️⃣','一個','一條棍仔就係「一」。天上有
 K.forEach(function(k){D.push({c:k[0],j:k[1],e:k[2],w:k[3],s:k[4],g:k[5],p:k[6]||''})});
 D.forEach(function(d){d.g=d.g||'N'});
 var EB=0;try{EB=+localStorage.getItem('hze')||0}catch(e){}
+/* v2.92：D 入面合併內置 S/OL＋sx.json/olx.json 仍然冇筆順資料嘅 9 隻字（唔用異體字筆順頂替）。
+   hasStroke292 只答 D 範圍：D 字除呢 9 隻外全部有資料（冷啟動未 fetch sx/olx 都算有，openWrite 會 fetch 兜底）；
+   非 D 字就睇而家載入咗嘅 S。日後補齊資料時刪走對應字（補晒可成表刪）。 */
+var NOSTROKE292={'溼':1,'粿':1,'鎚':1,'汙':1,'虯':1,'姍':1,'痠':1,'譟':1,'襬':1};
+function hasStroke292(c){if(NOSTROKE292[c])return false;if(typeof D!=='undefined'&&D.some(function(d){return d.c===c}))return true;return !!(typeof S!=='undefined'&&S[c])}
+window.NOSTROKE292=NOSTROKE292;window.hasStroke292=hasStroke292;
+/* v2.92c：筆順逐檔共享 promise cache。sx/olx 成個 App 只載一次（寫字頁／工作紙／字表列印／描名字共用）；
+   成功長 cache，失敗逐出等下次重試；loadStrokes292 永唔 reject，一檔失敗唔連累另一檔。 */
+var STROKE292={sx:null,olx:null},STROKEOK292={sx:false,olx:false};
+function loadStrokeFile292(k){
+ if(STROKE292[k])return STROKE292[k];
+ var p=Promise.resolve().then(function(){
+  if(typeof fetch!=='function')throw new Error('no fetch');
+  return fetch(k+'.json');
+ }).then(function(r){
+  if(!r||!r.ok)throw new Error('http '+(r&&r.status));
+  return r.json();
+ }).then(function(j){
+  if(!j||typeof j!=='object'||Array.isArray(j)||!Object.keys(j).length)throw new Error('bad stroke json');
+  var t=(k==='sx')?((typeof S!=='undefined')?S:null):((typeof OL!=='undefined')?OL:null);
+  if(!t)throw new Error('no stroke target');
+  Object.assign(t,j);STROKEOK292[k]=true;return j;
+ });
+ STROKE292[k]=p;
+ p.catch(function(){if(STROKE292[k]===p)STROKE292[k]=null});
+ return p;
+}
+function loadStrokes292(){
+ return Promise.all([
+  loadStrokeFile292('sx').catch(function(){return null}),
+  loadStrokeFile292('olx').catch(function(){return null})
+ ]);
+}
+window.STROKE292=STROKE292;window.STROKEOK292=STROKEOK292;window.loadStrokeFile292=loadStrokeFile292;window.loadStrokes292=loadStrokes292;
+/* v2.92：寫字頁返回記低來源（字卡／課堂＝detail；自訂字表傳入返字表描紅選單嘅函數）。 */
+var WBACK292=null;
+function writeBack292(){var f=WBACK292;WBACK292=null;if(f){try{f();return}catch(e){}}show('detail')}
+function wBtns292(on){['wAnimBtn','wResetBtn'].forEach(function(i){var b=document.getElementById(i);if(b)b.classList.toggle('hide',!on)})}
 var lv='N',vis=[],P={},IV=[0,1,3,7,14,30],wk=0,pts=[],dr=false,ul=null,NS='http://www.w3.org/2000/svg',BS='fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:7;';
 try{P=JSON.parse(localStorage.getItem('hzp')||'{}')}catch(e){}
 Object.keys(done).forEach(function(c){if(!P[c])P[c]={box:0,seen:1,ok:0,bad:0,tr:0,due:Date.now()+864e5}});
@@ -375,7 +413,7 @@ function draw(){var g=$('grid'),gs=[];g.innerHTML='';vis=[];
  $('stars').textContent=D.filter(function(d){return P[d.c]&&P[d.c].seen}).length;$('tot').textContent=D.length;
  var du=dueList();$('due').innerHTML=du.length?'<div class="warn">'+(EB===2?'📅 '+du.length+' characters to review today ':EB===1?'📅 今日有 '+du.length+' 個字要溫一溫 · '+du.length+' to review ':'📅 今日有 '+du.length+' 個字要溫一溫　')+'<button class="btn" onclick="startQuiz(dueList())">開始溫習</button></div>':''}
 function open(i){idx=i;cur=D[i];var hv=!!cur.p;$('dc').textContent=cur.c;$('dj').textContent=rj(cur);$('t0b').innerHTML=cePic(cur.e);$('t1s').innerHTML=cur.p||'';$('t2k').textContent=cur.c;
- $('evo').classList.toggle('hide',!hv);$('sc').classList.toggle('hide',hv);$('pb').textContent=hv?'▶ 睇佢變身':'▶ 聽例句';if(!hv)scene();$('wb').classList.toggle('hide',!S[cur.c]);
+ $('evo').classList.toggle('hide',!hv);$('sc').classList.toggle('hide',hv);$('pb').textContent=hv?'▶ 睇佢變身':'▶ 聽例句';if(!hv)scene();$('wb').classList.toggle('hide',!hasStroke292(cur.c));
  $('ds').textContent=sTxt(cur);$('dw').innerHTML='詞語：'+wl(cur);$('pos').textContent=(vis.indexOf(i)+1)+' / '+vis.length;
  [0,1,2].forEach(function(k){$('t'+k).classList.add('on')});show('detail');say(cur.c+'，'+cur.w);rec(cur.c,'s')}
 function nav(d){var k=vis.indexOf(idx);open(vis[(k+d+vis.length)%vis.length])}
@@ -385,10 +423,10 @@ function nextQ(){if(qi>=qlist.length){$('qn').textContent='完成！';$('qp').te
  var o=shuffle([q.a].concat(shuffle(D.filter(function(x){return x!==q.a})).slice(0,2))),h=$('qo');h.innerHTML='';
  o.forEach(function(d){var b=document.createElement('button');b.className='opt';b.textContent=d.c;b.onclick=function(){var r=d===q.a;b.classList.add(r?'ok':'no');if(r)qs++;$('qm').textContent=r?'啱！':'再諗諗，嗰個係「'+q.a.c+'」';say(r?'好叻！'+d.c:q.a.c);rec(q.a.c,'q',r);Array.prototype.forEach.call(h.children,function(x){x.disabled=true});qi++;setTimeout(nextQ,1600)};h.appendChild(b)});say(q.a.c)}
 function el(p,t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
-function openWrite(){show('write');if(OL[cur.c]&&S[cur.c]){wReset();return}
- var wm0=$('wm');if(wm0)wm0.textContent='載入筆順資料中…';
- Promise.all([fetch('sx.json').then(function(r){return r.json()}),fetch('olx.json').then(function(r){return r.json()})]).then(function(js){try{Object.assign(S,js[0]);Object.assign(OL,js[1])}catch(e){}wReset()}).catch(function(){wReset()});}
-function wReset(){wk=0;['gdn','gu','gh'].forEach(function(i){$(i).innerHTML=''});if(!OL[cur.c]||!S[cur.c]){$('wm').textContent='呢個字暫時冇筆順資料';$('wp').textContent=cur.c;return}OL[cur.c].forEach(function(d){el($('gh'),'path',{d:d,transform:OT,style:'fill:var(--sub);opacity:.22'})});$('wm').textContent='由圓點開始，跟住虛線一筆一筆寫';$('wp').textContent=cur.c+'　共 '+S[cur.c].length+' 筆';guide()}
+function openWrite(backFn){WBACK292=(typeof backFn==='function')?backFn:null;show('write');if(OL[cur.c]&&S[cur.c]){wReset();return}
+ wBtns292(false);var wm0=$('wm');if(wm0)wm0.textContent='載入筆順資料中…';
+ loadStrokes292().then(function(){wReset()});}
+function wReset(){wk=0;['gdn','gu','gh','gcur'].forEach(function(i){$(i).innerHTML=''});if(!OL[cur.c]||!S[cur.c]){wBtns292(false);$('wm').textContent='呢個字暫時冇筆順資料';$('wp').textContent=cur.c;return}wBtns292(true);OL[cur.c].forEach(function(d){el($('gh'),'path',{d:d,transform:OT,style:'fill:var(--sub);opacity:.22'})});$('wm').textContent='由圓點開始，跟住虛線一筆一筆寫';$('wp').textContent=cur.c+'　共 '+S[cur.c].length+' 筆';guide()}
 function guide(){var g=$('gcur');g.innerHTML='';var n=S[cur.c];if(wk>=n.length)return;var p=el(g,'path',{d:n[wk],style:'fill:none;stroke:var(--acc);stroke-width:2.5;stroke-dasharray:4 4;stroke-linecap:round'}),s=p.getPointAtLength(0);el(g,'circle',{cx:s.x,cy:s.y,r:6,style:'fill:var(--acc)'});var t=el(g,'text',{x:s.x,y:s.y+3.5,'text-anchor':'middle','font-size':9,style:'fill:#fff;font-weight:700'});t.textContent=wk+1}
 function pt(e){var s=$('ws'),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(s.getScreenCTM().inverse());return [p.x,p.y]}
 $('ws').addEventListener('pointerdown',function(e){if(!S[cur.c]||wk>=S[cur.c].length)return;dr=true;pts=[pt(e)];$('gu').innerHTML='';ul=el($('gu'),'path',{d:'M'+pts[0].join(' '),style:BS+'stroke:var(--acc2)'});try{this.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
@@ -511,13 +549,13 @@ function sceneNum(n){
  T(function(){burst($('nm'+(n-1)),10);sfx('ding')},1500+n*750+500)}
 
 /* 顏色：色塊漲大，之後同色嘅嘢跌落嚟 */
-var COL={'紅':['🍎','🍓','🌹'],'黃':['🍌','🌻','🐥'],'藍':['🐳','🦋','🧢'],'綠':['🐸','🥦','🌳'],'白':['☁️','🥚','🐑'],'黑':['🐈‍⬛','🎩','🎱']},
- WCOL={'紅':['蘋果','草莓','玫瑰'],'黃':['香蕉','向日葵','小雞'],'藍':['鯨魚','蝴蝶','帽'],'綠':['青蛙','西蘭花','大樹'],'白':['白雲','雞蛋','綿羊'],'黑':['黑貓','高帽','黑波']};
+var COL={'紅':['🍎','🍓','🌹'],'黃':['🍌','🌻','🐥'],'藍':['🐳','🦋','🧢'],'綠':['🐸','🥦','🌳'],'白':['☁️','🥚','🐑'],'黑':['🐈‍⬛','🎩','🎱'],'紫':['🍇','🍆','🟣'],'橙':['🍊','🥕','🎃']},
+ WCOL={'紅':['蘋果','草莓','玫瑰'],'黃':['香蕉','向日葵','小雞'],'藍':['鯨魚','蝴蝶','帽'],'綠':['青蛙','西蘭花','大樹'],'白':['白雲','雞蛋','綿羊'],'黑':['黑貓','高帽','黑波'],'紫':['葡萄','茄子','紫色'],'橙':['橙','紅蘿蔔','南瓜']};
 function sceneColor(c){
  var dark=(c==='白'||c==='黃')?'#3b2a1a':'#fff';
  var h='<div class="it a-pp" style="'+PS(50,34)+'"><span class="mid a-pul" style="--d:1.4s"><span class="in" style="display:flex;align-items:center;justify-content:center;width:112px;height:112px;border-radius:50%;background:'+CL[c]+';border:3px solid var(--line);font:700 66px \'Kaiti TC\',\'BiauKai\',\'KaiTi\',serif;color:'+dark+'">'+c+'</span></span></div>';
- COL[c].forEach(function(e,i){h+=I(e,PS(24+i*26,80,'--l:'+(.9+i*.5)+'s'),'a-drop',WCOL[c][i],'',46)});
- return ST(h,'紅黃藍綠白黑，認得「'+c+'」色！點一點小圖睇睇。')}
+ (COL[c]||[]).forEach(function(e,i){h+=I(e,PS(24+i*26,80,'--l:'+(.9+i*.5)+'s'),'a-drop',(WCOL[c]||[])[i]||c,'',46)});
+ return ST(h,'認得「'+c+'」色！點一點小圖睇睇。')}
 
 /* 身體：小朋友身上嗰個位置會閃 */
 function sceneBody(c){
@@ -599,8 +637,8 @@ var SC={
  '走':function(){return ST('<div class="gnd"></div>'+I('🚶',PS(50,56,'--d:5s'),'a-rx','走','a-bob',80)+I('🌳',PS(50,50,'--d:12s'),'a-lx','','',56),'一步一步，行路行路。')},
  '開':function(){return ST(I('☀️',PS(50,52),'a-pul','開','',72)+'<div class="door a-dl" style="left:calc(50% - 53px)"></div><div class="door a-dr" style="left:calc(50% + 3px)"></div>','門打開，光線照入嚟！')}
 };
-/* 預設：動畫版emoji（保險） */
-function sceneGen(){return ST(I(cur.e,PS(50,52),'a-hop',cur.w,'',96),sTxt(cur))}
+/* 預設：CE 圖（按 emoji 對應嘅圖，唔係每字專屬插圖；.ceimg 1em 跟 .in 嘅 96px，bundle 未載入時 .cepic placeholder 會由 ceSwap 換圖；冇 CE 圖先 fallback emoji） */
+function sceneGen(){return ST(I(cePic(cur.e),PS(50,52),'a-hop',cur.w,'',96),sTxt(cur))}
 
 function scene(){var c=cur.c;
  if(NUM[c]){sceneNum(NUM[c]);return}
@@ -1502,8 +1540,9 @@ CU.name=function(k){var nm=ND.name||'';put(bar("NW.go('"+k+"')",'✍️ 描名�
  var inp=document.getElementById('nmi');inp.value=nm;var cv=document.getElementById('nc'),W=cv.clientWidth||340;cv.width=W;var g=cv.getContext('2d'),drawing=false,strokes=0;
  function guide(){g.fillStyle='#fff';g.fillRect(0,0,W,200);var t=(inp.value||'Name').trim()||'Name';var fs=Math.min(110,Math.floor(W*.92/(t.length*.62)));g.font='700 '+fs+'px "Century Gothic","Trebuchet MS",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=2;g.strokeStyle='#bbb';g.setLineDash([6,5]);g.strokeText(t,W/2,100);g.setLineDash([]);g.fillStyle='rgba(0,0,0,.07)';g.fillText(t,W/2,100);g.lineCap='round';g.lineJoin='round'}
 /* 描名字 SX：2077 字筆順中心線存喺 sx.json，用到先載入一次；810 字內置 S 唔使載入。 */
-var SXState=0,SXWait=[];
+var SXState=((typeof STROKEOK292!=='undefined'&&STROKEOK292.sx)?2:0),SXWait=[];
 function loadSX(cb){
+ if(SXState!==3&&typeof STROKEOK292!=='undefined'&&STROKEOK292.sx)SXState=2;
  if(SXState===2){if(cb)cb(true);return}
  if(SXState===3){if(cb)cb(false);return}
  if(cb)SXWait.push(cb);
@@ -1511,13 +1550,13 @@ function loadSX(cb){
  SXState=1;
  function done(ok){SXState=ok?2:3;var w=SXWait;SXWait=[];w.forEach(function(f){try{f(ok)}catch(e){}})}
  try{
-  if(typeof fetch!=='function')throw new Error('no fetch');
-  fetch('sx.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){try{Object.assign(S,j)}catch(e){}done(true)}).catch(function(){done(false)});
+  loadStrokeFile292('sx').then(function(){done(true)}).catch(function(){done(false)});
  }catch(e){done(false)}
 }
 /* 描名字 OLX：2077 字描紅輪廓存喺 olx.json，用到先載入一次；810 字內置 OL 唔使載入。 */
-var OLXState=0,OLXWait=[];
+var OLXState=((typeof STROKEOK292!=='undefined'&&STROKEOK292.olx)?2:0),OLXWait=[];
 function loadOLX(cb){
+ if(OLXState!==3&&typeof STROKEOK292!=='undefined'&&STROKEOK292.olx)OLXState=2;
  if(OLXState===2){if(cb)cb(true);return}
  if(OLXState===3){if(cb)cb(false);return}
  if(cb)OLXWait.push(cb);
@@ -1525,12 +1564,12 @@ function loadOLX(cb){
  OLXState=1;
  function done(ok){OLXState=ok?2:3;var w=OLXWait;OLXWait=[];w.forEach(function(f){try{f(ok)}catch(e){}})}
  try{
-  if(typeof fetch!=='function')throw new Error('no fetch');
-  fetch('olx.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){try{Object.assign(OL,j)}catch(e){}done(true)}).catch(function(){done(false)});
+  loadStrokeFile292('olx').then(function(){done(true)}).catch(function(){done(false)});
  }catch(e){done(false)}
 }
  function showSO(){var box=document.getElementById('nso');if(!box)return;box.innerHTML='';var t=(inp.value||'').trim();if(!t||typeof S==='undefined'||typeof OL==='undefined')return;var all=[];for(var i=0;i<t.length;i++){var ch=t[i];if(all.indexOf(ch)<0)all.push(ch)}var cs=[];for(var i=0;i<all.length;i++){if(S[all[i]])cs.push(all[i])}var needSX=[];for(var i=0;i<all.length;i++){var ch=all[i];if(!S[ch]&&/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/.test(ch))needSX.push(ch)}if(!cs.length&&!needSX.length)return;
-  var hd=document.createElement('p');hd.className='sub';hd.style.textAlign='center';hd.textContent='✏️ 筆順：由圓點開始，跟住虛線一筆一筆寫';box.appendChild(hd);
+  var hd=document.createElement('p');hd.className='sub';hd.style.textAlign='center';hd.textContent='✏️ 筆順：由圓點開始，跟住虛線一筆一筆寫';if(cs.length)box.appendChild(hd);
+  function missingNote292(){if(SXState!==2||!needSX.length)return;var nt=document.createElement('p');nt.className='sub';nt.style.textAlign='center';nt.textContent=(typeof EB!=='undefined'&&EB===2)?('No stroke-order data for '+needSX.join(', ')+' yet — you can trace the grey character above.'):('「'+needSX.join('、')+'」暫時冇筆順資料，可以喺上面跟住灰色嘅字描一描。');box.appendChild(nt)}
   function traceOne(box,ch){
    var n=S[ch].length;
    var w=document.createElement('div');w.className='story';w.style.textAlign='center';
@@ -1587,6 +1626,7 @@ function loadOLX(cb){
    }
    return;
   }
+  missingNote292();
   var need=[];cs.forEach(function(ch){if(!OL[ch])need.push(ch)});
   if(need.length&&OLXState!==2){
    if(OLXState===3){
@@ -1981,7 +2021,7 @@ function switchProfile(id){
   location.reload();
 }
 function addProfileFromForm(){
-  var name=($('v2pname')&&$('v2pname').value||'').trim();
+  var name=($('v2pname')&&$('v2pname').value||'').trim().slice(0,12);
   var level=$('v2plevel')?$('v2plevel').value:'N';
   var emoji=$('v2pemoji')?$('v2pemoji').value:'🧒';
   if(V2.profiles.profiles.length>=6){alert('最多 6 個小朋友。');return}
@@ -2273,45 +2313,198 @@ function previewPrint(){buildPrintCards();document.body.classList.toggle('v2show
 
 /* ---------- 備份（功能 5） ---------- */
 function bkMsg(t){var m=$('v2bkmsg');if(m)m.textContent=t;else if(typeof toast==='function')toast(t)}
+/* v2.92：備份匯入硬化。正常匯出檔一定有齊七個進度鍵；明顯損壞檔喺 confirm／寫入之前拒絕，
+   可修復欄位先安全化。只補白名單設定／每日旗標／入學準備。v2.92c：家長錄音行另一管線（V271 export/prepare/applyRecs293），cleanBackup292 只負責 profiles/settings。 */
+function plain292(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
+function json292(v,arrayOk){
+  if(v==null)return true;
+  if(typeof v!=='string')return false;
+  try{var x=JSON.parse(v);return arrayOk?Array.isArray(x):plain292(x)}catch(e){return false}
+}
+function backupLocal292(){
+  var o={};['hznamevoice','zz232off','ck285d','hzrev272','race290last'].forEach(function(k){o[k]=lsGet(k)});return o;
+}
+function backupChildLocal292(){
+  var o={};V2.profiles.profiles.forEach(function(p){o[p.id]=lsGet('zz229:'+p.id)});return o;
+}
+function cleanBackup292(obj){
+  if(!plain292(obj)||obj.app!=='字字有故事'||obj.version!==2||!plain292(obj.profiles)||!Array.isArray(obj.profiles.profiles))throw new Error('bad backup');
+  var src=obj.profiles.profiles;
+  if(src.length<1||src.length>6)throw new Error('bad profile count');
+  var colors=['#ff8a3d','#4cb7a5','#7a6ff0','#e5484d','#3b82f6','#f59e0b'];
+  var used={},out=[];
+  src.forEach(function(p,i){
+    if(!plain292(p)||!plain292(p.data))throw new Error('bad profile');
+    var data={};
+    LEGACY.forEach(function(k){
+      if(!Object.prototype.hasOwnProperty.call(p.data,k)||!json292(p.data[k],false))throw new Error('bad profile data');
+      data[k]=p.data[k];
+    });
+    var q={};
+    Object.keys(p).forEach(function(k){
+      if(['id','name','level','emoji','color','data','log','__proto__','constructor','prototype'].indexOf(k)<0)q[k]=p[k];
+    });
+    ['av259','wl268','ls267','caDone','d222'].forEach(function(k){if(q[k]!=null&&!plain292(q[k]))delete q[k]});
+    if(q.av259&&(!Array.isArray(q.av259.owned)||!plain292(q.av259.daily)||!isFinite(+q.av259.stars)))delete q.av259;
+    if(q.wl268&&!Array.isArray(q.wl268.lists))delete q.wl268;
+    var rawId=(typeof p.id==='string'||typeof p.id==='number')?String(p.id):'';
+    var id=/^[A-Za-z0-9_-]{1,64}$/.test(rawId)&&!used[rawId]?rawId:'';
+    if(!id){var n=i+1;do{id='p_import_'+n;n++}while(used[id])}
+    used[id]=1;q.id=id;q._origId292=rawId;
+    q.name=p.name==null?'':String(p.name).trim().slice(0,12);
+    if(!q.name)q.name=defProfName(i+1);
+    q.level=['N','K','K2','K3'].indexOf(p.level)>=0?p.level:'N';
+    q.emoji=['🧒','👧','👦','🦊','🐰','🐻'].indexOf(p.emoji)>=0?p.emoji:'🧒';
+    q.color=/^#[0-9a-fA-F]{6}$/.test(p.color||'')?p.color:colors[i%colors.length];
+    q.data=data;q.log=plain292(p.log)?p.log:{};
+    out.push(q);
+  });
+  var current=null;
+  out.forEach(function(p){if(!current&&(p.id===obj.profiles.current||p._origId292===obj.profiles.current))current=p.id});
+  if(!current)current=out[0].id;
+  var settings={},ss=plain292(obj.settings)?obj.settings:{};
+  if(['yue','cmn'].indexOf(ss.hzm)>=0)settings.hzm=ss.hzm;
+  if(['0','1'].indexOf(String(ss.hzs))>=0&&ss.hzs!=null)settings.hzs=String(ss.hzs);
+  if(['0','1','2'].indexOf(String(ss.hze))>=0&&ss.hze!=null)settings.hze=String(ss.hze);
+  if(['auto','jyut','zhu','pin','hide'].indexOf(ss.hzphon)>=0)settings.hzphon=ss.hzphon;
+  var local={},ll=plain292(obj.local292)?obj.local292:{};
+  if(Object.prototype.hasOwnProperty.call(ll,'hznamevoice')&&(ll.hznamevoice==null||['yue','cmn'].indexOf(ll.hznamevoice)>=0))local.hznamevoice=ll.hznamevoice;
+  ['zz232off','ck285d','hzrev272'].forEach(function(k){if(Object.prototype.hasOwnProperty.call(ll,k)&&json292(ll[k],false))local[k]=ll[k]});
+  if(Object.prototype.hasOwnProperty.call(ll,'race290last')&&json292(ll.race290last,true))local.race290last=ll.race290last;
+  var childLocal={},cc=plain292(obj.childLocal292)?obj.childLocal292:{};
+  out.forEach(function(p){
+    if(Object.prototype.hasOwnProperty.call(cc,p._origId292)&&json292(cc[p._origId292],false))childLocal[p.id]=cc[p._origId292];
+    delete p._origId292;
+  });
+  return {profiles:{version:2,current:current,profiles:out},settings:settings,local:local,childLocal:childLocal};
+}
+/* v2.92c：錄音備份共用上限（匯出匯入同一組，唔產出匯入唔返嘅檔）。
+   檔案 128MiB／單段解碼 2MiB／總解碼 90MiB／段數 <= D.length（段數喺 V271 查）。
+   90MiB 解碼 -> base64 約 120MiB，連進度仍喺 128MiB 之內（匯出再查最終檔案大細兜底）。 */
+var RECLIM293={file:128*1024*1024,one:2*1024*1024,total:90*1024*1024};
+window.RECLIM293=RECLIM293;
+var _bkBusy293=false;
+function bkT293(zh,en){var e=0;try{e=EB}catch(_){}return e===2?en:(e===1?zh+'\n'+en:zh)}
+function bkMB293(n){return Math.round((+n||0)/104857.6)/10}
 function exportBackup(){
-  syncCurrent();
-  var d=new Date();
-  var data={app:'字字有故事',version:2,exportedAt:d.toISOString(),profiles:V2.profiles,settings:{hzm:lsGet('hzm'),hzs:lsGet('hzs'),hze:lsGet('hze'),hzphon:phonMode}};
-  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  var a=document.createElement('a');
-  var fn='字字有故事-備份-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.json';
-  a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();
-  setTimeout(function(){try{URL.revokeObjectURL(a.href)}catch(e){}a.remove()},500);
-  bkMsg('已匯出 '+fn);
+  if(_bkBusy293)return Promise.resolve();
+  _bkBusy293=true;
+  return Promise.resolve().then(function(){
+    syncCurrent();
+    var v=window.V271,idxN=0;
+    try{var o=JSON.parse(localStorage.getItem('hzrec')||'{}');if(o&&typeof o==='object')idxN=Object.keys(o).length}catch(e){}
+    if(idxN&&!(v&&v.exportRecs293))throw new Error('recorder unavailable');
+    return (v&&v.exportRecs293)?v.exportRecs293():{recordings:[],missing:0,totalBytes:0};
+  }).then(function(rec){
+    var recordings=(rec&&rec.recordings)||[];
+    if(rec&&rec.over){
+      /* 超限：唔產出匯入唔返嘅檔，講明上限，俾揀只匯出進度 */
+      if(!confirm(bkT293(
+        '家長錄音太多或者太大，入唔到備份（上限：每段 '+bkMB293(RECLIM293.one)+' MB、錄音總共 '+bkMB293(RECLIM293.total)+' MB）。\n撳「確定」只匯出進度（唔包錄音）；撳「取消」就唔匯出。',
+        'The parent recordings are too many or too large for a backup (limits: '+bkMB293(RECLIM293.one)+' MB per recording, '+bkMB293(RECLIM293.total)+' MB of recordings in total).\nTap OK to export progress only (without recordings), or Cancel to stop.')))return;
+      recordings=[];
+    }else if(rec&&rec.missing){
+      if(!confirm(bkT293(
+        '有 '+rec.missing+' 段錄音讀唔到或者用唔到，唔會入到備份；其餘 '+recordings.length+' 段會照包。繼續匯出？',
+        rec.missing+' recording(s) could not be read or used and will be left out; the other '+recordings.length+' will be included. Export anyway?')))return;
+    }
+    var d=new Date();
+    function make293(recs){
+      var data={app:'字字有故事',version:2,exportedAt:d.toISOString(),profiles:V2.profiles,settings:{hzm:lsGet('hzm'),hzs:lsGet('hzs'),hze:lsGet('hze'),hzphon:phonMode},local292:backupLocal292(),childLocal292:backupChildLocal292()};
+      if(recs&&recs.length)data.recordings=recs; /* 冇錄音唔出鍵；version 保持 2，舊 App 照讀到進度 */
+      var text=JSON.stringify(data);
+      var blob=new Blob([text],{type:'application/json'});
+      return {blob:blob,size:(blob.size!=null?blob.size:text.length)};
+    }
+    var out=make293(recordings);
+    if(recordings.length&&out.size>RECLIM293.file){
+      if(!confirm(bkT293(
+        '連錄音嘅備份檔太大（上限 '+bkMB293(RECLIM293.file)+' MB），匯入唔返。\n撳「確定」只匯出進度（唔包錄音）；撳「取消」就唔匯出。',
+        'The backup file with recordings is too large (limit '+bkMB293(RECLIM293.file)+' MB) and could not be imported back.\nTap OK to export progress only (without recordings), or Cancel to stop.')))return;
+      recordings=[];out=make293(recordings);
+    }
+    var a=document.createElement('a');
+    var fn='字字有故事-備份-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.json';
+    a.href=URL.createObjectURL(out.blob);a.download=fn;document.body.appendChild(a);a.click();
+    setTimeout(function(){try{URL.revokeObjectURL(a.href)}catch(e){}a.remove()},60000); /* 大檔下載慢，延遲 60 秒先 revoke */
+    bkMsg(bkT293('已匯出 '+fn+'（'+recordings.length+' 段錄音，約 '+bkMB293(out.size)+' MB）',
+                 'Exported '+fn+' ('+recordings.length+' recordings, about '+bkMB293(out.size)+' MB)'));
+  }).catch(function(e){
+    /* IDB 開唔到等任何失敗：中止、唔下載半截檔 */
+    var m=bkT293('匯出唔到：讀唔到家長錄音或者儲存有問題，冇產出備份檔。請再試一次。',
+                 'Export failed: the parent recordings or storage could not be read, so no backup file was created. Please try again.');
+    bkMsg(m);alert(m);
+  }).then(function(){_bkBusy293=false},function(){_bkBusy293=false});
 }
 function importBackup(){
+  if(_bkBusy293)return;
   var inp=$('v2import');if(!inp)return;
   inp.value='';
   inp.onchange=function(){
+    if(_bkBusy293)return;
     var f=inp.files&&inp.files[0];if(!f)return;
+    if(f.size!=null&&f.size>RECLIM293.file){ /* readAsText 之前拒絕，唔好食爆記憶體 */
+      var m0=bkT293('呢個檔案太大（上限 '+bkMB293(RECLIM293.file)+' MB），冇改到任何資料。',
+                    'This file is too large (limit '+bkMB293(RECLIM293.file)+' MB). Nothing was changed.');
+      bkMsg(m0);alert(m0);return;
+    }
+    _bkBusy293=true;
     var r=new FileReader();
     r.onload=function(){
+      var obj,valid=[],skipped=0,hasRecKey=false;
       try{
-        var obj=JSON.parse(r.result);
-        if(!obj||!obj.profiles||!obj.profiles.profiles||!Array.isArray(obj.profiles.profiles)||!obj.profiles.profiles.length)throw new Error('no profiles');
-        obj.profiles.profiles.forEach(function(p){if(!p.id||!p.data)throw new Error('bad profile')});
-        if(!confirm('匯入會覆蓋而家所有小朋友嘅進度同設定，確定？'))return;
-        V2.profiles=obj.profiles;saveProfiles();
-        if(obj.settings){
-          if(obj.settings.hzm!=null)lsSet('hzm',obj.settings.hzm);
-          if(obj.settings.hzs!=null)lsSet('hzs',obj.settings.hzs);
-          if(obj.settings.hze!=null)lsSet('hze',obj.settings.hze);
-          if(obj.settings.hzphon){phonMode=obj.settings.hzphon;lsSet('hzphon',phonMode)}
+        var raw=JSON.parse(r.result);
+        obj=cleanBackup292(raw); /* profiles/settings 嚴格檢查，損壞成檔拒絕（confirm／寫入之前） */
+        hasRecKey=!!(raw&&typeof raw==='object'&&raw.recordings!==undefined);
+        var nonEmpty=hasRecKey&&(!Array.isArray(raw.recordings)||raw.recordings.length>0);
+        if(nonEmpty&&!(window.V271&&V271.prepareRecs293&&V271.applyRecs293))throw new Error('recorder unavailable');
+        if(hasRecKey&&window.V271&&V271.prepareRecs293){
+          var pr=V271.prepareRecs293(raw.recordings); /* 同步零寫入；結構問題 throw，逐段壞計 skipped */
+          valid=pr.valid;skipped=pr.skipped;
         }
+      }catch(e){
+        _bkBusy293=false;
+        bkMsg(bkT293('備份檔唔啱格式，冇改到任何資料。請揀返由呢個 App 匯出嘅 .json 檔。',
+                     'That backup file is not in the right format. Nothing was changed. Please choose a .json file exported by this app.'));
+        alert(bkT293('備份檔唔啱格式，冇改到任何資料。','That backup file is not in the right format. Nothing was changed.'));
+        return;
+      }
+      var zh='匯入會覆蓋而家所有小朋友嘅進度同設定。',en='Importing will overwrite all children\u2019s progress and settings on this device.';
+      if(hasRecKey){
+        zh+='\n備份入面有 '+valid.length+' 段有效家長錄音：同字嘅舊錄音會被取代，其他錄音保留。';
+        en+='\nThe backup has '+valid.length+' valid parent recording(s): an existing recording for the same character will be replaced, other recordings are kept.';
+        if(skipped){zh+='\n另有 '+skipped+' 段錄音唔啱格式或者用唔到，會跳過。';en+='\n'+skipped+' recording(s) are not usable and will be skipped.'}
+      }else{
+        zh+='\n呢個備份冇錄音，現有錄音會保留。';en+='\nThis backup has no recordings; existing recordings are kept.';
+      }
+      if(!confirm(bkT293(zh+'\n確定？',en+'\nContinue?'))){_bkBusy293=false;return} /* 取消＝零改動 */
+      /* 寫入次序：錄音先（失敗就進度唔郁）、進度後 */
+      var stage293='rec';
+      Promise.resolve(valid.length?V271.applyRecs293(valid):null).then(function(){stage293='progress';
+        V2.profiles=obj.profiles;saveProfiles();
+        if(obj.settings.hzm!=null)lsSet('hzm',obj.settings.hzm);
+        if(obj.settings.hzs!=null)lsSet('hzs',obj.settings.hzs);
+        if(obj.settings.hze!=null)lsSet('hze',obj.settings.hze);
+        if(obj.settings.hzphon){phonMode=obj.settings.hzphon;lsSet('hzphon',phonMode)}
+        Object.keys(obj.local).forEach(function(k){if(obj.local[k]==null)lsDel(k);else lsSet(k,obj.local[k])});
+        Object.keys(obj.childLocal).forEach(function(id){if(obj.childLocal[id]==null)lsDel('zz229:'+id);else lsSet('zz229:'+id,obj.childLocal[id])});
         var cur=curProfile();V2.current=V2.profiles.current||cur.id;V2.log=(cur&&cur.log)||{};
         writeProfileToLegacy(cur);saveProfiles();
+        _bkBusy293=false;
+        alert(bkT293('匯入完成'+(hasRecKey?'（'+valid.length+' 段錄音'+(skipped?'，跳過 '+skipped+' 段':'')+'）':'')+'。',
+                     'Import complete'+(hasRecKey?' ('+valid.length+' recordings'+(skipped?', '+skipped+' skipped':'')+')':'')+'.'));
         location.reload();
-      }catch(e){
-        bkMsg('備份檔唔啱格式，冇改到任何資料。請揀返由呢個 App 匯出嘅 .json 檔。');
-        alert('備份檔唔啱格式，冇改到任何資料。');
-      }
+      }).catch(function(e){
+        _bkBusy293=false;
+        var m=(stage293==='rec')
+          ?bkT293('匯入失敗：儲存錄音嗰陣出問題，進度冇覆蓋到。請再試一次。',
+                  'Import failed while saving the recordings; progress was not overwritten. Please try again.')
+          :bkT293('錄音已匯入，但寫入進度嗰陣出問題。請再匯入一次。',
+                  'The recordings were imported, but writing the progress failed. Please import again.');
+        bkMsg(m);alert(m);
+      });
     };
-    r.onerror=function(){bkMsg('讀唔到呢個檔案，冇改到任何資料。')};
+    r.onerror=function(){_bkBusy293=false;bkMsg(bkT293('讀唔到呢個檔案，冇改到任何資料。','This file could not be read. Nothing was changed.'))};
     r.readAsText(f);
   };
   inp.click();
@@ -2327,11 +2520,11 @@ function parentExtras(){
   if(en2){
     h+='<h3 class="sec">🔤 Pronunciation display</h3><div class="story">Now: <b>'+phonLabelEN()+'</b><br><span class="v2phon-row">'+[['auto','Auto'],['jyut','Jyutping'],['zhu','Zhuyin'],['pin','Pinyin'],['hide','Hide']].map(function(m){return '<button class="btn l" onclick="V2.setPhon(\''+m[0]+'\')">'+m[1]+'</button>'}).join('')+'</span><br><span class="sub">Auto = Jyutping for Cantonese, Zhuyin for Mandarin. The pronunciation on the cards changes too.</span></div>';
     h+='<h3 class="sec">🖨\ufe0f Bilingual word cards</h3><div class="story">Word cards for clothing, school English, help phrases, safety, feelings, animals, festivals, the anthem, family and more \u2014 '+printTotal()+' cards. Print on A4 and cut out; choose the topics you want.<br><button class="btn" onclick="V2.printCards()">🖨\ufe0f Print / share PDF</button> <button class="btn l" onclick="V2.previewPrint()">👀 Preview print version</button>'+printSelHtml()+'</div>';
-    h+='<h3 class="sec">💾 Back up progress</h3><div class="story">The backup includes all children\u2019s progress and settings. It stays on this device and is never uploaded.<br><button class="btn" onclick="V2.exportBackup()">\u2b07\ufe0f Export backup</button> <button class="btn l" onclick="V2.importBackup()">\u2b06\ufe0f Import backup</button><input type="file" id="v2import" accept=".json,application/json" style="display:none"><br><span id="v2bkmsg" class="sub"></span></div>';
+    h+='<h3 class="sec">💾 Back up progress</h3><div class="story">The backup includes children\u2019s progress, settings and parent voice recordings. The app never uploads it \u2014 the file stays wherever you save it. But the file contains your voice and your children\u2019s progress: anyone you give it to can hear the recordings and see the progress, so please keep it safe.<br><button class="btn" onclick="V2.exportBackup()">\u2b07\ufe0f Export backup</button> <button class="btn l" onclick="V2.importBackup()">\u2b06\ufe0f Import backup</button><input type="file" id="v2import" accept=".json,application/json" style="display:none"><br><span id="v2bkmsg" class="sub"></span></div>';
   }else{
     h+='<h3 class="sec">🔤 \u8b80\u97f3\u986f\u793a</h3><div class="story">\u800c\u5bb6\uff1a<b>'+phonLabel()+'</b><br><span class="v2phon-row">'+PHON_MODES.map(function(m){return '<button class="btn l" onclick="V2.setPhon(\''+m[0]+'\')">'+m[1]+'</button>'}).join('')+'</span><br><span class="sub">\u81ea\u52d5\uff1d\u7cb5\u8a9e\u7528\u7cb5\u62fc\uff0c\u570b\u8a9e\u7528\u6ce8\u97f3\u3002\u5b57\u5361\u4e0a\u9762\u5605\u8b80\u97f3\u90fd\u6703\u4e00\u9f4a\u8f49\u3002</span></div>';
     h+='<h3 class="sec">🖨\ufe0f 雙語詞卡</h3><div class="story">衣著、上學英文、求助句子、安全、情緒、動物、節日、國歌、家人等，共 '+printTotal()+' 張卡，A4 列印，剪開就用得。可以揀要印嘅主題。<br><button class="btn" onclick="V2.printCards()">🖨\ufe0f 列印 / 分享 PDF</button> <button class="btn l" onclick="V2.previewPrint()">👀 預覽列印版</button>'+printSelHtml()+'</div>';
-    h+='<h3 class="sec">💾 \u5099\u4efd\u9032\u5ea6</h3><div class="story">\u5099\u4efd\u5305\u62ec\u6652\u6240\u6709\u5c0f\u670b\u53cb\u5605\u9032\u5ea6\u540c\u8a2d\u5b9a\uff0c\u6de8\u4fc2\u5b58\u55ba\u4f60\u90e8\u6a5f\uff0c\u5514\u6703\u4e0a\u50b3\u3002<br><button class="btn" onclick="V2.exportBackup()">\u2b07\ufe0f \u532f\u51fa\u5099\u4efd</button> <button class="btn l" onclick="V2.importBackup()">\u2b06\ufe0f \u532f\u5165\u5099\u4efd</button><input type="file" id="v2import" accept=".json,application/json" style="display:none"><br><span id="v2bkmsg" class="sub"></span></div>';
+    h+='<h3 class="sec">💾 \u5099\u4efd\u9032\u5ea6</h3><div class="story">\u5099\u4efd\u5305\u62ec\u5c0f\u670b\u53cb\u5605\u9032\u5ea6\u540c\u8a2d\u5b9a\uff0c\u6de8\u4fc2\u5b58\u55ba\u4f60\u90e8\u6a5f\uff0c\u5514\u6703\u4e0a\u50b3\u3002備份亦包括家長錄音。App 唔會上傳備份檔，個檔存喺你揀嘅地方；但個檔入面有你把聲同小朋友嘅進度，俾邊個，邊個就聽到錄音、睇到進度，請好好保管。<br><button class="btn" onclick="V2.exportBackup()">\u2b07\ufe0f \u532f\u51fa\u5099\u4efd</button> <button class="btn l" onclick="V2.importBackup()">\u2b06\ufe0f \u532f\u5165\u5099\u4efd</button><input type="file" id="v2import" accept=".json,application/json" style="display:none"><br><span id="v2bkmsg" class="sub"></span></div>';
   }
   h+='</div>';
   pg.insertAdjacentHTML('beforeend',h);
@@ -2424,7 +2617,7 @@ function chooseChild(id){
   try{if(typeof draw==='function')draw()}catch(e){}
 }
 function addProfileFromStart(){
-  var name=($('v2sname')&&$('v2sname').value||'').trim();
+  var name=($('v2sname')&&$('v2sname').value||'').trim().slice(0,12);
   var level=$('v2slevel')?$('v2slevel').value:'N';
   var emoji=$('v2semoji')?$('v2semoji').value:'🧒';
   if(V2.profiles.profiles.length>=6){alert('最多 6 個小朋友。');return}
@@ -4048,7 +4241,7 @@ function wsPageHtml(chars,pageIdx,pageCount,title){
   h+='<p class="v2ws-sub">每字：1個示範，3個描紅，2個自己寫</p>';
   h+='<p class="v2ws-name">姓名 ________　日期 ________</p>';
   chars.forEach(function(ch){h+=wsRowHtml(ch)});
-  h+='<p class="v2ws-foot">字形及筆順資料來源：Hanzi Writer Data（Make Me a Hanzi）· Arphic Public License · 字字有故事</p>';
+  h+='<p class="v2ws-foot">字形及筆順資料來源：Hanzi Writer Data（Make Me a Hanzi）· Arphic Public License；冇筆順資料嘅字用字體灰字顯示 · 字字有故事</p>';
   h+='</div>';
   return h;
 }
@@ -4095,12 +4288,20 @@ function wsGenerate(){
     if(pr)pr.innerHTML='';
     return;
   }
-  var pages=[];
-  for(var i=0;i<chars.length;i+=8)pages.push(chars.slice(i,i+8));
-  var html=pages.map(function(pg,ix){return wsPageHtml(pg,ix,pages.length,title)}).join('');
-  if(pr)pr.innerHTML=html;
-  if(prev)prev.innerHTML='<p><button class="btn g" onclick="V210.wsPrint()">🖨️ 打印</button> <span class="sub">下面就係列印預覽（同印出嚟一樣）。</span></p>'+html;
-  if(msg)msg.textContent='已生成 '+chars.length+' 隻字，共 '+pages.length+' 頁。';
+  function build292(){
+   var pages=[];
+   for(var i=0;i<chars.length;i+=8)pages.push(chars.slice(i,i+8));
+   var html=pages.map(function(pg,ix){return wsPageHtml(pg,ix,pages.length,title)}).join('');
+   if(pr)pr.innerHTML=html;
+   if(prev)prev.innerHTML='<p><button class="btn g" onclick="V210.wsPrint()">🖨️ 打印</button> <span class="sub">下面就係列印預覽（同印出嚟一樣）。</span></p>'+html;
+   if(msg)msg.textContent='已生成 '+chars.length+' 隻字，共 '+pages.length+' 頁。';
+  }
+  /* v2.92：照字表列印 printList268——冷啟動先 fetch sx/olx 再砌，唔好成批有資料嘅字都變字體灰字；fetch 失敗照砌（灰字兜底）。 */
+  var need292=chars.some(function(c){return !(typeof OL!=='undefined'&&OL[c]&&typeof S!=='undefined'&&S[c])});
+  if(need292&&typeof fetch==='function'){
+   if(msg)msg.textContent='載入筆順資料中…';
+   loadStrokes292().then(function(){build292()});
+  }else build292();
 }
 function wsPrint(){try{window.print()}catch(e){}}
 
@@ -5752,13 +5953,13 @@ function _P217(zh,en){ var e=_eb217(); return e===2?en:(e===1?zh+'<br><span clas
 /* ---------- 私隱政策文字（同獨立檔案一致） ---------- */
 var PP217=[
  {t:'我們收集什麼資料',te:'What information we collect',b:'我們不收集任何個人資料。App 不會要求你提供姓名、電郵、電話或任何其他可以識別你或你孩子的資料。',be:'We do not collect any personal information. The app does not ask for your name, email address, phone number, or any other information that could identify you or your child.'},
- {t:'資料儲存喺邊度',te:'Where your data is stored',b:'所有學習進度、小朋友檔案（最多 6 個）及設定，只儲存在你部裝置的 localStorage 裡面。資料不會上傳到任何伺服器，也不會傳送給我們或其他人。',be:'All learning progress, child profiles (up to 6), and settings are stored only in your device\'s localStorage. Data is never uploaded to any server, and is never sent to us or anyone else.'},
+ {t:'資料儲存喺邊度',te:'Where your data is stored',b:'所有學習進度、小朋友檔案（最多 6 個）及設定，只儲存在你部裝置的 localStorage 裡面；家長錄音儲存在裝置的 IndexedDB 裡面。資料不會上傳到任何伺服器，也不會傳送給我們或其他人。',be:'All learning progress, child profiles (up to 6), and settings are stored only in your device\'s localStorage; parent voice recordings are stored in the device\'s IndexedDB. Data is never uploaded to any server, and is never sent to us or anyone else.'},
  {t:'廣告、追蹤與分析',te:'Advertising, tracking and analytics',b:'App 內沒有廣告，沒有追蹤功能，也沒有使用任何分析工具（例如 Google Analytics）。我們不會追蹤你或你孩子如何使用 App。',be:'The app contains no advertising, no tracking, and no analytics tools (such as Google Analytics). We do not track how you or your child use the app.'},
  {t:'帳戶與購買',te:'Accounts and purchases',b:'App 不需要開設帳戶或登入。現階段亦沒有任何內購項目。',be:'The app does not require an account or sign-in. There are currently no in-app purchases.'},
- {t:'語音功能',te:'Voice features',b:'發音功能使用你部裝置本身的文字轉語音（TTS）功能。家長亦可以選擇喺家長區錄低自己讀單字嘅聲音，等小朋友㩒朗讀嗰陣聽返家長把聲；錄音只會儲存在你部裝置入面，唔會上傳到任何伺服器，亦唔會傳送俾我哋或任何人，家長可以隨時喺家長區刪除錄音。',be:'The pronunciation feature uses your device\'s own text-to-speech (TTS) function. Parents may also choose to record their own voice reading single characters in the Parent Zone, so their child hears the parent\'s voice when tapping read-aloud. Recordings are stored only on your device, are never uploaded to any server, and are never sent to us or anyone else; parents can delete recordings at any time in the Parent Zone.'},
+ {t:'語音功能',te:'Voice features',b:'發音功能使用你部裝置本身的文字轉語音（TTS）功能。家長亦可以選擇喺家長區錄低自己讀單字嘅聲音，等小朋友㩒朗讀嗰陣聽返家長把聲；錄音只會儲存在你部裝置入面（IndexedDB），App 唔會上傳到任何伺服器，亦唔會傳送俾我哋或任何人，家長可以隨時喺家長區刪除錄音。家長匯出嘅備份檔可以包含錄音同學習進度；備份檔由家長自己保管同傳送，收到個檔嘅人可以聽到錄音、睇到進度，所以請小心保管。',be:'The pronunciation feature uses your device\'s own text-to-speech (TTS) function. Parents may also choose to record their own voice reading single characters in the Parent Zone, so their child hears the parent\'s voice when tapping read-aloud. Recordings are stored only on your device (in IndexedDB); the app never uploads them to any server and never sends them to us or anyone else, and parents can delete recordings at any time in the Parent Zone. A backup file exported by a parent can include the recordings and learning progress; the parent keeps and transfers that file themselves, and anyone who receives it can hear the recordings and see the progress, so please keep it safe.'},
  {t:'兒童私隱',te:'Children\'s privacy',b:'App 是為 3 至 6 歲幼稚園小朋友而設，我們不會收集兒童的個人資料。家長頁設有家長門檻（計數驗證），只有通過驗證的家長才可以進入家長頁，使用設定及備份功能。',be:'The app is designed for kindergarten children aged 3 to 6, and we do not collect children\'s personal information. The parent page is protected by a parent gate (a simple maths check), so only a parent who passes the check can access settings and backup features.'},
  {t:'第三方服務',te:'Third-party services',b:'App 沒有使用任何第三方服務，也沒有連結到任何外部網站。',be:'The app uses no third-party services and contains no links to external websites.'},
- {t:'如何刪除你的資料',te:'How to delete your data',b:'因為所有資料只儲存在你部裝置上，只要清除瀏覽器或 App 的資料，就可以刪除全部學習進度、小朋友檔案及設定。',be:'Because all data is stored only on your device, you can delete all learning progress, child profiles, and settings by clearing your browser or app data.'},
+ {t:'如何刪除你的資料',te:'How to delete your data',b:'因為所有資料只儲存在你部裝置上，只要清除瀏覽器或 App 的資料，就可以刪除全部學習進度、小朋友檔案、設定及家長錄音。清除 App 資料唔會刪除家長已經匯出嘅備份檔；備份檔要由家長自己刪除。',be:'Because all data is stored only on your device, you can delete all learning progress, child profiles, settings, and parent recordings by clearing your browser or app data. Clearing app data does not delete a backup file a parent has already exported; that file must be deleted by the parent.'},
  {t:'政策更新',te:'Changes to this policy',b:'如果我們更新本政策，會在這裡公佈更新後的版本。繼續使用 App，即表示你接受更新後的政策。',be:'If we update this policy, we will publish the updated version here. Continuing to use the app means you accept the updated policy.'},
  {t:'聯絡我們',te:'Contact us',b:'如果你對本政策有任何問題，請聯絡我們：yukiseafoodca@gmail.com',be:'If you have any questions about this policy, please contact us at: yukiseafoodca@gmail.com'}
 ];
@@ -5859,7 +6060,7 @@ function renderVoice217(){
 /* ---------- 私隱政策（家長頁入面） ---------- */
 function _policyHtml217(){
   var h='<h4>'+_L217('字字有故事 — 私隱政策','字字有故事 — Privacy Policy')+'</h4>';
-  h+='<p class="sub">'+_P217('生效日期：2026 年 12 月 3 日','Effective Date: 3 December 2026')+'</p>';
+  h+='<p class="sub">'+_P217('生效日期：2026 年 12 月 10 日','Effective Date: 10 December 2026')+'</p>';
   h+='<p class="sub">'+_P217('本政策適用於「字字有故事」App。','This policy applies to the 字字有故事 (Stories with Characters) app.')+'</p>';
   PP217.forEach(function(s){
     h+='<h4>'+_L217(s.t,s.te)+'</h4>';
@@ -8996,7 +9197,7 @@ function phonCvcAns221(w,el){
 }
 
 /* ---------- 14. 學習區入口＋包裝器 ---------- */
-function home221(){try{if(typeof show==='function')show('v2home');}catch(e){}}
+function home221(){try{if(typeof show==='function')show('home');}catch(e){}}
 (function addZone221(){
   var host=gid('v2learn');if(!host)return;
   var div=document.createElement('div');
@@ -18537,7 +18738,18 @@ try{
  }
 }catch(e){}
 /* ---------------- 主循環：常駐頭像可見性＋每日計時 ---------------- */
-var avLastT=Date.now(), avDirty=0;
+var avLastT=Date.now(), avDirty=0, avLastAct=0;
+/* v2.92：每日 10 分鐘只計真學習時間。2 分鐘活動窗俾小朋友睇卡／諗答案有足夠時間，
+   但開住唔郁最多只會多計約 2 分鐘；朗讀播放中照計，聽故事唔會誤停。 */
+function avMarkAct292(){ avLastAct=Date.now(); }
+try{ ['pointerdown','touchstart','click','keydown','input','wheel'].forEach(function(e){ document.addEventListener(e,avMarkAct292,{capture:true,passive:true}); }); }catch(e){}
+function avAudioOn292(){
+ try{ if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)) return true; }catch(e){}
+ try{ var a=document.querySelectorAll('audio'); for(var i=0;i<a.length;i++) if(!a[i].paused&&!a[i].ended) return true; }catch(e){}
+ return false;
+}
+function avLearningPage292(){ return avChosen()&&!avGateVis()&&!avParentVis()&&!avPage.classList.contains('on'); }
+function avActive292(now){ return avAudioOn292()||(avLastAct>0&&now-avLastAct<=120000); }
 function avTick(){
  var now=Date.now(), dt=(now-avLastT)/1000; avLastT=now;
  try{avMaybePrompt()}catch(e){}
@@ -18545,7 +18757,7 @@ function avTick(){
  if(avGateVis()){ var _gl=avEl('v2start-list'); if(_gl&&_gl.querySelector('.v2start-btn')&&!_gl.querySelector('.avgateav')){ try{avGateDecor()}catch(e){} } }
  var showC=avShouldShow();
  avCorner.style.display=showC?'block':'none';
- if(showC&&typeof document!=='undefined'&&document.visibilityState==='visible'&&dt>0&&dt<15){
+ if(avLearningPage292()&&avActive292(now)&&typeof document!=='undefined'&&document.visibilityState==='visible'&&dt>0&&dt<15){
    var d=avData();
    if(d&&!d.daily.got){
      d.daily.sec+=dt; avDirty++;
@@ -18560,6 +18772,7 @@ function avTick(){
 try{ avCornerUpd(); }catch(e){}
 try{ avDailyUpd(); }catch(e){}
 setInterval(function(){ try{avTick()}catch(e){} },2000);
+try{ window.AV259._timer292={tick:avTick,set:function(t,a){avLastT=t;avLastAct=a;},get:function(){return {lastTick:avLastT,lastAct:avLastAct};}}; }catch(e){}
 })();
 
 </script>
@@ -18882,9 +19095,8 @@ function build267(){
  if(today.length)steps.push({k:'game',chars:today});
  var tc=null;
  if(news.length){
-  for(var i=0;i<news.length;i++){var d=news[i];if((typeof S!=='undefined'&&S[d.c])||(typeof OL!=='undefined'&&OL[d.c])){tc=d;break;}}
-  if(!tc)tc=news[0];
-  steps.push({k:'trace',chars:[tc]});
+  for(var i=0;i<news.length;i++){var d=news[i];if(hasStroke292(d.c)){tc=d;break;}}
+  if(tc)steps.push({k:'trace',chars:[tc]});
  }
  return {steps:steps,si:0,newChars:news,reviewChars:review,todayChars:today,traceChar:tc,weakNew:pk.weak};
 }
@@ -19167,7 +19379,7 @@ function wsPage268(chars,pageIdx,pageCount,title){
  var h='<div class="v2ws-page"><div class="v2ws-head"><h2>'+esc268(title)+'</h2><span class="v2ws-pgnum">'+(pageIdx+1)+'/'+pageCount+'</span></div>'
  +'<p class="v2ws-sub">每字：1個示範，3個描紅，2個自己寫</p><p class="v2ws-name">姓名 ________　日期 ________</p>';
  chars.forEach(function(c){h+=wsRow268(c);});
- return h+'<p class="v2ws-foot">字形及筆順資料來源：Hanzi Writer Data（Make Me a Hanzi）· Arphic Public License · 字字有故事</p></div>';
+ return h+'<p class="v2ws-foot">字形及筆順資料來源：Hanzi Writer Data（Make Me a Hanzi）· Arphic Public License；冇筆順資料嘅字用字體灰字顯示 · 字字有故事</p></div>';
 }
 function buildPrint268(L){
  var prev=$$('v268printprev');
@@ -19185,7 +19397,7 @@ function printList268(id){
  var need=L.chars.some(function(c){return !(typeof OL!=='undefined'&&OL[c]);});
  if(need&&typeof fetch==='function'){
   if(prev)prev.innerHTML='<p class="sub">'+T('載入筆順資料中…','Loading stroke data…')+'</p>';
-  Promise.all([fetch('sx.json').then(function(r){return r.json();}),fetch('olx.json').then(function(r){return r.json();})]).then(function(js){try{Object.assign(S,js[0]);Object.assign(OL,js[1]);}catch(e){}buildPrint268(L);}).catch(function(){buildPrint268(L);});
+  loadStrokes292().then(function(){buildPrint268(L);});
  }else{
   buildPrint268(L);
  }
@@ -19242,15 +19454,16 @@ function traceMenu268(id){
  var inner='<p class="sub">'+T('㩒一隻字去描紅','Tap a character to trace it')+'</p><div class="grid">'
  +entries268(L).map(function(d){
    var ph='';try{ph=rj(d);}catch(e){}
+   if(!hasStroke292(d.c))return '<button class="cell" disabled style="opacity:.55"><span class="e">'+cePic(d.e)+'</span><span class="c">'+d.c+'</span><span class="j">'+T('冇筆順','No stroke data')+'</span></button>';
    return '<button class="cell" onclick="V268.traceChar(\''+id+'\',\''+d.c+'\')"><span class="e">'+cePic(d.e)+'</span><span class="c">'+d.c+'</span><span class="j">'+esc268(ph)+'</span></button>';
   }).join('')+'</div>';
  page268(L.name,inner,"V268.kidList('"+id+"')");
 }
 function traceChar268(id,c){
  var f=dOf268(c);
- if(!f)return;
+ if(!f||!hasStroke292(c))return;
  try{window.idx=f.i;window.cur=f.d;}catch(e){}
- try{openWrite();}catch(e){}
+ try{openWrite(function(){traceMenu268(id);});}catch(e){}
 }
 function dict268(id){var L=listById268(id);if(!L)return;var es=entries268(L);if(!es.length)return;try{V227.dict(es);}catch(e){}}
 function game268(id){var L=listById268(id);if(!L)return;var es=entries268(L);if(!es.length)return;try{startQuiz(es);}catch(e){}}
@@ -19660,6 +19873,7 @@ function selHtml271(){
  h+='</div>';
  return h;
 }
+function keyArg271(c){return encodeURIComponent(String(c)).replace(/'/g,'%27');} /* v2.92c：索引 key 入 onclick 前編碼（encodeURIComponent 唔編碼 '，補埋） */
 function listHtml271(){
  var o=idx271(),ks=Object.keys(o);
  if(!ks.length)return '<p class="sub">'+T('仲未有任何錄音。','No recordings yet.')+'</p>';
@@ -19667,7 +19881,7 @@ function listHtml271(){
  var tot=0;
  var h='<div style="display:flex;flex-direction:column;gap:6px">'+ks.map(function(c){
    var m=o[c];tot+=(+m.s||0);
-   return '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:26px">'+esc271(c)+'</span><span class="sub">'+fmtSec271(m.d)+' · '+fmtKB271(m.s)+'</span><span style="flex:1"></span><button class="btn" onclick="V271.play(\''+c+'\')">▶️ '+T('試聽','Play')+'</button><button class="btn l" onclick="V271.del(\''+c+'\',this)">🗑 '+T('刪除','Delete')+'</button></div>';
+   return '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:26px">'+esc271(c)+'</span><span class="sub">'+fmtSec271(m.d)+' · '+fmtKB271(m.s)+'</span><span style="flex:1"></span><button class="btn" onclick="V271.play(decodeURIComponent(\''+keyArg271(c)+'\'))">▶️ '+T('試聽','Play')+'</button><button class="btn l" onclick="V271.del(decodeURIComponent(\''+keyArg271(c)+'\'),this)">🗑 '+T('刪除','Delete')+'</button></div>';
   }).join('')+'</div>';
  h+='<p class="sub" style="margin-top:6px">'+T('共','Total')+' '+ks.length+' '+T('段','recordings')+' · '+T('約','about')+' '+fmtKB271(tot)+'</p>';
  return h;
@@ -19687,10 +19901,10 @@ function introHtml271(){
   +'</ol>';
  h+='<p style="margin:10px 0 4px"><b>⚠️ '+T('注意事項','Please note')+'</b></p>';
  h+='<ul style="margin:4px 0;padding-left:22px;line-height:1.55">'
-  +'<li>'+T('錄音只會存喺呢部裝置入面，唔會上傳去任何地方。','Recordings are stored only on this device and are never uploaded anywhere.')+'</li>'
+  +'<li>'+T('錄音只會存喺呢部裝置入面，App 唔會上傳去任何地方（除非家長自己匯出備份檔再傳俾人）。','Recordings are stored only on this device and the app never uploads them anywhere (unless a parent exports a backup file and shares it themselves).')+'</li>'
   +'<li>'+T('每隻字只存一段；新保存嘅一段會取代舊嗰段。','Only one recording is kept for each character; saving a new one replaces the old one.')+'</li>'
   +'<li>'+T('錄音係成部裝置共用，唔分小朋友檔案。','Recordings are shared across the whole device — they are not separated by child profile.')+'</li>'
-  +'<li>'+T('錄音唔包括喺備份匯出入面：如果你清除咗網站資料，或者換咗另一部裝置，錄音會冇咗，要重新錄過。','Recordings are NOT included in backup exports: if you clear the site data, or move to another device, the recordings will be gone and you will need to record them again.')+'</li>'
+  +'<li>'+T('錄音會包括喺備份匯出入面：換機之前先喺家長區匯出備份，喺新機匯入就帶得返錄音同進度；如果冇備份就清除網站或者 App 資料，錄音會冇咗。','Recordings are included in backup exports: before changing devices, export a backup in the parent area, then import it on the new device to bring the recordings and progress with you. If you clear the site or app data without a backup, the recordings will be gone.')+'</li>'
   +'<li>'+T('第一次錄音嗰陣，部機會問你俾唔俾用麥克風，記得㩒「允許」。','The first time you record, the device will ask for microphone permission — remember to tap "Allow".')+'</li>'
   +'<li>'+T('錄嗰陣搵個靜啲嘅地方，讀清楚啲，效果會最好。','For the best results, record somewhere quiet and read slowly and clearly.')+'</li>'
   +'<li>'+T('刪除咗嘅錄音冇得復原；㩒刪除嗰陣會問多你一次先真刪。','Deleted recordings cannot be recovered; you will be asked to confirm before anything is deleted.')+'</li>'
@@ -19862,6 +20076,149 @@ function del271(c,btn){
   rerenderSel271();rerenderList271();
  });
 }
+/* ---------- v2.92c：錄音備份（匯出／匯入準備／套用） ----------
+   格式 recordings:[{c,mime,dur,u,s,b64}]，s=解碼 byte 數。上限同備份區 RECLIM293 共用。
+   prepare 同步零寫入；結構問題（非 array／段數／總量超限）throw 成檔拒絕，逐段壞計 skipped。
+   apply：一個 readwrite transaction 同步 loop 所有 put，complete 後先寫 hzrec；hzrec 失敗回滾 IDB。 */
+function recLim293(){return window.RECLIM293||{file:128*1024*1024,one:2*1024*1024,total:90*1024*1024};}
+var MIME293={'audio/webm':'audio/webm','audio/mp4':'audio/mp4','audio/x-m4a':'audio/mp4','audio/mpeg':'audio/mpeg','audio/ogg':'audio/ogg','audio/wav':'audio/wav','audio/x-wav':'audio/wav','audio/wave':'audio/wav','audio/aac':'audio/aac','audio/flac':'audio/flac','audio/3gpp':'audio/3gpp','audio/amr':'audio/amr'};
+function normMime293(m){ /* 匯出／prepare／apply 索引三處共用同一正規化 */
+ if(m==null)return '';
+ if(typeof m!=='string')return null;
+ var x=m.split(';')[0].trim().toLowerCase();
+ if(!x)return '';
+ return MIME293[x]||null;
+}
+function sniff293(b){
+ function asc(i,n){var t='';for(var j=0;j<n;j++)t+=String.fromCharCode(b[i+j]||0);return t;}
+ if(b.length>=4&&b[0]===0x1a&&b[1]===0x45&&b[2]===0xdf&&b[3]===0xa3)return 'audio/webm'; /* EBML */
+ if(b.length>=8&&asc(4,4)==='ftyp')return 'audio/mp4'; /* m4a/mp4 */
+ if(b.length>=3&&asc(0,3)==='ID3')return 'audio/mpeg';
+ if(b.length>=4&&asc(0,4)==='OggS')return 'audio/ogg';
+ if(b.length>=12&&asc(0,4)==='RIFF'&&asc(8,4)==='WAVE')return 'audio/wav';
+ if(b.length>=4&&asc(0,4)==='fLaC')return 'audio/flac';
+ return '';
+}
+function dur293(v){v=+v;return (isFinite(v)&&v>=0&&v<=600)?v:0;}
+function u293(v){v=+v;return (isFinite(v)&&v>0)?v:Date.now();}
+function dSet293(){var o={};if(typeof D!=='undefined')D.forEach(function(d){o[d.c]=1;});return o;}
+function batches293(items,n,fn){
+ var out=[],i=0;
+ function step(){
+  if(i>=items.length)return Promise.resolve(out);
+  var chunk=items.slice(i,i+n);i+=n;
+  return Promise.all(chunk.map(fn)).then(function(rs){out=out.concat(rs);return step();});
+ }
+ return step();
+}
+function blobBytes293(blob){
+ if(blob.arrayBuffer)return blob.arrayBuffer().then(function(ab){return new Uint8Array(ab);});
+ return new Promise(function(res,rej){
+  var r=new FileReader();
+  r.onload=function(){res(new Uint8Array(r.result));};
+  r.onerror=function(){rej(r.error||new Error('blob read'));};
+  r.readAsArrayBuffer(blob);
+ });
+}
+function b64Of293(b){
+ var t='';
+ for(var i=0;i<b.length;i+=32768)t+=String.fromCharCode.apply(null,b.subarray(i,i+32768));
+ return btoa(t);
+}
+function exportRecs293(){
+ var idx=idx271(),keys=Object.keys(idx),lim=recLim293();
+ if(!keys.length)return Promise.resolve({recordings:[],missing:0,totalBytes:0});
+ return dbOpen271().then(function(){ /* 有 key 但 IDB 開唔到：throw 中止，唔靜靜出冇錄音嘅檔 */
+  return batches293(keys,16,function(c){
+   return dbGet271(c).then(function(v){return {c:c,v:v};},function(){return {c:c,v:null};});
+  });
+ }).then(function(entries){
+  var set=dSet293(),missing=0,usable=[],total=0,over=keys.length>((typeof D!=='undefined')?D.length:0);
+  entries.forEach(function(e){
+   if(!set[e.c]||!e.v||!e.v.blob||!e.v.blob.size){missing++;return;}
+   usable.push(e);total+=e.v.blob.size;
+   if(e.v.blob.size>lim.one)over=true;
+  });
+  if(total>lim.total)over=true;
+  if(over)return {recordings:[],missing:missing,totalBytes:total,over:true};
+  return batches293(usable,16,function(e){
+   var m=idx[e.c]||{};
+   var mime=normMime293(e.v.blob.type||e.v.mime||m.m||'');
+   if(mime===null){missing++;return Promise.resolve(null);}
+   return blobBytes293(e.v.blob).then(function(b){
+    if(!mime)mime=sniff293(b);
+    if(!mime||!b.length){missing++;return null;}
+    return {c:e.c,mime:mime,dur:dur293(e.v.dur!=null?e.v.dur:m.d),u:u293(e.v.updatedAt||m.u),s:b.length,b64:b64Of293(b)};
+   },function(){missing++;return null;});
+  }).then(function(rs){
+   var recordings=rs.filter(function(x){return !!x;}),tb=0;
+   recordings.forEach(function(x){tb+=x.s;});
+   return {recordings:recordings,missing:missing,totalBytes:tb};
+  });
+ });
+}
+function prepareRecs293(raw){
+ if(raw===undefined)return {valid:[],skipped:0};
+ if(!Array.isArray(raw))throw new Error('recordings not array');
+ var lim=recLim293(),set=dSet293();
+ if(raw.length>((typeof D!=='undefined')?D.length:0))throw new Error('too many recordings');
+ var seen={},skipped=0,cands=[],total=0;
+ /* 第一 pass：結構／大小（atob 之前計齊，總量超限成檔拒絕） */
+ raw.forEach(function(e){
+  if(!e||typeof e!=='object'||Array.isArray(e)){skipped++;return;}
+  if(typeof e.c!=='string'||!set[e.c]){skipped++;return;} /* c 必須喺 D 字集（注入 key 一律跳過） */
+  if(seen[e.c]){skipped++;return;}
+  seen[e.c]=1;
+  var b64=e.b64;
+  if(typeof b64!=='string'||!b64||b64.length%4!==0||!/^(?:[A-Za-z0-9+\/]{4})*(?:[A-Za-z0-9+\/]{2}==|[A-Za-z0-9+\/]{3}=)?$/.test(b64)){skipped++;return;}
+  var pad=(b64.slice(-2)==='==')?2:(b64.slice(-1)==='='?1:0);
+  var size=b64.length/4*3-pad;
+  if(size<=0){skipped++;return;}
+  total+=size;
+  if(size>lim.one){skipped++;return;}
+  if(Object.prototype.hasOwnProperty.call(e,'s')&&e.s!==size){skipped++;return;} /* s 存在要吻合，唔存在接受 */
+  cands.push({e:e,size:size});
+ });
+ if(total>lim.total)throw new Error('recordings too large');
+ /* 第二 pass：解碼＋MIME（唔試播） */
+ var valid=[];
+ cands.forEach(function(x){
+  var e=x.e,mime=normMime293(e.mime);
+  if(mime===null){skipped++;return;}
+  var bin;
+  try{bin=atob(e.b64);}catch(_){skipped++;return;}
+  if(bin.length!==x.size){skipped++;return;}
+  var b=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
+  if(!mime)mime=sniff293(b);
+  if(!mime){skipped++;return;}
+  valid.push({c:e.c,mime:mime,dur:dur293(e.dur),u:u293(e.u),s:x.size,blob:new Blob([b],{type:mime})});
+ });
+ return {valid:valid,skipped:skipped};
+}
+function applyRecs293(valid){
+ if(!valid||!valid.length)return Promise.resolve();
+ var oldIdx=idx271(),oldVals={};
+ return dbTx271('readonly',function(st,set){
+  valid.forEach(function(x){var rq=st.get(x.c);rq.onsuccess=function(){oldVals[x.c]=rq.result;};});
+  set(oldVals);
+ }).then(function(){
+  return dbTx271('readwrite',function(st){ /* 同步 loop 所有 put，中間唔 await，transaction 唔會中途熄 */
+   valid.forEach(function(x){st.put({blob:x.blob,mime:x.mime,dur:x.dur,updatedAt:x.u},x.c);});
+  });
+ }).then(function(){
+  var o=idx271();
+  valid.forEach(function(x){o[x.c]={m:normMime293(x.mime)||x.mime,d:Math.round(x.dur*10)/10,s:x.s,u:x.u};}); /* 同字取代、其他保留 */
+  try{
+   localStorage.setItem(IDXKEY,JSON.stringify(o)); /* 直寫要 throw，唔用吞錯嘅 idxSave271 */
+  }catch(e){
+   return dbTx271('readwrite',function(st){ /* hzrec 失敗：IDB 回滾舊值先 reject */
+    valid.forEach(function(x){if(oldVals[x.c]===undefined)st.delete(x.c);else st.put(oldVals[x.c],x.c);});
+   }).then(function(){throw e;},function(){throw e;});
+  }
+  persist271();updEntry271();
+ });
+}
 /* ---------- 對外 ---------- */
 window.V271={
  open:open271,close:close271,
@@ -19873,6 +20230,7 @@ window.V271={
  recStart:recStart271,recStop:recStop271,recSave:recSave271,recDiscard:recDiscard271,prevPlay:prevPlay271,
  impClick:impClick271,impChange:impChange271,
  play:play271,del:del271,
+ exportRecs293:exportRecs293,prepareRecs293:prepareRecs293,applyRecs293:applyRecs293,
  _idx:idx271,_hasRec:hasRec271,_playRec:playRec271,_dbGet:dbGet271,_dbPut:dbPut271,_importFile:importFile271,
  _aud:function(){return _aud;},_impAud:function(){return _impAud;},_st:function(){return ST271;},_mr:function(){return MR271;}
 };
