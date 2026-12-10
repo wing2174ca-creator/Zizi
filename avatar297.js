@@ -304,3 +304,39 @@ return {items:items,name:name,row:row,boyImg:boyImg,loadBoy:loadBoy,eff:eff,boyH
  note:note,locked:locked,lockHtml:lockHtml,cele:cele,
  _state:function(){ return {load:LOAD,boy:BOY?Object.keys(BOY).length:0}; }};
 })();
+
+/* ===== 由 index 搬過嚟嘅長註解（v3.00，index 貼 413 上限） ===== */
+/* ===== v2.95：SVG 頭像全面升級（C 混合・靚圖同畫風簡化版） =====
+   直接替換 v2.59 script 入面 avArms/avLegs/avTorso/avOutfit/avHair/avGlass/
+   avAcc/avAccBack/avFace/avSVG 一段（由 function avArms 到 avSVG 結尾）。
+   前置依賴（原檔保留、唔使改）：SK、AVBL、IK、AVCOLM、AVSKINM。
+   新增：AVHAIRHL 髮色高光 map＋%%HL%% 佔位符（跟 %%HC%%/%%HD%% 一齊換）、
+   幾個小 helper、服裝多一層 B.over（髮帶／皇冠仔／太空盔環／道具，畫喺頭髮
+   之上，唔再俾頭髮遮住）。avOutfit 多個可選第二參數 hairId（俾兜帽／帽底
+   嘅瀏海知光頭／平頭唔好亂生頭髮），舊叫法 avOutfit(id) 仍然行到。
+   冇用 gradient／clipPath／id：漸變感用分層半透明高光做，同一頁幾多個
+   SVG 都唔會 id 撞。SVG 入面冇 emoji、冇文字。
+   v2.93 對位保留：孖辮紅蝴蝶結綁辮尾 y=160、公主裙手喺裙前、冰球棍經
+   右手 (151,198) 而且手畫喺棍面、畫家調色盤右手托住、背包面板喺後、
+   背帶喺前。雙眼中心 (78,84)/(122,84)，眼鏡全部對正呢兩個中心。
+   誠實邊界：SVG 係向量簡化版，冇 AI 靚圖嘅水彩質感。 */
+/* v2.94 一次性救援：真機出現 daily 日期係今日但 qz 係尋日滿星（舊 todayKey 證實係本地日，成因未能由 code 重現）。每個 profile 升級第一次只清答題星額 qz，sec/got 唔郁所以 +5 唔會重派，總星/造型/連續唔郁；旗標落盤，重開唔會再刷。取捨：升級當日真係已賺星嘅人亦會攞返今日 30 額度一次（封測人少，救人優先） */
+/* v2.95：服裝靚圖（avatar-img.json，id→完整 data URI）懶載入。
+   入造型頁／有解鎖慶祝待播先 fetch，成個 session 最多一次（跟 jobs/idioms bundle 同一模式）。
+   未載入、載入失敗、離線、JSON 壞：一律 fallback 現有 SVG，唔出錯、唔爛頁、唔彈提示。
+   v2.97 起靚圖就係主角本身，眼鏡帽飾疊喺上面。 */
+/* ===== v2.97：可愛圖做唯一主角＋眼鏡帽飾＋相框＋小寵物 =====
+   Wing 個女問點解主角唔係可愛圖，Wing 拍板「做可愛主角加眼鏡帽飾」同
+   「做多些可以換的選擇」。造型頁／角落／慶祝／揀小朋友卡全部係靚圖；
+   SVG 公仔只係圖載唔到嘅後備。髮型／髮色／膚色收起（已買退星，見 avData），
+   補更多眼鏡、帽／髮飾、相框、小寵物。錨點同疊加圖喺 avatar297.js
+   （index 貼近推送上限）：22 套逐套量 [面x,眼y,眼半距,帽邊y,帽半闊,可戴帽,
+   可戴眼鏡,髮飾x,髮飾y]；本身有帽／頭盔／兜帽唔疊帽（髮飾照戴），英雄眼罩
+   同老師眼鏡唔疊眼鏡，頁面會講明。寵物係圓形貼紙，唔使透明底。 */
+/* v2.95 防重複設計：每條題目「嗰一次出現」有自己嘅 token，唔係用題目內容／字／時間去估。
+   token 通常係嗰題新畫出嚟嘅答題掣／訊息格 DOM 元素，或者嗰局新建嘅題目物件：
+   同一題連撳、wrapper 重入、掣未鎖之前重複呼叫 -> 同一個 token，第二次直接拒絕；
+   下一題、重玩一局、唔同活動連續答啱、甚至同一隻字再出現 -> DOM／物件都係新嘅，唔會誤殺。
+   唔用時間窗（小朋友連續答啱兩題可以好快），唔用「字+活動」做 key（會誤殺合法重溫）。
+   字串 token 只俾本身有持久旗標嘅事件用。token 喺第一次提交就消耗（包括撞封頂嗰次：
+   嗰題已經答完，唔應該等到午夜後靠舊畫面補入；曲奇嘅每日旗標只喺真入賬先落盤，聽日重玩係新 token）。 */
