@@ -189,11 +189,15 @@ window.AV298NOTE=function(d,B,cmn){
   +B(cmn?'知道了':'知道喇','Got it')+'</button></div></div>'};
 };
 
-/* v2.99 全身寵物：地上右下、肩上跟錨點、飛右上。 */
+/* v2.99 全身寵物：地上右下、飛右上。
+   v3.01 Wing 真機：肩上寵物浮喺面側（每套衫頭大細唔同，跟錨點加固定偏移
+   企唔中肩）——唔逐張 68 組合對肩，貓頭鷹＋小鳥改天空飛（右上，避開頭同帽，
+   農夫帽／廚師帽／太空盔／頭套都驗過），小雞唔識飛改坐地上（細隻啲）。
+   蝴蝶順手推右，唔掂農夫帽邊。 */
 window.AV299PET=function(id,a,u){
- var P={pet_cat:[81,83,32],pet_dog:[81,83,31],pet_bunny:[81,83,31],pet_panda:[81,83,32],pet_penguin:[81,82,34],pet_fox:[81,82,33],pet_chick:[0,0,21],pet_bird:[0,0,22],pet_owl:[0,0,22],pet_butterfly:[81,19,22],pet_bee:[84,18,21],pet_dino:[81,82,33],pet_cloud:[81,19,24],pet_unicorn:[81,82,33],pet_seahorse:[82,23,27],pet_firedragon:[80,81,35],pet_robot:[81,82,34]}[id]; /* v3.00 夢幻特別版（位置按對照表 480 卡換算） */
+ var P={pet_cat:[81,83,32],pet_dog:[81,83,31],pet_bunny:[81,83,31],pet_panda:[81,83,32],pet_penguin:[81,82,34],pet_fox:[81,82,33],pet_chick:[81,85,26],pet_bird:[83,19,23],pet_owl:[83,19,24],pet_butterfly:[83,18,22],pet_bee:[84,18,21],pet_dino:[81,82,33],pet_cloud:[81,19,24],pet_unicorn:[81,82,33],pet_seahorse:[82,23,27],pet_firedragon:[80,81,35],pet_robot:[81,82,34]}[id]; /* v3.00 夢幻特別版（位置按對照表 480 卡換算） */
  if(!P||!u) return '';
- var x=P[0]||a[0]+18,y=P[1]||a[1]+9.5;
+ var x=P[0],y=P[1];
  return '<img class="avpet299" src="'+u+'" alt="" style="position:absolute;left:'+x+'%;top:'+y+'%;height:'+P[2]+'%;width:auto;transform:translate(-50%,-50%);pointer-events:none">';
 };
 
