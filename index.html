@@ -20288,7 +20288,8 @@ try{
    v2.86：補返 .ck285-stage 容器 CSS（position:relative＋clamp 等比高度＋overflow:hidden）——v2.85 漏寫呢條，
    stage 入面全部絕對定位子元素走晒去對 viewport 定位（場景散開：計數圓圈／mini 飛去頁頂壓住 bar、
    曲奇盤跌落頁底黐住全域導航、中間全空）。另：集數頁 bar 加 ck285-bar 容許換行；開集數頁時經
-   avShouldShow＋avCk285Vis 隱藏常駐頭像（同家長區 avParentVis 同一機制），離開自動恢復。 */
+   avShouldShow＋avCk285Vis 隱藏常駐頭像（同家長區 avParentVis 同一機制），離開自動恢復。
+   v2.88：幕 3 兩盤改用 .ck285-stack 流式上下排＋盤內曲奇縮 48px（原 tray A 用 bottom:86px 硬估，窄屏每盤摺兩行就疊住 tray A 第 4、5 塊，Wing 截圖「擋住」）；旁白「數下」改讀「數一數」（顯示字幕保留「一齊數下」——Wing 指正 TTS 引擎將「數」讀去「掃」個音）；電話鈴 TTS 改讀「ling ling ling」（原「鈴鈴鈴」俾引擎讀成「零零零」）；幕 4 客人取消句同問題合併做一句過讀出、問題 UI 改 silent 顯示——原設計 1.4 秒後 askQ 再 say() 會 cancel 咗客人句（Wing 真機聽唔到成句）；幕 5 動物 bottom 140→150px 同盤面留返間距。 */
 (function(){
 'use strict';
 var S={run:0,cnt:0,target:0,mistake:0,earnedRun:0,phase:''};
@@ -20378,14 +20379,14 @@ function scene2(){
   tray+='</div>';
   chrome(countStage(tray));
   setSub(T('貓貓：「有人訂咗 5 塊曲奇！」㩒吓啲曲奇，一齊數下啦！','Kitty says: “Someone ordered 5 cookies!” Tap the cookies and count together.'));
-  say2('有人訂咗五塊曲奇！一齊數下有幾多塊啦。','Someone ordered five cookies! Let us count them together.');
+  say2('有人訂咗五塊曲奇！一齊數一數有幾多塊啦。','Someone ordered five cookies! Let us count them together.');
   setCtl('');
 }
 
 /* ---------- 幕 3：加 4 塊＋問 5+4 ---------- */
 function scene3(){
   S.phase='count4'; S.cnt=5; S.target=9;
-  var trayA='<div class="ck285-tray" style="bottom:86px">';
+  var trayA='<div class="ck285-tray">';
   for(var i=0;i<5;i++) trayA+=cookieStatic(i,i+1);
   trayA+='</div>';
   var trayB='<div class="ck285-tray">';
@@ -20393,9 +20394,9 @@ function scene3(){
   trayB+='</div>';
   chrome('<div class="ck285-mini" style="left:4%;top:8px">'+animal('🐱')+'</div>'
   +'<div class="ck285-mini" style="right:4%;top:8px">'+animal('🐶')+'</div>'
-  +'<div class="ck285-cnt" id="ck285Cnt">5</div>'+trayA+trayB);
+  +'<div class="ck285-cnt" id="ck285Cnt">5</div><div class="ck285-stack">'+trayA+trayB+'</div>');
   setSub(T('仲有人訂多 4 塊！再㩒吓新呢盤，一齊數下啦！','Someone else ordered 4 more! Tap the new tray and keep counting.'));
-  say2('仲有人訂多四塊！再一齊數下呢一盤啦。','Someone else ordered four more! Let us count this tray too.');
+  say2('仲有人訂多四塊！再一齊數一數呢一盤啦。','Someone else ordered four more! Let us count this tray too.');
   setCtl('');
 }
 window.CK285_tap=function(b){
@@ -20423,17 +20424,17 @@ window.CK285_tap=function(b){
 };
 
 /* ---------- 問題 ---------- */
-function askQ(q){
+function askQ(q,silent){
   S.mistake=0;
   if(q===1){
     setSub('🤔 '+T('一齊諗吓：','Let’s think together:'));
-    say2('一齊諗吓，五加四等於幾多？','Let us think. What is five plus four?');
+    if(!silent) say2('一齊諗吓，五加四等於幾多？','Let us think. What is five plus four?');
     setCtl('<div class="ck285-q">5 + 4 = ?</div><div>'
       +[8,9,10].map(function(v){ return '<button class="zo ck285-ans" onclick="CK285_ans(1,'+v+',this)">'+v+'</button>'; }).join('')
       +'</div><p class="ck285-msg" id="ck285Msg"></p>');
   }else{
     setSub('🤔 '+T('一齊諗吓：','Let’s think together:'));
-    say2('一齊諗吓，九減二等於幾多？','Let us think. What is nine minus two?');
+    if(!silent) say2('一齊諗吓，九減二等於幾多？','Let us think. What is nine minus two?');
     setCtl('<div class="ck285-q">9 − 2 = ?</div><div>'
       +[6,7,8].map(function(v){ return '<button class="zo ck285-ans" onclick="CK285_ans(2,'+v+',this)">'+v+'</button>'; }).join('')
       +'</div><p class="ck285-msg" id="ck285Msg"></p>');
@@ -20474,7 +20475,7 @@ function scene4(){
   +'<div class="ck285-phone ringing" id="ck285Phone"><svg viewBox="0 0 100 100" width="100%" height="100%"><rect x="28" y="6" width="44" height="88" rx="9" fill="#5b6ee1"/><rect x="34" y="18" width="32" height="54" rx="3" fill="#dff3ff"/><circle cx="50" cy="83" r="4.5" fill="#ffffff"/></svg></div>'
   +'<div class="ck285-mini" style="right:4%;top:8px">'+animal('🐶')+'</div>'+row);
   setSub('📞 '+T('鈴鈴鈴……電話響喇！','Ring ring… the phone is ringing!'));
-  say2('鈴鈴鈴，電話響喇！','Ring ring! The phone is ringing!');
+  say2('ling ling ling，電話響喇！','Ring ring! The phone is ringing!');
   setCtl(bigBtn('📞 '+T('聽電話','Answer the phone'),'CK285_phone()'));
 }
 window.CK285_phone=function(){
@@ -20484,8 +20485,8 @@ window.CK285_phone=function(){
   if(row){ var ks=row.querySelectorAll('.ck285-ck'); for(var i=0;i<ks.length;i++){ if(i===3||i===7) ks[i].classList.add('gone'); } }
   sfx2('pop');
   setSub(T('客人：「唔好意思，我唔要 2 塊喇。」有 2 塊俾人攞走咗。','The customer says: “Sorry, I don’t want 2 of them.” Two cookies are taken away.'));
-  say2('客人打電話嚟話，唔好意思，我唔要兩塊喇。','The customer calls and says, sorry, I do not want two of them.');
-  later(function(){ askQ(2); },1400);
+  say2('客人打電話嚟話，唔好意思，我唔要兩塊喇。一齊諗吓，九減二等於幾多？','The customer calls and says, sorry, I do not want two of them. Let us think. What is nine minus two?');
+  later(function(){ askQ(2,true); },2400);
 };
 
 /* ---------- 幕 5：結尾 ---------- */
@@ -20494,8 +20495,8 @@ function scene5(){
   var plate='<div class="ck285-tray">';
   for(var i=0;i<7;i++) plate+=cookieStatic(i+1,0);
   plate+='</div>';
-  chrome('<div class="ck285-cat happy" style="left:10%;bottom:140px">'+animal('🐱')+'</div>'
-  +'<div class="ck285-cat happy" style="right:10%;bottom:140px">'+animal('🐶')+'</div>'+plate);
+  chrome('<div class="ck285-cat happy" style="left:10%;bottom:150px">'+animal('🐱')+'</div>'
+  +'<div class="ck285-cat happy" style="right:10%;bottom:150px">'+animal('🐶')+'</div>'+plate);
   var starNote=S.earnedRun>0?('<br>⭐ +'+S.earnedRun):'';
   setSub('🎉 '+T('得返 7 塊曲奇！貓貓同小狗開心咁分嚟食。多謝你幫手數數！','Seven cookies left! Kitty and Puppy share them happily. Thank you for counting!')+starNote);
   say2('得返七塊曲奇！貓貓同小狗開心咁分嚟食。多謝你幫手數數！','Seven cookies left! Kitty and Puppy share them happily. Thank you for helping!');
@@ -20535,6 +20536,10 @@ try{
   +'.ck285-dog{position:absolute;right:calc(6% + 96px);bottom:12px;width:104px;height:104px;opacity:0;transform:translateX(26px);transition:all .55s}'
   +'.ck285-dog.on{opacity:1;transform:translateX(0)}'
   +'.ck285-tray{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;background:rgba(255,255,255,.78);border:2px dashed #c98f3d;border-radius:14px;padding:7px 9px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:94%;z-index:2}'
+  +'.ck285-stack{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2}'
+  +'.ck285-stack .ck285-tray{position:static;transform:none;left:auto;bottom:auto}'
+  +'.ck285-stack .ck285-ck{width:48px;height:48px}'
+  +'.ck285-stack .ck285-x{line-height:48px}'
   +'.ck285-ck{position:relative;display:inline-block;width:56px;height:56px;border:0;background:none;padding:0;cursor:pointer;vertical-align:middle}'
   +'.ck285-ck.done{animation:ck285pop .35s}'
   +'.ck285-badge{position:absolute;top:-5px;right:-5px;background:#e2603f;color:#fff;font-weight:700;border-radius:50%;width:24px;height:24px;line-height:24px;font-size:15px;text-align:center;display:none;z-index:2}'
