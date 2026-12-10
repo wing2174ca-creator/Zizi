@@ -20277,5 +20277,292 @@ try{
 }catch(e){}
 })();
 </script>
+<script>
+/* ===== v2.85：故事數學 demo「🐱 貓貓賣曲奇」=====
+   來源：Wing 個女 Yuki 喺 voice call 提出（2026-12-09）——貓貓賣曲奇：
+   有人訂 5 塊、有人訂 4 塊，一齊數 5+4；客人打電話嚟唔要 2 塊，變 9−2。
+   對象約 3 歲：SVG/CSS 場景＋App 畫圖（ANYPIC 貓／小狗）＋TTS 旁白＋大掣慢節奏，唔用 AI 影片。
+   星星：答啱（第一次就啱）經 AV259Earn 入賬；每題「每日最多入賬一次」（localStorage ck285d 按日旗標，
+   重玩同日唔再入賬，防刷星）；入口跟 v2.84 封頂閘 AV259Full（滿咗唔開＋AV259CapNotice 提示）。 */
+(function(){
+'use strict';
+var S={run:0,cnt:0,target:0,mistake:0,earnedRun:0,phase:''};
+function eb(){ try{ return (typeof EB!=='undefined')?EB:0; }catch(e){ return 0; } }
+function T(zh,en){ var e=eb(); if(e===2) return en; if(e===1) return zh+' <span style="font-size:14px;font-weight:400;color:var(--acc2)">· '+en+'</span>'; return zh; }
+function say2(zh,en){ try{ if(eb()===2){ if(typeof spk==='function') spk(en,'en'); } else if(typeof say==='function'){ say(zh); } }catch(e){} }
+function numSay(n){ try{ if(eb()===2){ if(typeof spk==='function') spk(''+n,'en'); } else if(typeof spk==='function'){ spk(''+n,'zh'); } }catch(e){} }
+function sfx2(k){ try{ if(typeof sfx==='function') sfx(k); }catch(e){} }
+function full(){ try{ return !!(window.AV259Full&&window.AV259Full()); }catch(e){ return false; } }
+function earn(key){
+  try{
+    var today=new Date().toDateString(), st={};
+    try{ st=JSON.parse(localStorage.getItem('ck285d')||'{}'); }catch(e){ st={}; }
+    if(st.d!==today) st={d:today};
+    if(st[key]) return false;
+    var ok=window.AV259Earn?window.AV259Earn():false;
+    if(ok===true){ st[key]=1; try{ localStorage.setItem('ck285d',JSON.stringify(st)); }catch(e){} return true; }
+    return false;
+  }catch(e){ return false; }
+}
+function later(fn,ms){ var r=S.run; setTimeout(function(){ if(S.run===r) fn(); },ms); }
+function el(id){ return document.getElementById(id); }
+function setSub(h){ var e=el('ck285Sub'); if(e) e.innerHTML=h; }
+function setCtl(h){ var e=el('ck285Ctl'); if(e) e.innerHTML=h; }
+function bigBtn(label,fn){ return '<button class="btn g" style="font-size:21px;padding:14px 26px;margin:6px" onclick="'+fn+'">'+label+'</button>'; }
+function pic(em){ try{ return window.ANYPIC?window.ANYPIC(em):em; }catch(e){ return em; } }
+function animal(em){ return '<div class="ck285-anw">'+pic(em)+'</div>'; }
+function cookieSVG(seed){
+  var chips=[[28,26],[50,20],[38,42],[58,48],[22,50],[46,60],[60,30],[30,62]];
+  var s='<svg viewBox="0 0 80 80" width="100%" height="100%" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="#d99a4e" stroke="#a86f2c" stroke-width="3"/>';
+  for(var i=0;i<chips.length;i++){ var c=chips[(i+seed)%chips.length]; s+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="4.5" fill="#5b3a1a"/>'; }
+  return s+'</svg>';
+}
+function cookieBtn(seed){ return '<button type="button" class="ck285-ck" onclick="CK285_tap(this)">'+cookieSVG(seed)+'<span class="ck285-badge"></span><span class="ck285-x">✕</span></button>'; }
+function cookieStatic(seed,badge){ return '<span class="ck285-ck done" style="cursor:default">'+cookieSVG(seed)+(badge?'<span class="ck285-badge" style="display:block">'+badge+'</span>':'')+'<span class="ck285-x">✕</span></span>'; }
+function chrome(stage){
+  show('sj');
+  el('sj').innerHTML='<div class="bar"><button class="btn l" onclick="CK285_exit()">← '+T('返回數學','Back to Maths')+'</button><span class="sub">🐱 '+T('貓貓賣曲奇 · 故事數學','Kitty sells cookies · Story maths')+'</span></div>'
+  +'<div class="ck285-stage" id="ck285Stage">'+stage+'</div>'
+  +'<p class="ck285-sub" id="ck285Sub"></p>'
+  +'<div id="ck285Ctl" style="text-align:center"></div>';
+}
+function house(open){
+  return '<div class="ck285-roof"></div><div class="ck285-house"><div class="ck285-win"></div></div>'
+  +'<div class="ck285-dog'+(open?' on':'')+'" id="ck285Dog">'+animal('🐶')+'</div>'
+  +'<div class="ck285-door'+(open?' open':'')+'" id="ck285Door"><span class="ck285-knob"></span></div>';
+}
+function catAt(left,bottom){ return '<div class="ck285-cat" style="left:'+left+';bottom:'+bottom+'">'+animal('🐱')+'</div>'; }
+
+/* ---------- 幕 1：敲門 ---------- */
+function scene1(){
+  S.phase='knock';
+  chrome(house(false)+catAt('5%','10px'));
+  setSub(T('貓貓嚟到小狗屋企，佢想賣曲奇。幫佢敲門啦！','Kitty is at Puppy’s house to sell cookies. Help her knock on the door!'));
+  say2('貓貓嚟到小狗屋企，佢想賣曲奇。幫佢敲門啦！','Kitty is at her friend’s house to sell cookies. Help her knock on the door!');
+  setCtl(bigBtn('🚪 '+T('咚咚咚 · 敲門','Knock knock · Knock'),'CK285_knock()'));
+}
+window.CK285_knock=function(){
+  if(S.phase!=='knock') return; S.phase='knocking';
+  var d=el('ck285Door'); if(d) d.classList.add('knocking');
+  setSub('🚪 <b style="font-size:24px">'+T('咚咚咚！咚咚咚！','Knock knock! Knock knock!')+'</b>');
+  say2('咚咚咚！咚咚咚！邊個嚟呀？','Knock knock! Knock knock! Who is it?');
+  sfx2('pop');
+  setCtl('');
+  later(function(){
+    if(d){ d.classList.remove('knocking'); d.classList.add('open'); }
+    var dg=el('ck285Dog'); if(dg) dg.classList.add('on');
+    S.phase='opened';
+    setSub(T('開門喇！小狗：「貓貓，你嚟喇！」','The door opens! Puppy says: “Kitty, you are here!”'));
+    say2('開門喇！小狗話，貓貓，你嚟喇！','The door opens! Puppy says, Kitty, you are here!');
+    sfx2('ok');
+    setCtl(bigBtn(T('講俾小狗聽','Tell Puppy')+' →','CK285_go(2)'));
+  },1100);
+};
+
+/* ---------- 幕 2：數 5 塊 ---------- */
+function countStage(trayHtml,catSmall){
+  return '<div class="ck285-mini" style="left:4%;top:8px">'+animal('🐱')+'</div>'
+  +'<div class="ck285-mini" style="right:4%;top:8px">'+animal('🐶')+'</div>'
+  +'<div class="ck285-cnt" id="ck285Cnt">0</div>'
+  +trayHtml;
+}
+function scene2(){
+  S.phase='count5'; S.cnt=0; S.target=5;
+  var tray='<div class="ck285-tray">';
+  for(var i=0;i<5;i++) tray+=cookieBtn(i);
+  tray+='</div>';
+  chrome(countStage(tray));
+  setSub(T('貓貓：「有人訂咗 5 塊曲奇！」㩒吓啲曲奇，一齊數。','Kitty says: “Someone ordered 5 cookies!” Tap the cookies and count together.'));
+  say2('有人訂咗五塊曲奇！一齊數吓有幾多塊。','Someone ordered five cookies! Let us count them together.');
+  setCtl('');
+}
+
+/* ---------- 幕 3：加 4 塊＋問 5+4 ---------- */
+function scene3(){
+  S.phase='count4'; S.cnt=5; S.target=9;
+  var trayA='<div class="ck285-tray" style="bottom:86px">';
+  for(var i=0;i<5;i++) trayA+=cookieStatic(i,i+1);
+  trayA+='</div>';
+  var trayB='<div class="ck285-tray">';
+  for(var j=0;j<4;j++) trayB+=cookieBtn(j+5);
+  trayB+='</div>';
+  chrome('<div class="ck285-mini" style="left:4%;top:8px">'+animal('🐱')+'</div>'
+  +'<div class="ck285-mini" style="right:4%;top:8px">'+animal('🐶')+'</div>'
+  +'<div class="ck285-cnt" id="ck285Cnt">5</div>'+trayA+trayB);
+  setSub(T('仲有人訂多 4 塊！再㩒吓新呢盤，一齊數埋。','Someone else ordered 4 more! Tap the new tray and keep counting.'));
+  say2('仲有人訂多四塊！再數埋呢一盤。','Someone else ordered four more! Let us count this tray too.');
+  setCtl('');
+}
+window.CK285_tap=function(b){
+  if(!b||b.dataset.done) return;
+  if(S.phase!=='count5'&&S.phase!=='count4') return;
+  b.dataset.done='1'; b.classList.add('done');
+  S.cnt++;
+  var bd=b.querySelector('.ck285-badge'); if(bd) bd.textContent=S.cnt;
+  var c=el('ck285Cnt'); if(c) c.textContent=S.cnt;
+  numSay(S.cnt); sfx2('pop');
+  if(S.cnt>=S.target){
+    if(S.phase==='count5'){
+      S.phase='counted5';
+      later(function(){
+        setSub('🎉 '+T('數好喇，一共 5 塊！','All counted — 5 cookies!'));
+        say2('數好喇，一共五塊！','All counted! Five cookies!');
+        sfx2('ok');
+        setCtl(bigBtn(T('繼續','Next')+' →','CK285_go(3)'));
+      },650);
+    }else if(S.phase==='count4'){
+      S.phase='q1';
+      later(function(){ askQ(1); },650);
+    }
+  }
+};
+
+/* ---------- 問題 ---------- */
+function askQ(q){
+  S.mistake=0;
+  if(q===1){
+    setSub('🤔 '+T('一齊諗吓：','Let’s think together:'));
+    say2('一齊諗吓，五加四等於幾多？','Let us think. What is five plus four?');
+    setCtl('<div class="ck285-q">5 + 4 = ?</div><div>'
+      +[8,9,10].map(function(v){ return '<button class="zo ck285-ans" onclick="CK285_ans(1,'+v+',this)">'+v+'</button>'; }).join('')
+      +'</div><p class="ck285-msg" id="ck285Msg"></p>');
+  }else{
+    setSub('🤔 '+T('一齊諗吓：','Let’s think together:'));
+    say2('一齊諗吓，九減二等於幾多？','Let us think. What is nine minus two?');
+    setCtl('<div class="ck285-q">9 − 2 = ?</div><div>'
+      +[6,7,8].map(function(v){ return '<button class="zo ck285-ans" onclick="CK285_ans(2,'+v+',this)">'+v+'</button>'; }).join('')
+      +'</div><p class="ck285-msg" id="ck285Msg"></p>');
+  }
+}
+window.CK285_ans=function(q,v,b){
+  var right=(q===1)?9:7;
+  if(v!==right){
+    S.mistake=1;
+    b.classList.add('shk'); setTimeout(function(){ b.classList.remove('shk'); },380);
+    var m=el('ck285Msg'); if(m) m.textContent=T('再諗吓啦，你得嘅！','Try again — you can do it!');
+    sfx2('no');
+    return;
+  }
+  var btns=document.querySelectorAll('.ck285-ans');
+  for(var i=0;i<btns.length;i++) btns[i].disabled=true;
+  b.style.borderColor='var(--ok)'; b.classList.add('zk');
+  sfx2('ok');
+  if(!S.mistake){ if(earn(q===1?'a':'b')) S.earnedRun++; }
+  if(q===1){
+    setSub('🎉 '+T('啱喇！5 + 4 = 9！','Yes! 5 + 4 = 9!'));
+    say2('啱喇！五加四等於九！','Yes! Five plus four equals nine!');
+    setCtl(bigBtn(T('繼續','Next')+' →','CK285_go(4)'));
+  }else{
+    setSub('🎉 '+T('啱喇！9 − 2 = 7！','Yes! 9 − 2 = 7!'));
+    say2('啱喇！九減二等於七！','Yes! Nine minus two equals seven!');
+    setCtl(bigBtn(T('繼續','Next')+' →','CK285_go(5)'));
+  }
+};
+
+/* ---------- 幕 4：電話 −2 ---------- */
+function scene4(){
+  S.phase='phone';
+  var row='<div class="ck285-tray" id="ck285Row9">';
+  for(var i=0;i<9;i++) row+=cookieStatic(i+2,0);
+  row+='</div>';
+  chrome('<div class="ck285-mini" style="left:4%;top:8px">'+animal('🐱')+'</div>'
+  +'<div class="ck285-phone ringing" id="ck285Phone"><svg viewBox="0 0 100 100" width="100%" height="100%"><rect x="28" y="6" width="44" height="88" rx="9" fill="#5b6ee1"/><rect x="34" y="18" width="32" height="54" rx="3" fill="#dff3ff"/><circle cx="50" cy="83" r="4.5" fill="#ffffff"/></svg></div>'
+  +'<div class="ck285-mini" style="right:4%;top:8px">'+animal('🐶')+'</div>'+row);
+  setSub('📞 '+T('鈴鈴鈴……電話響喇！','Ring ring… the phone is ringing!'));
+  say2('鈴鈴鈴，電話響喇！','Ring ring! The phone is ringing!');
+  setCtl(bigBtn('📞 '+T('聽電話','Answer the phone'),'CK285_phone()'));
+}
+window.CK285_phone=function(){
+  if(S.phase!=='phone') return; S.phase='phoned';
+  var p=el('ck285Phone'); if(p) p.classList.remove('ringing');
+  var row=el('ck285Row9');
+  if(row){ var ks=row.querySelectorAll('.ck285-ck'); for(var i=0;i<ks.length;i++){ if(i===3||i===7) ks[i].classList.add('gone'); } }
+  sfx2('pop');
+  setSub(T('客人：「唔好意思，我唔要 2 塊喇。」有 2 塊俾人攞走咗。','The customer says: “Sorry, I don’t want 2 of them.” Two cookies are taken away.'));
+  say2('客人打電話嚟話，唔好意思，我唔要兩塊喇。','The customer calls and says, sorry, I do not want two of them.');
+  later(function(){ askQ(2); },1400);
+};
+
+/* ---------- 幕 5：結尾 ---------- */
+function scene5(){
+  S.phase='end';
+  var plate='<div class="ck285-tray">';
+  for(var i=0;i<7;i++) plate+=cookieStatic(i+1,0);
+  plate+='</div>';
+  chrome('<div class="ck285-cat happy" style="left:10%;bottom:64px">'+animal('🐱')+'</div>'
+  +'<div class="ck285-cat happy" style="right:10%;bottom:64px">'+animal('🐶')+'</div>'+plate);
+  var starNote=S.earnedRun>0?('<br>⭐ +'+S.earnedRun):'';
+  setSub('🎉 '+T('得返 7 塊曲奇！貓貓同小狗開心咁分嚟食。多謝你幫手數數！','Seven cookies left! Kitty and Puppy share them happily. Thank you for counting!')+starNote);
+  say2('得返七塊曲奇！貓貓同小狗開心咁分嚟食。多謝你幫手數數！','Seven cookies left! Kitty and Puppy share them happily. Thank you for helping!');
+  sfx2('win');
+  try{ if(typeof burst==='function') burst(); }catch(e){}
+  setCtl(bigBtn('🔁 '+T('再玩一次','Play again'),'CK285_open()')
+    +bigBtn('← '+T('返回數學','Back to Maths'),'CK285_exit()'));
+}
+
+/* ---------- 入口／導航 ---------- */
+window.CK285_go=function(n){
+  if(n===2) scene2(); else if(n===3) scene3(); else if(n===4) scene4(); else if(n===5) scene5();
+};
+window.CK285_open=function(){
+  if(full()){ try{ window.AV259CapNotice(true); }catch(e){} return; }
+  S.run++; S.earnedRun=0; S.cnt=0; S.mistake=0;
+  scene1();
+};
+window.CK285_exit=function(){ S.run++; try{ sjM(); }catch(e){} };
+function entryHTML(){
+  return '<div style="margin-top:12px"><p class="sub">'+T('故事數學（新）：','Story maths (new):')+'</p>'
+  +'<button class="btn" onclick="CK285_open()">🐱 '+T('貓貓賣曲奇 · 故事數學','Kitty sells cookies · Story maths')+'</button></div>';
+}
+try{
+  var st=document.createElement('style');
+  st.textContent='.ck285-anw{display:inline-block;width:104px;font-size:84px;line-height:1;text-align:center}'
+  +'.ck285-anw img{width:104px;height:104px;object-fit:contain}'
+  +'.ck285-cat{position:absolute;width:104px;height:104px}'
+  +'.ck285-mini{position:absolute;width:62px;height:62px;z-index:3}.ck285-mini .ck285-anw{width:62px;font-size:50px}.ck285-mini .ck285-anw img{width:62px;height:62px}'
+  +'.ck285-house{position:absolute;right:6%;top:52px;width:158px;height:172px;background:#ffe6b3;border:3px solid #c98f3d;border-radius:10px}'
+  +'.ck285-roof{position:absolute;right:calc(6% - 11px);top:22px;width:180px;height:46px;background:#e2603f;clip-path:polygon(50% 0,100% 100%,0 100%)}'
+  +'.ck285-win{position:absolute;left:14px;top:20px;width:34px;height:34px;background:#bfe8ff;border:3px solid #c98f3d;border-radius:6px}'
+  +'.ck285-door{position:absolute;right:calc(6% + 52px);top:128px;width:54px;height:96px;background:#a86f2c;border:3px solid #7d5220;border-radius:9px 9px 0 0;transform-origin:left center;transition:transform .6s}'
+  +'.ck285-door.open{transform:perspective(260px) rotateY(-68deg)}'
+  +'.ck285-door.knocking{animation:ck285knock .3s 3}'
+  +'.ck285-knob{position:absolute;right:6px;top:44px;width:9px;height:9px;border-radius:50%;background:#ffd94e}'
+  +'.ck285-dog{position:absolute;right:calc(6% + 96px);bottom:12px;width:104px;height:104px;opacity:0;transform:translateX(26px);transition:all .55s}'
+  +'.ck285-dog.on{opacity:1;transform:translateX(0)}'
+  +'.ck285-tray{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;background:rgba(255,255,255,.78);border:2px dashed #c98f3d;border-radius:14px;padding:7px 9px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:94%;z-index:2}'
+  +'.ck285-ck{position:relative;display:inline-block;width:56px;height:56px;border:0;background:none;padding:0;cursor:pointer;vertical-align:middle}'
+  +'.ck285-ck.done{animation:ck285pop .35s}'
+  +'.ck285-badge{position:absolute;top:-5px;right:-5px;background:#e2603f;color:#fff;font-weight:700;border-radius:50%;width:24px;height:24px;line-height:24px;font-size:15px;text-align:center;display:none;z-index:2}'
+  +'.ck285-ck.done .ck285-badge{display:block}'
+  +'.ck285-x{position:absolute;inset:0;display:none;color:#d33;font-size:42px;font-weight:900;line-height:56px;text-align:center;z-index:2}'
+  +'.ck285-ck.gone{opacity:.25;filter:grayscale(1)}.ck285-ck.gone .ck285-x{display:block}'
+  +'.ck285-cnt{position:absolute;left:50%;transform:translateX(-50%);top:6px;font-size:44px;font-weight:900;color:#e2603f;background:rgba(255,255,255,.85);border-radius:50%;width:64px;height:64px;line-height:64px;text-align:center;z-index:3}'
+  +'.ck285-q{font-size:40px;font-weight:900;text-align:center;margin:4px 0 8px}'
+  +'.ck285-ans{min-width:84px;min-height:76px;font-size:34px;margin:0 6px}'
+  +'.ck285-msg{text-align:center;font-weight:700;min-height:26px;color:var(--acc)}'
+  +'.ck285-phone{position:absolute;left:50%;transform:translateX(-50%);top:8px;width:64px;height:64px;z-index:3}'
+  +'.ck285-phone.ringing{animation:ck285ring .45s infinite}'
+  +'.ck285-cat.happy{animation:ck285bounce .7s infinite alternate}'
+  +'@keyframes ck285knock{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}'
+  +'@keyframes ck285pop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}'
+  +'@keyframes ck285ring{0%,100%{transform:translateX(-50%) rotate(-7deg)}50%{transform:translateX(-50%) rotate(7deg)}}'
+  +'@keyframes ck285bounce{from{transform:translateY(0)}to{transform:translateY(-10px)}}';
+  document.head.appendChild(st);
+}catch(e){}
+try{
+  var _sjM285=window.sjM;
+  if(typeof _sjM285==='function'&&!_sjM285._ck285){
+    var _w285=function(){
+      var r=_sjM285.apply(null,arguments);
+      try{ if(typeof SJ!=='undefined'&&SJ.sub==='m'){ var e=document.getElementById('sj'); if(e) e.innerHTML+=entryHTML(); } }catch(e2){}
+      return r;
+    };
+    _w285._ck285=true;
+    window.sjM=_w285;
+  }
+}catch(e){}
+})();
+
+</script>
 </body>
 </html>
