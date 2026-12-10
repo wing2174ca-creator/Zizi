@@ -18309,12 +18309,16 @@ var AVI=[
  /* 小寵物（v2.97 新，圓形貼紙企卡角） */
  {id:'pet_none',cat:'pet',zh:'冇寵物',en:'No pet',price:0},
  {id:'pet_cat',cat:'pet',zh:'小貓',en:'Kitten',price:0},
- {id:'pet_chick',cat:'pet',zh:'小雞',en:'Chick',price:30},
- {id:'pet_dog',cat:'pet',zh:'小狗',en:'Puppy',price:40},
- {id:'pet_bunny',cat:'pet',zh:'小兔',en:'Bunny',price:45},
- {id:'pet_penguin',cat:'pet',zh:'企鵝',en:'Penguin',price:60},
- {id:'pet_fox',cat:'pet',zh:'小狐狸',en:'Fox',price:70},
- {id:'pet_panda',cat:'pet',zh:'熊貓',en:'Panda',price:85}
+ {id:'pet_chick',cat:'pet',zh:'小雞',en:'Chick',price:100},
+ {id:'pet_dog',cat:'pet',zh:'小狗',en:'Puppy',price:140},
+ {id:'pet_bunny',cat:'pet',zh:'小兔',en:'Bunny',price:150},
+ {id:'pet_penguin',cat:'pet',zh:'企鵝',en:'Penguin',price:160},
+ {id:'pet_fox',cat:'pet',zh:'小狐狸',en:'Fox',price:190},
+ {id:'pet_panda',cat:'pet',zh:'熊貓',en:'Panda',price:200},
+ {id:'pet_bee',cat:'pet',zh:'蜜蜂',en:'Bee',price:110},
+ {id:'pet_bird',cat:'pet',zh:'小鳥',en:'Bird',price:120},
+ {id:'pet_butterfly',cat:'pet',zh:'蝴蝶',en:'Butterfly',price:130},
+ {id:'pet_owl',cat:'pet',zh:'貓頭鷹',en:'Owl',price:170}
 ];
 var AVMAP={}; AVI.forEach(function(it){AVMAP[it.id]=it});
 function avItem(id){return AVMAP[id]||null}
@@ -19103,7 +19107,8 @@ function avStage297(w,opt){
  opt=opt||{}; w=w||avDef();
  var it=avItem(w.outfit), img=avImgHtml295(w.outfit,it?avName(it):'');
  if(!img) return '<div class="avstage297"><div class="avfb297">'+avSVG(w)+'</div>'+avOverlay297(w,{noWear:1,noPet:opt.noPet,noFrame:opt.noFrame})+'</div>';
- var inner=img+avOverlay297(w,opt);
+ var _o299={}; for(var _k299 in opt)_o299[_k299]=opt[_k299]; _o299.noPet=1;
+ var inner=img+((!opt.noPet&&window.AV299PET)?window.AV299PET(w.pet,avA297(w.outfit),avImg295(w.pet)):'')+avOverlay297(w,_o299);
  if(opt.crop){ var a=avA297(w.outfit),z=1.62;
   var left=Math.max(-(z*100-100),Math.min(0,50-z*a[0])), top=Math.max(-(z*100-100),Math.min(0,44-z*a[1]));
   inner='<div class="avzoom297" style="width:'+(z*100)+'%;height:'+(z*100)+'%;left:'+avN297(left)+'%;top:'+avN297(top)+'%">'+inner+'</div>';
