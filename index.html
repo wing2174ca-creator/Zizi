@@ -839,7 +839,7 @@ ERH=[['cat','🐱','hat','🎩'],['dog','🐶','log','🪵'],['bee','🐝','tree
 SY=[['cat','🐱',1],['dog','🐶',1],['apple','🍎',2],['rabbit','🐰',2],['tiger','🐯',2],['banana','🍌',3],['elephant','🐘',3],['umbrella','☂️',3]];
 function swp(){var o=[];for(var i=0;i<=RK[SJ.lv];i++)o=o.concat(SW[i]);return o}
 function envoice(){var v=window.speechSynthesis?speechSynthesis.getVoices():[];return v.filter(function(x){return /^en[-_]CA/i.test(x.lang)})[0]||v.filter(function(x){return /^en[-_]US/i.test(x.lang)})[0]||v.filter(function(x){return /^en/i.test(x.lang)})[0]}
-spk=function(t,l){if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t),v;u.lang=l=='en'?'en-CA':'zh-HK';if(l=='en'){v=envoice();if(v)u.voice=v}else if(typeof voice!=='undefined'&&voice)u.voice=voice;u.rate=.8;u.pitch=1.1;speechSynthesis.speak(u)};
+spk=function(t,l){if(!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(t);u.lang=l=='en'?'en-CA':'zh-HK';u.rate=.8;u.pitch=1.1;if(window.SPK272)SPK272.speak(u);else speechSynthesis.speak(u)};
 var _ls=lessons;lessons=function(){var L=_ls(),r=RK[SJ.lv];if(SJ.sub=='e'){L.forEach(function(x){x.g=x.t=='l'?'🔤 字母 Letters':'🖼️ 單字 Words（含加拿大、顏色、季節）'});swp().forEach(function(w){L.push({t:'f',v:w,g:'📖 常見字 Sight words'})});if(r>0)ERH.slice(0,r==1?4:8).forEach(function(p){L.push({t:'r',v:p,g:'🎵 押韻 Rhymes'})})}return L};
 var _cl=cl;cl=function(x){return x.t=='f'?'<b style="font-size:26px">'+x.v[0]+'</b>':x.t=='r'?'<span style="font-size:26px">'+(window.ANYPIC?window.ANYPIC(x.v[1]):x.v[1])+(window.ANYPIC?window.ANYPIC(x.v[3]):x.v[3])+'</span><br>'+x.v[0]+'/'+x.v[2]:_cl(x)};
 var _sl=sjL;sjL=function(i){var x=SJ.L[i],n=SJ.L.length,h;if(x.t!='f'&&x.t!='r')return _sl(i);SJ.x=x;
@@ -1252,7 +1252,7 @@ function sh(a){return a.slice().sort(function(){return Math.random()-.5})}
 function R(n){return Math.floor(Math.random()*n)}
 function T(f,ms){TMR.push(setTimeout(f,ms))}
 function clr(){TMR.forEach(clearTimeout);TMR=[]}
-function en(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-CA';u.rate=.85;speechSynthesis.speak(u)}
+function en(t){if(!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(t);u.lang='en-CA';u.rate=.85;if(window.SPK272)SPK272.speak(u);else speechSynthesis.speak(u)}
 function zhs(t){try{say(t)}catch(e){}}
 function play(sp){if(!sp)return;if(sp[1]==='e')en(sp[0]);else zhs(sp[0])}
 function dk(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -19907,6 +19907,7 @@ try{
 (4) utterance onerror／1.2 秒未 onstart → 自動用全新 lang-only utterance 重試一次，再失敗（或 getVoices 持續為空）先出中性提示橫額（每 session 一次）。
 複習：每日浮出上限 12 隻（今日答錯行先、跟住到期最耐），超額順延之後日子（q272 標記排隊）；
 rec 's' 第一次睇只記 seen＋fd，另一日再睇／有 q/t 互動先排期。 */
+/* v2.91：朗讀修訂——(1) onerror 收到 canceled/interrupted 唔再 recover（快速連點唔再互相重讀＋誤彈「冇聲」橫額）；(2) speak() 90ms 回調同 recover() 150ms 回調加 api.last 最新檢查，俾新句取代咗嘅舊句唔會復活；(3) recover 重試保留原 onend（EB=1 雙語接讀唔使剩靠計時器兜底）；(4) onstart 看門狗 1200→2500ms（引擎冷啟動慢唔好誤殺）。另外全域 spk（English 區塊舊定義）同 NW 模組 en() 改行 SPK272：淨 set lang、唔 set voice、唔再自己 cancel。 */
 window.SPK272=(function(){
 'use strict';
 var api={last:null,lastEn:null};
@@ -19954,17 +19955,18 @@ function attempt(u,isRetry){
  var started=false,settled=false;
  var os=u.onstart;u.onstart=function(ev){started=true;settled=true;try{if(os)os.call(u,ev);}catch(e){}};
  var oe=u.onend;u.onend=function(ev){u._ended272=true;settled=true;try{if(oe)oe.call(u,ev);}catch(e){}};
- var orr=u.onerror;u.onerror=function(ev){try{if(orr)orr.call(u,ev);}catch(e){}if(!settled){settled=true;recover(u,isRetry);}};
+ var orr=u.onerror;u.onerror=function(ev){try{if(orr)orr.call(u,ev);}catch(e){}if(ev&&(ev.error==='canceled'||ev.error==='interrupted')){settled=true;return;}if(!settled){settled=true;recover(u,isRetry);}};
  try{var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];if(!vs.length)armEmpty();}catch(e){}
- setTimeout(function(){if(!started&&!u._ended272&&!settled){settled=true;recover(u,isRetry);}},1200);
+ setTimeout(function(){if(!started&&!u._ended272&&!settled){settled=true;recover(u,isRetry);}},2500);
  try{speechSynthesis.speak(u);}catch(e){if(!settled){settled=true;recover(u,isRetry);}}
 }
 function recover(u,isRetry){
  if(isRetry){fail();return;}
  var nu=null;
  try{nu=new SpeechSynthesisUtterance(u.text);}catch(e){fail();return;}
- nu.lang=u.lang;nu.rate=u.rate;nu.pitch=u.pitch;
+ nu.lang=u.lang;nu.rate=u.rate;nu.pitch=u.pitch;if(u.onend)nu.onend=u.onend;
  setTimeout(function(){
+  if(api.last!==u)return;
   try{var ss=speechSynthesis;if(ss.speaking||ss.pending)ss.cancel();}catch(e){}
   api.last=nu;attempt(nu,true);
  },150);
@@ -19973,7 +19975,7 @@ function speak(u){
  if(!window.speechSynthesis||!u)return;
  api.last=u;
  var ss=speechSynthesis;
- if(ss.speaking||ss.pending){try{ss.cancel();}catch(e){}setTimeout(function(){attempt(u,false);},90);}
+ if(ss.speaking||ss.pending){try{ss.cancel();}catch(e){}setTimeout(function(){if(api.last!==u)return;attempt(u,false);},90);}
  else attempt(u,false);
 }
 function chainEn(t){
