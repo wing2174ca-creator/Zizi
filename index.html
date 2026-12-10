@@ -18412,6 +18412,10 @@ function avConfirmShow(){
  avConf.innerHTML=h; avConf.classList.add('on');
 }
 window.AV259Earn=function(){ return avEarnQ(); };
+/* v2.84：封頂查詢＋統一原因提示——同 avEarnQ 共用 avCapToastAt 節流（60 秒）同 avCapMsg259() 文字，唔會出兩個提示打架。 */
+function avCapMsg259(){ return '⭐ '+avtB('今日星星攞滿喇（30 顆）！呢個任務留返聽日再做啦。','Today’s stars are full (30)! This task will be back tomorrow.'); }
+window.AV259Full=function(){ var d=avData(); return !!(d&&d.daily&&d.daily.qz>=30); };
+window.AV259CapNotice=function(force){ var now=Date.now(); if(!force&&(now-avCapToastAt)<=60000) return false; avCapToastAt=now; try{ toast(avCapMsg259()); }catch(e){} return true; };
 window.AV259={
  earn:function(){ return avEarnQ(); },
  capBlocked:function(){ return avLastCapBlock; },
@@ -18514,7 +18518,7 @@ function avEarnQ(){
   if(d.daily.qz<30){ d.daily.qz++; d.stars++; avSave(); avLastCapBlock=false; return true; }
   avLastCapBlock=true;
   var now=Date.now();
-  if(now-avCapToastAt>60000){ avCapToastAt=now; try{toast('⭐ '+avtB('今日星星攞滿喇（30 顆），明日再嚟過！','Today’s stars are full (30) — more tomorrow!'))}catch(e){} }
+  if(now-avCapToastAt>60000){ avCapToastAt=now; try{toast(avCapMsg259())}catch(e){} }
   return false;
 }
 /* ---------------- 星星收入：答啱問題 +1（每日封頂 30） ---------------- */
@@ -19336,6 +19340,7 @@ function renderQ(){
   if(QST.qi>=qs.length){
     body.innerHTML='<p style="text-align:center;font-weight:700;font-size:22px">🎉 '+escS(T('全部答完，好叻呀！','All done — well done!'))+'</p>';
     try{if(typeof sfx==='function')sfx('win');}catch(e){}
+    try{if(window.AV259Full&&window.AV259Full()&&window.AV259CapNotice)window.AV259CapNotice(true);}catch(e){}
     try{var box=document.getElementById('v270q');if(box&&typeof burst==='function')burst(box,18);}catch(e){}
     return;
   }
@@ -19376,6 +19381,7 @@ function answer(btn,oj){
   }
 }
 function startQuiz(kind,idx){
+  if(window.AV259Full&&window.AV259Full()){try{if(window.AV259CapNotice)window.AV259CapNotice(false);}catch(e){}return;}
   var qs=(kind==='s'?SQ220:SQ26)[idx];if(!qs||!qs.length)return;
   QST={kind:kind,idx:idx,qs:qs,qi:0,tries:0};
   renderQ();
@@ -19383,6 +19389,7 @@ function startQuiz(kind,idx){
 function inject(kind,idx){
   var z=document.getElementById('v2zone');if(!z)return;
   if(document.getElementById('v270q'))return;
+  if(window.AV259Full&&window.AV259Full()){try{if(window.AV259CapNotice)window.AV259CapNotice(false);}catch(e){}return;}
   var host=null;
   if(kind==='s'){
     var m=document.getElementById('v220smsg');if(!m)return;host=m.parentNode;
@@ -20201,6 +20208,72 @@ var CAT281={
     if(PEN[nm]===undefined)PEN[nm]=en;
   });
   try{ if(typeof decP==='function') decP(document.body); }catch(e){}
+}catch(e){}
+})();
+</script>
+
+<script>
+/* ===== v2.84：星星封頂後，派星任務唔俾完成 =====
+   Wing 裁示（2026-12-09 17:51）：當日答啱星星攞滿 30 之後，再做派星任務唔單止唔俾星，
+   連「完成」都唔俾——費事細路一日燒晒啲任務，之後冇任務做嚟攞星；㩒入去要出提示講原因。
+   中央閘喺 AV259 scope 入面（window.AV259Full / window.AV259CapNotice，同 v2.83 入賬口共用節流＋文字）。
+   受閘入口（封頂即出提示、唔開計分局／步）：
+     startQuiz（聽音揀字・今日複習・課堂複習/遊戲步・字表遊戲・每日一字・弱點練習）、
+     gMatch（圖字配對，連字表 match268 經佢入）、gBalloon（氣球捉字）、sjS（重組句子開局）、
+     hyQ（常識測驗）、zfM（造字工房）、NW.qz／NW.again（NW 主題測驗開局／重玩）、
+     NW.cu 派發嘅 rhythm／pay（NW 節奏／付錢）、V220.wildTalk（情境對話）、
+     V221.tenFrame（十格板）、MTH6_start（數學）、V267.start（今日課堂）。
+   課堂完成：包 V267.next——㩒最後一步「完成」嗰陣若已封頂，唔行 finish267（唔寫 ls267 完成記錄），
+     改出提示＋退出課堂，聽日可以重新上過。故事問題（V270）本身冇持久已答記錄，靠佢 IIFE 內部閘（見 v2.84 patch C/D）。
+   局尾提示：sjE／MTH6_end 包尾（局內撞滿嗰陣結算頁出埋原因提示）；其餘活動靠入賬嗰陣嘅共用提示。
+   局中撞滿：嗰局照玩埋（唔中途趕人），之後題目經 avEarnQ 自然唔入賬。
+   唔受閘（自由玩照常）：字卡瀏覽、描紅、兒歌、故事淨閱讀、造型頁、砌字遊戲（本身唔派星）、常識步驟、V221 其他唔派星遊戲。
+   冇郁：+5 每日獎（唔受 qz 封頂影響）、v2.69 連續獎勵 qualifying day、商店扣星、封頂數字 30。 */
+(function(){
+'use strict';
+function full(){ try{ return !!(window.AV259Full&&window.AV259Full()); }catch(e){ return false; } }
+function notice(force){ try{ if(window.AV259CapNotice) window.AV259CapNotice(force); }catch(e){} }
+function gate(){ if(full()){ notice(true); return true; } return false; }
+function gw(fn){ var w=function(){ if(gate()) return; return fn.apply(this,arguments); }; w._v284=true; return w; }
+function ew(fn){ var w=function(){ var r=fn.apply(this,arguments); if(full()) notice(true); return r; }; w._v284=true; return w; }
+function wrapBind(name){ try{ var fn=window[name]; if(typeof fn==='function'&&!fn._v284) window[name]=gw(fn); }catch(e){} }
+function wrapEnd(name){ try{ var fn=window[name]; if(typeof fn==='function'&&!fn._v284) window[name]=ew(fn); }catch(e){} }
+['startQuiz','gMatch','gBalloon','sjS','hyQ','zfM','MTH6_start'].forEach(wrapBind);
+['sjE','MTH6_end'].forEach(wrapEnd);
+try{
+  var NWo=window.NW;
+  if(NWo){
+    if(typeof NWo.qz==='function'&&!NWo.qz._v284) NWo.qz=gw(NWo.qz);
+    if(typeof NWo.again==='function'&&!NWo.again._v284) NWo.again=gw(NWo.again);
+    if(typeof NWo.cu==='function'&&!NWo.cu._v284){
+      var _cu=NWo.cu;
+      var _cuW=function(k,fn,x,i){ if((fn==='rhythm'||fn==='pay')&&gate()) return; return _cu.apply(null,arguments); };
+      _cuW._v284=true; NWo.cu=_cuW;
+    }
+  }
+}catch(e){}
+try{ if(window.V220&&typeof V220.wildTalk==='function'&&!V220.wildTalk._v284) window.V220.wildTalk=gw(window.V220.wildTalk); }catch(e){}
+try{ if(window.V221&&typeof V221.tenFrame==='function'&&!V221.tenFrame._v284) window.V221.tenFrame=gw(window.V221.tenFrame); }catch(e){}
+try{
+  var L=window.V267;
+  if(L){
+    if(typeof L.start==='function'&&!L.start._v284) L.start=gw(L.start);
+    if(typeof L.next==='function'&&!L.next._v284){
+      var _nx=L.next;
+      var _nxW=function(){
+        try{
+          var st=(typeof L._state==='function')?L._state():null;
+          if(st&&st.steps&&st.si>=st.steps.length-1){
+            var cur=st.steps[st.si];
+            var midLearn=!!(cur&&cur.k==='learn'&&cur.chars&&cur.idx<cur.chars.length-1);
+            if(!midLearn&&full()){ notice(true); try{ L.exit(); }catch(e){} return; }
+          }
+        }catch(e){}
+        return _nx.apply(null,arguments);
+      };
+      _nxW._v284=true; L.next=_nxW;
+    }
+  }
 }catch(e){}
 })();
 </script>
