@@ -18320,6 +18320,7 @@ var AVI=[
  {id:'pet_butterfly',cat:'pet',zh:'蝴蝶',en:'Butterfly',price:130},
  {id:'pet_owl',cat:'pet',zh:'貓頭鷹',en:'Owl',price:170}
 ];
+if(window.AV300)AV300.items(AVI); /* v3.00 夢幻特別版寵物 */
 var AVMAP={}; AVI.forEach(function(it){AVMAP[it.id]=it});
 function avItem(id){return AVMAP[id]||null}
 /* v2.61：髮色（同髮型分開，解鎖一次全髮型共用）＋膚色（免費任揀） */
@@ -18346,20 +18347,7 @@ var AVSKINS=[
 var AVSKINM={}; AVSKINS.forEach(function(x){AVSKINM[x.id]=x});
 /* ---------------- SVG 圖層 ---------------- */
 var SK='#ffd9b3',AVBL='.8',IK='#3b2a1a';
-/* ===== v2.95：SVG 頭像全面升級（C 混合・靚圖同畫風簡化版） =====
-   直接替換 v2.59 script 入面 avArms/avLegs/avTorso/avOutfit/avHair/avGlass/
-   avAcc/avAccBack/avFace/avSVG 一段（由 function avArms 到 avSVG 結尾）。
-   前置依賴（原檔保留、唔使改）：SK、AVBL、IK、AVCOLM、AVSKINM。
-   新增：AVHAIRHL 髮色高光 map＋%%HL%% 佔位符（跟 %%HC%%/%%HD%% 一齊換）、
-   幾個小 helper、服裝多一層 B.over（髮帶／皇冠仔／太空盔環／道具，畫喺頭髮
-   之上，唔再俾頭髮遮住）。avOutfit 多個可選第二參數 hairId（俾兜帽／帽底
-   嘅瀏海知光頭／平頭唔好亂生頭髮），舊叫法 avOutfit(id) 仍然行到。
-   冇用 gradient／clipPath／id：漸變感用分層半透明高光做，同一頁幾多個
-   SVG 都唔會 id 撞。SVG 入面冇 emoji、冇文字。
-   v2.93 對位保留：孖辮紅蝴蝶結綁辮尾 y=160、公主裙手喺裙前、冰球棍經
-   右手 (151,198) 而且手畫喺棍面、畫家調色盤右手托住、背包面板喺後、
-   背帶喺前。雙眼中心 (78,84)/(122,84)，眼鏡全部對正呢兩個中心。
-   誠實邊界：SVG 係向量簡化版，冇 AI 靚圖嘅水彩質感。 */
+/* ===== v2.95：SVG 頭像全面升級（C 混合・靚圖同畫風簡化版） ===== …（全文見 avatar297.js 檔尾註解，v3.00 搬出 index 避 413） */
 
 /* 髮色高光：8 色逐色配，唔係一律白 */
 var AVHAIRHL={hc_black:'#7d7268',hc_dbrown:'#9a6844',hc_brown:'#c08a54',hc_gold:'#ffe08a',hc_red:'#ff8f72',hc_pink:'#ffc6de',hc_blue:'#aed6ff',hc_purple:'#d3aeff'};
@@ -18901,10 +18889,14 @@ function avStreakStats(d){
  return {thisCount:wk[thisW]||0, cur:cur, best:best};
 }
 function avStreakSync(d){
- var st=avStreakStats(d), ch=false;
- [4,8,12].forEach(function(m){
-   var it=null; AVI.forEach(function(x){ if(x.streak===m) it=x; });
-   if(it&&st.best>=m&&!avOwned(d,it.id)){ d.owned.push(it.id); ch=true; if(m>(d.cele269||0)&&m>avCelPending){ avCelPending=m; avCelItemId=it.id; } }
+ /* v3.00：一個里程碑有多樣（套裝＋2 隻夢幻寵物），全部一齊解鎖；已擁有套裝嘅舊用戶
+    就算連續紀錄修剪咗，都自動有返對應寵物。慶祝以套裝做主角。 */
+ var st=avStreakStats(d), ch=false, earn={};
+ AVI.forEach(function(it){ if(it.streak&&(st.best>=it.streak||(it.cat==='outfit'&&avOwned(d,it.id)))) earn[it.streak]=1; });
+ AVI.forEach(function(it){
+   if(it.streak&&earn[it.streak]&&!avOwned(d,it.id)){ d.owned.push(it.id); ch=true;
+     if(it.streak>(d.cele269||0)&&it.streak>=avCelPending){ avCelPending=it.streak;
+       AVI.forEach(function(x){ if(x.streak===it.streak&&x.cat==='outfit') avCelItemId=x.id; }); } }
  });
  return ch;
 }
@@ -18915,21 +18907,21 @@ function avCellTag(d,it,own,st){
  return '<div class="avpr">⭐ '+it.price+'</div>';
 }
 function avProf(){ try{ var P=V2.getProfiles(); if(!P||!P.profiles||!P.profiles.length) return null; for(var i=0;i<P.profiles.length;i++){ if(P.profiles[i].id===P.current) return P.profiles[i]; } return P.profiles[0]; }catch(e){ return null } }
-function avDef(){ return {hair:'hair_side',glass:'glass_none',outfit:'out_daily1',acc:'acc_none',frame:'frame_none',pet:'pet_none',hc:'hc_black',skin:'skin2'} }
+function avDef(){ return {hair:'hair_side',glass:'glass_none',outfit:'out_daily1',acc:'acc_none',frame:'frame_none',pet:'pet_none',gender:'girl',hc:'hc_black',skin:'skin2'} }
 function avData(){
  var p=avProf(); if(!p) return null;
  if(!p[AVK]){
    var doneN=0; if(!p.avInit295){ try{var hz=JSON.parse(localStorage.getItem('hz')||'{}'); for(var k in hz){ if(hz[k]) doneN++; }}catch(e){} } p.avInit295=1; /* v2.95：已學字 1:1 開戶只准一次 */
    var owned=[]; AVI.forEach(function(it){ if(it.price===0) owned.push(it.id); });
    var df=avDef();
-   p[AVK]={hair:df.hair,glass:df.glass,outfit:df.outfit,acc:df.acc,frame:df.frame,pet:df.pet,owned:owned,stars:doneN,initN298:doneN,init:1,hairColor:'hc_black',ownedColors:['hc_black','hc_dbrown','hc_brown'],skinTone:'skin2',daily:{d:avToday(),sec:0,got:false,qz:0},days269:[],cele269:0};
+   p[AVK]={hair:df.hair,glass:df.glass,outfit:df.outfit,acc:df.acc,frame:df.frame,pet:df.pet,gender:'girl',owned:owned,stars:doneN,initN298:doneN,init:1,hairColor:'hc_black',ownedColors:['hc_black','hc_dbrown','hc_brown'],skinTone:'skin2',daily:{d:avToday(),sec:0,got:false,qz:0},days269:[],cele269:0};
    try{V2.saveProfiles()}catch(e){}
  }
  var d=p[AVK];
  if(!p.avInit295){ p.avInit295=1; try{V2.saveProfiles()}catch(e){} } /* 已有銀包＝已經開戶 */
  var mig=false;
  if(!d.daily||d.daily.d!==avToday()){ d.daily={d:avToday(),sec:0,got:false,qz:0}; mig=true; } /* v2.93：日界重置即刻落盤，唔再只留喺記憶體 */
- if(!d.dayFix294){ d.dayFix294=1; d.daily.qz=0; mig=true; } /* v2.94 一次性救援：真機出現 daily 日期係今日但 qz 係尋日滿星（舊 todayKey 證實係本地日，成因未能由 code 重現）。每個 profile 升級第一次只清答題星額 qz，sec/got 唔郁所以 +5 唔會重派，總星/造型/連續唔郁；旗標落盤，重開唔會再刷。取捨：升級當日真係已賺星嘅人亦會攞返今日 30 額度一次（封測人少，救人優先） */
+ if(!d.dayFix294){ d.dayFix294=1; d.daily.qz=0; mig=true; } /* v2.94 一次性救援：真機出現 daily 日期係今日但 qz 係尋日滿星（舊 todayKey 證實係本地日， …（全文見 avatar297.js 檔尾註解，v3.00 搬出 index 避 413） */
  /* v2.61 遷移：補新欄位；舊粉紅/藍髮款退役，折算做對應髮色解鎖（唔蝕俾用家） */
  if(!d.hairColor){ d.hairColor='hc_black'; mig=true; }
  if(!d.ownedColors){ d.ownedColors=['hc_black','hc_dbrown','hc_brown']; mig=true; }
@@ -18961,16 +18953,17 @@ function avData(){
  }
  if(!d.frame){ d.frame='frame_none'; mig=true; }
  if(!d.pet){ d.pet='pet_none'; mig=true; }
+ if(d.gender!=='boy'&&d.gender!=='girl'){ d.gender='girl'; mig=true; } /* v3.00：舊檔／舊備份冇欄位＝女孩 */
  AVI.forEach(function(it){ if(it.price===0&&d.owned.indexOf(it.id)<0){ d.owned.push(it.id); mig=true; } });
  if(mig){ try{V2.saveProfiles()}catch(e){} }
  return d;
 }
 function avSave(){ try{V2.saveProfiles()}catch(e){} }
-function avWorn(d){ return {hair:d.hair,glass:d.glass,outfit:d.outfit,acc:d.acc,frame:d.frame||'frame_none',pet:d.pet||'pet_none',hc:d.hairColor||'hc_black',skin:d.skinTone||'skin2'} }
+function avWorn(d){ return {hair:d.hair,glass:d.glass,outfit:d.outfit,acc:d.acc,frame:d.frame||'frame_none',pet:d.pet||'pet_none',gender:d.gender==='boy'?'boy':'girl',hc:d.hairColor||'hc_black',skin:d.skinTone||'skin2'} }
 function avEB(){ try{return (typeof EB!=='undefined')?EB:0}catch(e){return 0} }
 function avt(zh,en){ var e=avEB(); return e===2?en:zh }
 function avtB(zh,en){ var e=avEB(); return e===2?en:(e===1?zh+' · '+en:zh) }
-function avName(it){ return avtB(it.zh,it.en) } /* v2.97：EB1 中英、EB2 英文 */
+function avName(it,g){ return window.AV300?AV300.name(it,g||(avData()||{}).gender,avtB):avtB(it.zh,it.en) } /* v2.97 EB1/2；v3.00 公主裙／王子裝跟性別 */
 function avOwned(d,id){ return d.owned.indexOf(id)>=0 }
 /* ---------------- 樣式 ---------------- */
 var css=''
@@ -19054,10 +19047,7 @@ var avPrompt=document.createElement('div'); avPrompt.id='avprompt'; document.bod
 var avCel=document.createElement('div'); avCel.id='avcel'; document.body.appendChild(avCel);
 var avCelPending=0, avCelItemId=null, avCelShowId=null;
 var avTab='outfit', avPrev=null, avPending=null;
-/* v2.95：服裝靚圖（avatar-img.json，id→完整 data URI）懶載入。
-   入造型頁／有解鎖慶祝待播先 fetch，成個 session 最多一次（跟 jobs/idioms bundle 同一模式）。
-   未載入、載入失敗、離線、JSON 壞：一律 fallback 現有 SVG，唔出錯、唔爛頁、唔彈提示。
-   v2.97 起靚圖就係主角本身，眼鏡帽飾疊喺上面。 */
+/* v2.95：服裝靚圖（avatar-img.json，id→完整 data URI）懶載入。 …（全文見 avatar297.js 檔尾註解，v3.00 搬出 index 避 413） */
 var AVIMG295=null, AVIMGLOAD295=0; /* 0 未載／1 載緊／2 完成或失敗（唔再 fetch） */
 function avImg295(id){
  var u=AVIMG295&&AVIMG295[id];
@@ -19084,19 +19074,13 @@ function avImgLoad295(){
   }).catch(function(){ AVIMGLOAD295=2; AVIMG295=null; });
  }catch(e){ AVIMGLOAD295=2; }
 }
-/* ===== v2.97：可愛圖做唯一主角＋眼鏡帽飾＋相框＋小寵物 =====
-   Wing 個女問點解主角唔係可愛圖，Wing 拍板「做可愛主角加眼鏡帽飾」同
-   「做多些可以換的選擇」。造型頁／角落／慶祝／揀小朋友卡全部係靚圖；
-   SVG 公仔只係圖載唔到嘅後備。髮型／髮色／膚色收起（已買退星，見 avData），
-   補更多眼鏡、帽／髮飾、相框、小寵物。錨點同疊加圖喺 avatar297.js
-   （index 貼近推送上限）：22 套逐套量 [面x,眼y,眼半距,帽邊y,帽半闊,可戴帽,
-   可戴眼鏡,髮飾x,髮飾y]；本身有帽／頭盔／兜帽唔疊帽（髮飾照戴），英雄眼罩
-   同老師眼鏡唔疊眼鏡，頁面會講明。寵物係圓形貼紙，唔使透明底。 */
+function avRefresh300(){ try{ avCornerUpd(); }catch(e){} try{ document.querySelectorAll('.avgateav').forEach(function(x){ x.remove(); }); avGateDecor(); }catch(e){} if(avPage.classList.contains('on')){ var _y=avPage.scrollTop; avRender(); avPage.scrollTop=_y; } }
+/* ===== v2.97：可愛圖做唯一主角＋眼鏡帽飾＋相框＋小寵物 ===== …（全文見 avatar297.js 檔尾註解，v3.00 搬出 index 避 413） */
 var AV297CATS=['glass','outfit','acc','frame','pet'];
 var _L297=window.AV297LIB||{AVA297:{out_daily2:[50,35,7.5,22,19,1,1,67,16]},AVCLIP297:{},avA297:function(){return [50,35,7.5,22,19,1,1,67,16]},avShowGlass297:function(){return false},avShowAcc297:function(){return false},avN297:function(n){return Math.round(n*10)/10},avGlass297:function(){return ''},avAcc297:function(){return ''},avFrame297:function(){return ''},avPet297:function(){return ''}};
 var AVA297=_L297.AVA297,AVCLIP297=_L297.AVCLIP297,avA297=_L297.avA297,avShowGlass297=_L297.avShowGlass297,avShowAcc297=_L297.avShowAcc297,avN297=_L297.avN297,avGlass297=_L297.avGlass297,avAcc297=_L297.avAcc297,avFrame297=_L297.avFrame297,avPet297=_L297.avPet297;
 function avOverlay297(w,opt){
- opt=opt||{}; var a=avA297(w.outfit),s='';
+ opt=opt||{}; var a=avA297(w.outfit,w.gender),s='';
  if(!opt.noWear){ if(avShowGlass297(w)) s+=avGlass297(w.glass,a); if(avShowAcc297(w)) s+=avAcc297(w.acc,a); }
  if(!opt.noPet) s+=avPet297(w.pet);
  if(!opt.noFrame) s+=avFrame297(w.frame);
@@ -19105,22 +19089,18 @@ function avOverlay297(w,opt){
 /* 主角舞台：靚圖＋疊加一齊郁；crop=1 裁上半身（角落／細卡），對住面中心 */
 function avStage297(w,opt){
  opt=opt||{}; w=w||avDef();
- var it=avItem(w.outfit), img=avImgHtml295(w.outfit,it?avName(it):'');
+ if(window.AV300) w=AV300.eff(w,avRefresh300); /* v3.00：男孩圖未到／失敗＝女孩圖＋女孩錨點 */
+ var it=avItem(w.outfit), img=(w.gender==='boy'&&window.AV300)?AV300.boyHtml(w.outfit,it?avName(it,w.gender):'',avEsc295):avImgHtml295(w.outfit,it?avName(it,w.gender):'');
  if(!img) return '<div class="avstage297"><div class="avfb297">'+avSVG(w)+'</div>'+avOverlay297(w,{noWear:1,noPet:opt.noPet,noFrame:opt.noFrame})+'</div>';
  var _o299={}; for(var _k299 in opt)_o299[_k299]=opt[_k299]; _o299.noPet=1;
- var inner=img+((!opt.noPet&&window.AV299PET)?window.AV299PET(w.pet,avA297(w.outfit),avImg295(w.pet)):'')+avOverlay297(w,_o299);
- if(opt.crop){ var a=avA297(w.outfit),z=1.62;
+ var inner=img+((!opt.noPet&&window.AV299PET)?window.AV299PET(w.pet,avA297(w.outfit,w.gender),avImg295(w.pet)):'')+avOverlay297(w,_o299);
+ if(opt.crop){ var a=avA297(w.outfit,w.gender),z=1.62;
   var left=Math.max(-(z*100-100),Math.min(0,50-z*a[0])), top=Math.max(-(z*100-100),Math.min(0,44-z*a[1]));
   inner='<div class="avzoom297" style="width:'+(z*100)+'%;height:'+(z*100)+'%;left:'+avN297(left)+'%;top:'+avN297(top)+'%">'+inner+'</div>';
  }
  return '<div class="avstage297">'+inner+'</div>';
 }
-function avNote297(w){
- var a=avA297(w.outfit),n=[];
- if(w.glass&&w.glass!=='glass_none'&&!a[6]) n.push(w.outfit==='out_hero'?avt('超級英雄已經有眼罩，唔使戴眼鏡啦。','The superhero already has a mask, so no glasses here.'):avt('老師本身已經戴咗眼鏡啦。','The teacher is already wearing glasses.'));
- if(w.acc&&w.acc!=='acc_none'&&!AVCLIP297[w.acc]&&!a[5]) n.push(['out_daily3','out_rain','out_musician','out_scientist','out_ski','out_wizard','out_lunar'].indexOf(w.outfit)>=0?avt('呢套衫紮咗高馬尾，帽會留返俾其他衫戴；髮飾就照戴得。','This look has a high ponytail. Your hat is saved for other outfits, and hair clips still work.'):avt('呢套衫本身已經有帽，帽會留返俾其他衫戴；髮飾就照戴得。','This outfit already has its own hat. Your hat is saved for other outfits, and hair clips still work.'));
- return n.length?'<p class="avnote295">'+n.join('<br>')+'</p>':'';
-}
+function avNote297(w){ return window.AV300?AV300.note(w,avA297(w.outfit,w.gender),avt,AVCLIP297):''; } /* v3.00：提示按性別／錨點（男孩高馬尾款可戴帽、王子皇冠） */
 function avStreakLeft295(it,st){ return Math.max(0,(it.streak||0)-((st&&st.cur)||0)); }
 function avLeftTxt295(n){ return avt('仲差 '+n+' 週',n+(n===1?' week':' weeks')+' to go'); }
 function avFig295(inner,locked){
@@ -19136,7 +19116,7 @@ function avCellFig295(it,trial,own){
  return avFig295(avStage297(t,opt),!!(it.streak&&!own));
 }
 function avPreview295(d,st){
- var it=avItem(avPrev.outfit), locked=!!(it&&it.streak&&!avOwned(d,it.id));
+ var it=avItem(avPrev.outfit), locked=window.AV300?AV300.locked(d,avPrev,avItem,avOwned).length>0:!!(it&&it.streak&&!avOwned(d,it.id));
  return '<div class="avprev">'+avFig295(avStage297(avPrev),locked)
   +'<div class="avcap295">✨ '+avtB('我嘅造型','My look')+(it?' ・ '+avName(it):'')+(locked?'<br>🏆 '+avLeftTxt295(avStreakLeft295(it,st)):'')+'</div></div>'
   +avNote297(avPrev);
@@ -19172,6 +19152,7 @@ function avRender(){
  var avSt=avStreakStats(d);
  var h='<div class="avwrap">';
  h+='<div class="bar"><button class="btn l" onclick="AV259.close()">← '+avtB('返回','Back')+'</button><span class="sub">🎨 '+avtB('我的造型','My Look')+'</span><span class="sub">⭐ '+d.stars+'</span></div>';
+ if(window.AV300) h+=AV300.row(avPrev.gender,avtB);
  h+=avPreview295(d,avSt);
  h+='<div class="avtabs">'+AVCATS.map(function(c){ return '<button class="avtab'+(avTab===c[0]?' on':'')+'" onclick="AV259.tab(\''+c[0]+'\')">'+avtB(c[1],c[2])+'</button>'; }).join('')+'</div>';
  h+='<div class="avgrid">';
@@ -19183,8 +19164,8 @@ function avRender(){
  });
  h+='</div>';
  /* 底部動作區 */
- var worn=avWorn(d), diff=[], cost=0, needBuy=[], lockSp=null;
- AV297CATS.forEach(function(c){ if(avPrev[c]!==worn[c]){ diff.push(c); var it=avItem(avPrev[c]); if(it&&!avOwned(d,it.id)){ if(it.streak) lockSp=it; else { needBuy.push(it); cost+=it.price; } } } });
+ var worn=avWorn(d), diff=[], cost=0, needBuy=[], lockSp=null, locks300=[];
+ AV297CATS.forEach(function(c){ if(avPrev[c]!==worn[c]){ diff.push(c); var it=avItem(avPrev[c]); if(it&&!avOwned(d,it.id)){ if(it.streak){ lockSp=it; locks300.push(it); } else { needBuy.push(it); cost+=it.price; } } } });
  h+='<div style="margin-top:14px;text-align:center">';
  if(!diff.length){
    h+='<p class="sub">✨ '+avt('呢個就係你而家嘅造型','This is your current look')+'</p>';
@@ -19194,7 +19175,7 @@ function avRender(){
  } else if(!lockSp) {
    h+='<button class="btn" onclick="AV259.wear()">✅ '+avt('著呢個造型','Wear this look')+'</button> ';
  }
- if(lockSp) h+='<p style="margin:4px 0">🏆 '+avName(lockSp)+'：'+avt('連續獎勵——要連續 '+lockSp.streak+' 星期、每星期玩 5 日先解鎖（而家連續 '+avSt.cur+' 週）','Streak reward — play 5 days a week for '+lockSp.streak+' weeks in a row to unlock (you are at '+avSt.cur+')')+'</p>';
+ if(locks300.length&&window.AV300) h+=AV300.lockHtml(locks300,avSt.cur,avName,avt);
  if(diff.length) h+='<button class="btn l" onclick="AV259.restore()">↺ '+avt('還原','Undo')+'</button>';
  h+='<p class="sub" style="margin-top:10px">'+avt('星星靠每日學習同答啱問題儲，唔使用真錢買。','Stars come from learning every day — never real money.')+'</p>';
  h+='</div></div>';
@@ -19229,6 +19210,9 @@ function avCelMaybe(){
  var m=avCelPending; avCelPending=0; avCelItemId=null; avCelShowId=it.id;
  if((d.cele269||0)<m){ d.cele269=m; avSave(); }
  var worn=avWorn(d); worn.outfit=it.id;
+ var _pets300=AVI.filter(function(x){ return x.streak===m&&x.cat==='pet'; });
+ if(window.AV300){ avCel.innerHTML=AV300.cele(it,_pets300,m,avStage297,worn,avName,avt,avtB); avCel.classList.add('on');
+   try{ if(typeof sfx==='function') sfx('win'); }catch(e){} try{ if(typeof burst==='function') burst(); }catch(e){} return; }
  var _fig295=avStage297(worn);
  var h='<div class="avcelcard"><div style="font-size:34px">🎉🏆🎉</div>'
   +'<h3 style="margin:6px 0 2px">'+avtB('解鎖特別版！','Special edition unlocked!')+'</h3>'
@@ -19291,6 +19275,7 @@ window.AV259={
  promptLater:function(){ avPromptHide(); },
  noteOk298:function(){ avPromptHide(); },
  tab:function(c){ avTab=c; avRender(); },
+ gender300:function(g){ var d=avData(); if(!d||(g!=='boy'&&g!=='girl')) return; d.gender=g; avSave(); if(avPrev) avPrev.gender=g; if(window.AV300&&g==='boy') AV300.loadBoy(avRefresh300); avRender(); avCornerUpd(); }, /* v3.00：隨時改、唔收星、即刻落盤 */
  pick:function(id){ var it=avItem(id); if(!it) return; avPrev[it.cat]=id; avRender(); },
  restore:function(){ var d=avData(); if(d) avPrev=avWorn(d); avRender(); },
  wear:function(){ var d=avData(); if(!d) return; var _lk=avLockSp(d,avPrev); if(_lk){ try{toast('🏆 '+avt('特別版要連續 '+_lk.streak+' 星期先解鎖呀！','Special editions unlock with a '+_lk.streak+'-week streak!'))}catch(e){} return; } AV297CATS.forEach(function(c){ d[c]=avPrev[c]; }); avSave(); avRender(); avCornerUpd(); try{toast('🎉 '+avt('新造型好靚！','Great new look!'))}catch(e){} },
@@ -19306,15 +19291,17 @@ window.AV259={
  },
  confirmBuy:function(){
    var d=avData(); if(!d||!avPending) return;
+   avPending=avPending.filter(function(it){ return !it.streak; }); /* v3.00：特別版買唔到，入賬前再封一次 */
+   if(!avPending.length){ avPending=null; avConf.classList.remove('on'); return; }
    var cost=avPending.reduce(function(a,it){return a+it.price},0);
    var bought295=null;
    if(d.stars>=cost){
-     var _before295=avWorn(d), _lk295=avLockSp(d,avPrev);
+     var _before295=avWorn(d), _lks300=window.AV300?AV300.locked(d,avPrev,avItem,avOwned):[avLockSp(d,avPrev)].filter(Boolean);
      d.stars-=cost;
      avPending.forEach(function(it){ if(it.cat==='color'){ if(d.ownedColors.indexOf(it.id)<0) d.ownedColors.push(it.id); } else if(!avOwned(d,it.id)) d.owned.push(it.id); });
      AV297CATS.forEach(function(c){ d[c]=avPrev[c]; });
      /* v2.95：試揀住未解鎖獎勵衫再買其他嘢，唔可以順手著埋套獎勵衫（wear() 一早有呢個保護，buy 路徑冇） */
-     if(_lk295&&!avOwned(d,_lk295.id)){ d[_lk295.cat]=_before295[_lk295.cat]; avPrev[_lk295.cat]=_before295[_lk295.cat]; }
+     _lks300.forEach(function(_lk){ if(!avOwned(d,_lk.id)){ d[_lk.cat]=_before295[_lk.cat]; avPrev[_lk.cat]=_before295[_lk.cat]; } }); /* v3.00：衫同寵物同時鎖住都要還原晒 */
      avSave();
      bought295=avPending.slice();
    }
@@ -19324,7 +19311,7 @@ window.AV259={
  },
  cancelBuy:function(){ avPending=null; avConf.classList.remove('on'); },
  buyOk295:function(){ avConf.classList.remove('on'); },
- celGo:function(){ avCel.classList.remove('on'); avOpenPage(); if(avCelShowId){ avPrev.outfit=avCelShowId; avRender(); } },
+ celGo:function(){ avCel.classList.remove('on'); avOpenPage(); if(avCelShowId){ avPrev.outfit=avCelShowId; var _i=avItem(avCelShowId),_p=AVI.filter(function(x){ return _i&&x.streak===_i.streak&&x.cat==='pet'; })[0]; if(_p) avPrev.pet=_p.id; avRender(); } },
  celLater:function(){ avCel.classList.remove('on'); }
 };
 /* ---------------- 每日進度（主頁） ---------------- */
@@ -19356,7 +19343,7 @@ function avGateDecor(){
      if(b.querySelector('.avgateav')) return;
      var m=/chooseChild\('([^']+)'\)/.exec(b.getAttribute('onclick')||'');
      var av=avDef();
-     if(m&&typeof V2!=='undefined'&&V2.getProfiles){ V2.getProfiles().profiles.forEach(function(p){ if(p.id===m[1]&&p[AVK]) av={hair:p[AVK].hair,glass:p[AVK].glass,outfit:p[AVK].outfit,acc:p[AVK].acc,frame:p[AVK].frame||'frame_none',pet:p[AVK].pet||'pet_none',hc:p[AVK].hairColor,skin:p[AVK].skinTone}; }); }
+     if(m&&typeof V2!=='undefined'&&V2.getProfiles){ V2.getProfiles().profiles.forEach(function(p){ if(p.id===m[1]&&p[AVK]) av={hair:p[AVK].hair,glass:p[AVK].glass,outfit:p[AVK].outfit,acc:p[AVK].acc,frame:p[AVK].frame||'frame_none',pet:p[AVK].pet||'pet_none',gender:p[AVK].gender==='boy'?'boy':'girl',hc:p[AVK].hairColor,skin:p[AVK].skinTone}; }); }
      var sp=document.createElement('span'); sp.className='avgateav'; sp.innerHTML=avStage297(av,{crop:1,noPet:1});
      b.insertBefore(sp,b.firstChild);
    });
@@ -19386,13 +19373,7 @@ try{
 /* v2.83：統一入賬——所有「答啱」活動共用呢度入星星（每日封頂 30）；
    撞封頂嗰陣唔可以靜靜地唔入賬，要出聲講明，唔好俾假象用家以為有星攞。 */
 var avLastCapBlock=false, avCapToastAt=0;
-/* v2.95 防重複設計：每條題目「嗰一次出現」有自己嘅 token，唔係用題目內容／字／時間去估。
-   token 通常係嗰題新畫出嚟嘅答題掣／訊息格 DOM 元素，或者嗰局新建嘅題目物件：
-   同一題連撳、wrapper 重入、掣未鎖之前重複呼叫 -> 同一個 token，第二次直接拒絕；
-   下一題、重玩一局、唔同活動連續答啱、甚至同一隻字再出現 -> DOM／物件都係新嘅，唔會誤殺。
-   唔用時間窗（小朋友連續答啱兩題可以好快），唔用「字+活動」做 key（會誤殺合法重溫）。
-   字串 token 只俾本身有持久旗標嘅事件用。token 喺第一次提交就消耗（包括撞封頂嗰次：
-   嗰題已經答完，唔應該等到午夜後靠舊畫面補入；曲奇嘅每日旗標只喺真入賬先落盤，聽日重玩係新 token）。 */
+/* v2.95 防重複設計：每條題目「嗰一次出現」有自己嘅 token，唔係用題目內容／字／時間去估。 …（全文見 avatar297.js 檔尾註解，v3.00 搬出 index 避 413） */
 var avEarnObj295=(typeof WeakSet!=='undefined')?new WeakSet():null, avEarnKey295={};
 function avEarnOnce295(t){
   if(t==null) return true; /* 舊呼叫冇 token 仍可入賬；v2.95 所有已知呼叫點都已傳 token */
@@ -19474,7 +19455,7 @@ function avTick(){
 try{ avCornerUpd(); }catch(e){}
 try{ avDailyUpd(); }catch(e){}
 try{ avImgLoad295(); }catch(e){} /* v2.97：角落主角要圖，開 app 就載（有快取） */
-try{ window.AV259._297={stage:avStage297,overlay:avOverlay297,anchors:AVA297,items:AVI,cats:AVCATS,showGlass:avShowGlass297,showAcc:avShowAcc297,data:avData,worn:avWorn}; }catch(e){}
+try{ window.AV259._297={stage:avStage297,overlay:avOverlay297,anchors:AVA297,items:AVI,cats:AVCATS,showGlass:avShowGlass297,showAcc:avShowAcc297,data:avData,worn:avWorn,name:avName,note:avNote297,prev:function(){return avPrev},render:avRender,streakSync:avStreakSync}; }catch(e){}
 setInterval(function(){ try{avTick()}catch(e){} },2000);
 try{ window.AV259._timer292={tick:avTick,rollover:avRollover293,today:avToday,set:function(t,a){avLastT=t;avLastAct=a;},get:function(){return {lastTick:avLastT,lastAct:avLastAct};}}; }catch(e){}
 })();
