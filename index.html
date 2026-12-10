@@ -18300,7 +18300,8 @@ function avGateVis(){ var g=avEl('v2start'); return !!(g&&g.style.display!=='non
 function avParentVis(){ var p=avEl('parent'); return !!(p&&!p.classList.contains('hide')); }
 function avChosen(){ try{return !!sessionStorage.getItem('v2chosen')}catch(e){return false} }
 function avCk285Vis(){ var s=avEl('ck285Stage'),p=avEl('sj'); return !!(s&&p&&!p.classList.contains('hide')); }
-function avShouldShow(){ return avChosen()&&!avGateVis()&&!avParentVis()&&!avPage.classList.contains('on')&&!avCk285Vis(); }
+function avRace290Vis(){ var s=avEl('race290Stage'),p=avEl('sj'); return !!(s&&p&&!p.classList.contains('hide')); }
+function avShouldShow(){ return avChosen()&&!avGateVis()&&!avParentVis()&&!avPage.classList.contains('on')&&!avCk285Vis()&&!avRace290Vis(); }
 /* ---------------- 造型頁 ---------------- */
 function avRender(){
  var d=avData(); if(!d) return;
@@ -20578,6 +20579,279 @@ try{
 }catch(e){}
 })();
 
+</script>
+<script>
+/* ===== v2.90：數學遊戲「🏃 動物賽跑」=====
+   來源：Wing 個女 Yuki 提議（2026-12-09）——5 隻動物一齊賽跑，小朋友自己揀一隻做
+   賽跑手，其餘 4 隻 AI 控制；答啱數學題跑快啲（+3）、答錯跑慢啲（+1）；
+   答 5 條問題就到終點，最後睇真人定 AI 快。AI 唔可以太聰明：每回合
+   +0（45%，顯示答錯樣）／+1（35%）／+2（20%），期望值 0.75 遠低過玩家，
+   而且 AI 5 回合最多 10 格，永遠衝唔到 15 格終點——大機率俾小朋友贏。
+   題目：程序生成加減（10 以內為主、少量 20 以內），每題 3 個大答案掣；
+   局內 5 條互不相同，上一局出過嘅題記低喺 localStorage race290last，下一局避開。
+   動物：全部行 ANYPIC 已畫好嘅圖（貓 CE58／狗 CE57／兔 CE94／馬 CE56／龜 CE259）。
+   星星：答啱經 AV259Earn 逐題入賬（跟普通測驗一致，冇另加日旗標）；
+   入口跟 v2.84 封頂閘 AV259Full（滿咗唔開局＋AV259CapNotice 提示）。
+   頭像：開遊戲頁時經 avShouldShow＋avRace290Vis 隱藏常駐頭像（v2.86 既有機制擴充）。
+   旁白：行 say2 跟 VM／EB 既有規則；所有讀出嚟嘅句子一律避開「數」字
+   （Wing 部機 TTS 引擎會將「數」讀去「掃」個音，v2.89 教訓）。 */
+(function(){
+'use strict';
+var TRACK=15, ROUNDS=5;
+var AN=[
+ {em:'🐱',zh:'貓貓',en:'Kitty'},
+ {em:'🐶',zh:'小狗',en:'Puppy'},
+ {em:'🐰',zh:'兔仔',en:'Bunny'},
+ {em:'🐴',zh:'小馬',en:'Pony'},
+ {em:'🐢',zh:'龜龜',en:'Turtle'}
+];
+var R={run:0,phase:'pick',me:-1,dist:[0,0,0,0,0],round:0,qs:[],earned:0,lock:false};
+function eb(){ try{ return (typeof EB!=='undefined')?EB:0; }catch(e){ return 0; } }
+function T(zh,en){ var e=eb(); if(e===2) return en; if(e===1) return zh+' <span style="font-size:14px;font-weight:400;color:var(--acc2)">· '+en+'</span>'; return zh; }
+function say2(zh,en){ try{ if(eb()===2){ if(typeof spk==='function') spk(en,'en'); } else if(typeof say==='function'){ say(zh); } }catch(e){} }
+function sfx2(k){ try{ if(typeof sfx==='function') sfx(k); }catch(e){} }
+function full(){ try{ return !!(window.AV259Full&&window.AV259Full()); }catch(e){ return false; } }
+function later(fn,ms){ var r=R.run; setTimeout(function(){ if(R.run===r) fn(); },ms); }
+function el(id){ return document.getElementById(id); }
+function pic(em){ try{ return window.ANYPIC?window.ANYPIC(em):em; }catch(e){ return em; } }
+function ir(n){ return Math.floor(Math.random()*n); }
+var NZH=['零','一','二','三','四','五','六','七','八','九','十'];
+function n2zh(n){ if(n<=10) return NZH[n]; if(n<20) return '十'+NZH[n-10]; if(n===20) return '二十'; return ''+n; }
+var NEN=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+function n2en(n){ return (n>=0&&n<=20)?NEN[n]:(''+n); }
+function nameOf(i){ return eb()===2?AN[i].en:AN[i].zh; }
+
+/* ---------- AI 步速（Wing 要求：成日答錯、大機率俾小朋友贏） ---------- */
+function aiStep(){ var r=Math.random(); return r<0.45?0:(r<0.80?1:2); }
+window.RACE290Step=aiStep;
+
+/* ---------- 出題（局內＋上一局唔重複） ---------- */
+function shuffle(arr){ for(var i=arr.length-1;i>0;i--){ var j=ir(i+1), t=arr[i]; arr[i]=arr[j]; arr[j]=t; } return arr; }
+function genQ(used){
+  for(var t=0;t<90;t++){
+    var add=Math.random()<0.6, a=0, b=0, ans=0;
+    if(add){
+      if(Math.random()<0.68){ a=2+ir(8); b=1+ir(10-a); }
+      else{ a=4+ir(9); b=3+ir(8); if(a+b>20||a+b<=10) continue; }
+      ans=a+b;
+    }else{
+      a=4+ir(14); b=1+ir(a-2); ans=a-b; if(ans<2) continue;
+    }
+    var key=(add?'a':'s')+a+'_'+b;
+    if(used[key]) continue;
+    used[key]=1;
+    var seen={}; seen[ans]=1;
+    var cand=shuffle([ans+1,ans-1,ans+2,ans-2,ans+10,ans-10]), opts=[ans];
+    for(var k=0;k<cand.length&&opts.length<3;k++){ var c=cand[k]; if(c>=0&&!seen[c]){ seen[c]=1; opts.push(c); } }
+    shuffle(opts);
+    return {a:a,b:b,op:add?'+':'−',ans:ans,key:key,opts:opts};
+  }
+  return null;
+}
+function genGame(){
+  var used={}, last=[], i, q;
+  try{ last=JSON.parse(localStorage.getItem('race290last')||'[]'); }catch(e){ last=[]; }
+  for(i=0;i<last.length;i++) used[last[i]]=1;
+  var qs=[];
+  for(i=0;i<ROUNDS;i++){ q=genQ(used); if(q) qs.push(q); }
+  if(qs.length<ROUNDS){
+    var u2={}, m;
+    for(m=0;m<qs.length;m++) u2[qs[m].key]=1;
+    while(qs.length<ROUNDS){ q=genQ(u2); if(!q) break; qs.push(q); }
+  }
+  try{ localStorage.setItem('race290last',JSON.stringify(qs.map(function(x){ return x.key; }))); }catch(e){}
+  return qs;
+}
+
+/* ---------- 版面 ---------- */
+function setSub(h){ var e=el('race290Sub'); if(e) e.innerHTML=h; }
+function setCtl(h){ var e=el('race290Ctl'); if(e) e.innerHTML=h; }
+function bigBtn(label,fn){ return '<button class="btn g" style="font-size:21px;padding:14px 26px;margin:6px" onclick="'+fn+'">'+label+'</button>'; }
+function chrome(){
+  show('sj');
+  el('sj').innerHTML='<div class="bar race290-bar"><button class="btn l" onclick="RACE290_exit()">← '+T('返回數學','Back to Maths')+'</button><span class="sub">🏃 '+T('動物賽跑 · 數學比賽','Animal race · Maths race')+'</span></div>'
+  +'<div class="race290-stage" id="race290Stage"></div>'
+  +'<p class="race290-sub" id="race290Sub"></p>'
+  +'<div id="race290Ctl" style="text-align:center"></div>';
+}
+function stageEl(){ return el('race290Stage'); }
+function pct(d){ return Math.round(d/TRACK*84*10)/10; }
+
+/* ---------- 揀動物 ---------- */
+function pickScreen(){
+  R.phase='pick';
+  var h='<div class="race290-pick">';
+  for(var i=0;i<AN.length;i++){
+    h+='<button type="button" class="race290-pickbtn" onclick="RACE290_pick('+i+')"><span class="race290-pickanw">'+pic(AN[i].em)+'</span><span class="race290-pickname">'+nameOf(i)+'</span></button>';
+  }
+  h+='</div>';
+  stageEl().innerHTML=h;
+  setSub(T('揀一隻動物做你嘅賽跑手，同佢一齊衝去終點啦！','Pick an animal to be your racer and run to the finish together!'));
+  say2('揀一隻動物，同佢一齊賽跑啦！','Pick an animal and race together!');
+  setCtl('');
+}
+window.RACE290_pick=function(i){
+  if(R.phase!=='pick') return;
+  R.me=i; R.dist=[0,0,0,0,0]; R.round=0; R.earned=0; R.qs=genGame(); R.phase='race';
+  trackHTML();
+  setSub('🏁 '+T('比賽開始！答啱跑快啲，答錯跑慢啲。加油，'+AN[i].zh+'！','The race is on! Right answers run faster. Go, '+AN[i].en+'!'));
+  later(function(){ showQ(); },500);
+};
+
+/* ---------- 賽道 ---------- */
+function trackHTML(){
+  var h='<div class="race290-grid" style="left:28%"></div><div class="race290-grid" style="left:56%"></div>';
+  for(var i=0;i<AN.length;i++){
+    var me=(i===R.me);
+    h+='<div class="race290-lane'+(me?' me':'')+'">'
+      +(me?'<span class="race290-metag">'+(eb()===2?'You':'你')+'</span>':'')
+      +'<div class="race290-fin"></div>'
+      +'<div class="race290-run" id="race290Run'+i+'" style="left:'+pct(R.dist[i])+'%">'
+      +'<span class="race290-bub" id="race290Bub'+i+'"></span>'
+      +'<div class="race290-anw">'+pic(AN[i].em)+'</div>'
+      +'</div></div>';
+  }
+  stageEl().innerHTML=h;
+}
+function bub(i,txt,cls){
+  var b=el('race290Bub'+i); if(!b) return;
+  b.textContent=txt; b.className='race290-bub show '+(cls||'');
+}
+function moveRunner(i){
+  var r=el('race290Run'+i); if(!r) return;
+  r.style.left=pct(R.dist[i])+'%';
+  r.classList.add('go');
+}
+
+/* ---------- 問題 ---------- */
+function showQ(){
+  R.phase='q'; R.lock=false;
+  var q=R.qs[R.round];
+  setSub('🤔 '+T('第 '+(R.round+1)+' / '+ROUNDS+' 題','Question '+(R.round+1)+' of '+ROUNDS));
+  setCtl('<div class="race290-q">'+q.a+' '+q.op+' '+q.b+' = ?</div><div>'
+    +q.opts.map(function(v){ return '<button class="zo race290-ans" onclick="RACE290_ans('+v+',this)">'+v+'</button>'; }).join('')
+    +'</div><p class="race290-msg" id="race290Msg"></p>');
+  say2(n2zh(q.a)+(q.op==='+'?'加':'減')+n2zh(q.b)+'，等於幾多？',
+       'What is '+n2en(q.a)+(q.op==='+'?' plus ':' minus ')+n2en(q.b)+'?');
+}
+window.RACE290_ans=function(v,b){
+  if(R.phase!=='q'||R.lock) return; R.lock=true;
+  var q=R.qs[R.round], right=(v===q.ans), i;
+  var btns=document.querySelectorAll('.race290-ans');
+  for(i=0;i<btns.length;i++) btns[i].disabled=true;
+  if(right){
+    b.style.borderColor='var(--ok)'; b.classList.add('zk');
+    R.dist[R.me]+=3; sfx2('ok');
+    try{ if(window.AV259Earn&&window.AV259Earn()) R.earned++; }catch(e){}
+    bub(R.me,'+3','good');
+    setSub('🎉 '+T('啱喇！'+q.a+' '+q.op+' '+q.b+' = '+q.ans+'！','Yes! '+q.a+' '+q.op+' '+q.b+' = '+q.ans+'!'));
+    say2('啱喇！'+n2zh(q.a)+(q.op==='+'?'加':'減')+n2zh(q.b)+'等於'+n2zh(q.ans)+'！',
+         'Yes! '+n2en(q.a)+(q.op==='+'?' plus ':' minus ')+n2en(q.b)+' equals '+n2en(q.ans)+'!');
+  }else{
+    b.classList.add('shk'); setTimeout(function(){ b.classList.remove('shk'); },380);
+    R.dist[R.me]+=1; sfx2('no');
+    bub(R.me,'+1','');
+    setSub(T('正確答案係 '+q.ans+'，下次加油！','The answer is '+q.ans+'. Keep going!'));
+    say2('正確答案係'+n2zh(q.ans)+'，下次加油！','The answer is '+n2en(q.ans)+'. Keep going!');
+  }
+  var aiSteps={};
+  for(i=0;i<AN.length;i++){
+    if(i===R.me) continue;
+    var s=aiStep(); aiSteps[i]=s; R.dist[i]=Math.min(TRACK,R.dist[i]+s);
+  }
+  for(i=0;i<AN.length;i++){
+    moveRunner(i);
+    if(i!==R.me){ var st=aiSteps[i]; bub(i, st===0?'❌':('+'+st), st===0?'bad':''); }
+  }
+  later(function(){
+    var runs=document.querySelectorAll('.race290-run');
+    for(var k=0;k<runs.length;k++) runs[k].classList.remove('go');
+    var bubs=document.querySelectorAll('.race290-bub');
+    for(var k2=0;k2<bubs.length;k2++) bubs[k2].className='race290-bub';
+    R.round++;
+    if(R.round>=ROUNDS) finish(); else showQ();
+  },1400);
+};
+
+/* ---------- 結算 ---------- */
+function finish(){
+  R.phase='end';
+  var my=R.dist[R.me], best=-1, champ=-1, i;
+  for(i=0;i<AN.length;i++){ if(i!==R.me&&R.dist[i]>best){ best=R.dist[i]; champ=i; } }
+  var win=(my>=best);
+  var starNote=R.earned>0?('<br>⭐ +'+R.earned):'';
+  if(win){
+    setSub('🏆 '+T('你贏咗啦！你嘅'+AN[R.me].zh+'跑第一名，好叻呀！','You win! Your '+AN[R.me].en+' comes first. Well done!')+starNote);
+    say2('你贏咗啦！你嘅'+AN[R.me].zh+'跑第一名，好叻呀！','You win! Your '+AN[R.me].en+' comes first. Well done!');
+    sfx2('win');
+    bub(R.me,'🏆','good');
+    try{ if(typeof burst==='function') burst(stageEl()); }catch(e){}
+  }else{
+    setSub(T('好接近呀！'+AN[champ].zh+'跑第一名。你都跑咗 '+my+' 格，好叻㗎，再賽一次試吓啦！','So close! '+AN[champ].en+' comes first. You ran '+my+' squares. Well done — try another race!')+starNote);
+    say2('好接近呀！'+AN[champ].zh+'跑第一名。你都好叻，下次再試啦！','So close! '+AN[champ].en+' comes first. You did great. Try again next time!');
+    sfx2('ok');
+  }
+  setCtl(bigBtn('🔁 '+T('再賽一次','Race again'),'RACE290_open()')
+    +bigBtn('← '+T('返回數學','Back to Maths'),'RACE290_exit()'));
+}
+
+/* ---------- 入口／導航 ---------- */
+window.RACE290_open=function(){
+  if(full()){ try{ window.AV259CapNotice(true); }catch(e){} return; }
+  R.run++; R.phase='pick'; R.me=-1; R.earned=0;
+  chrome(); pickScreen();
+};
+window.RACE290_exit=function(){ R.run++; try{ sjM(); }catch(e){} };
+function entryHTML(){
+  return '<div style="margin-top:12px"><p class="sub">'+T('數學遊戲（新）：','Maths game (new):')+'</p>'
+  +'<button class="btn" onclick="RACE290_open()">🏃 '+T('動物賽跑 · 數學比賽','Animal race · Maths race')+'</button></div>';
+}
+try{
+  var st=document.createElement('style');
+  st.textContent='.race290-stage{position:relative;width:100%;max-width:540px;margin:10px auto 6px;background:linear-gradient(180deg,#d9f2ff,#eafbe7 82%);border:3px solid #f0dfc2;border-radius:18px;overflow:hidden;padding:10px 8px;box-sizing:border-box}'
+  +'.race290-sub{font-size:19px;line-height:1.55;font-weight:600;text-align:center;margin:10px 6px 2px}'
+  +'.race290-bar{flex-wrap:wrap;row-gap:4px}'
+  +'#race290Ctl{padding-bottom:16px}'
+  +'.race290-pick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:8px 2px}'
+  +'.race290-pickbtn{display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,.85);border:3px solid #f0dfc2;border-radius:16px;padding:10px 12px;cursor:pointer;min-width:96px}'
+  +'.race290-pickbtn:active{transform:scale(.96)}'
+  +'.race290-pickanw{display:inline-block;width:84px;height:84px;font-size:68px;line-height:1;text-align:center}'
+  +'.race290-pickanw img{width:84px;height:84px;object-fit:contain}'
+  +'.race290-pickname{font-size:19px;font-weight:800}'
+  +'.race290-lane{position:relative;height:72px;border-bottom:2px dashed rgba(160,120,60,.35)}'
+  +'.race290-lane:last-child{border-bottom:0}'
+  +'.race290-lane.me{background:rgba(255,213,79,.30);border-radius:10px}'
+  +'.race290-lane.me .race290-anw{box-shadow:0 0 0 3px #e2603f;border-radius:50%;background:rgba(255,255,255,.65)}'
+  +'.race290-metag{position:absolute;left:2px;top:1px;background:#e2603f;color:#fff;font-size:12px;font-weight:800;border-radius:8px;padding:0 6px;line-height:16px;z-index:3}'
+  +'.race290-grid{position:absolute;top:0;bottom:0;width:0;border-left:2px dotted rgba(120,120,120,.35);z-index:0}'
+  +'.race290-fin{position:absolute;right:5px;top:4px;bottom:4px;width:12px;border-radius:3px;background:repeating-conic-gradient(#444 0% 25%,#fff 0% 50%);background-size:12px 12px;z-index:1}'
+  +'.race290-run{position:absolute;top:18px;left:0;width:52px;height:52px;transition:left .9s cubic-bezier(.3,.7,.4,1);z-index:2}'
+  +'.race290-anw{display:inline-block;width:52px;height:52px;font-size:44px;line-height:1;text-align:center}'
+  +'.race290-anw img{width:52px;height:52px;object-fit:contain}'
+  +'.race290-run.go .race290-anw{animation:race290run .45s 2}'
+  +'.race290-bub{position:absolute;top:-17px;left:50%;transform:translateX(-50%) scale(.6);background:#fff;border:2px solid #c98f3d;color:#7d5220;border-radius:12px;padding:0 7px;font-size:14px;font-weight:800;line-height:21px;opacity:0;transition:all .25s;z-index:5;white-space:nowrap;pointer-events:none}'
+  +'.race290-bub.show{opacity:1;transform:translateX(-50%) scale(1)}'
+  +'.race290-bub.good{border-color:var(--ok);color:var(--ok)}'
+  +'.race290-bub.bad{border-color:#d33;color:#d33}'
+  +'.race290-q{font-size:40px;font-weight:900;text-align:center;margin:4px 0 8px}'
+  +'.race290-ans{min-width:84px;min-height:76px;font-size:34px;margin:0 6px}'
+  +'.race290-msg{text-align:center;font-weight:700;min-height:26px;color:var(--acc)}'
+  +'@keyframes race290run{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-7deg) translateY(-4px)}75%{transform:rotate(7deg) translateY(-2px)}}';
+  document.head.appendChild(st);
+}catch(e){}
+try{
+  var _sjM290=window.sjM;
+  if(typeof _sjM290==='function'&&!_sjM290._race290){
+    var _w290=function(){
+      var r=_sjM290.apply(null,arguments);
+      try{ if(typeof SJ!=='undefined'&&SJ.sub==='m'){ var e=document.getElementById('sj'); if(e) e.innerHTML+=entryHTML(); } }catch(e2){}
+      return r;
+    };
+    _w290._race290=true;
+    window.sjM=_w290;
+  }
+}catch(e){}
+})();
 </script>
 </body>
 </html>
