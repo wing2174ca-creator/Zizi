@@ -15812,7 +15812,7 @@ function state(){
   return {pl:pl,rows:rows,done:rows.filter(function(r){return r.ok;}).length,total:rows.length};
 }
 function lst(arr){return arr.map(function(c){return D[dIdx(c)];}).filter(Boolean);}
-function chips(arr,open){return arr.map(function(c){var i=dIdx(c);return '<button class="btn l" style="font-size:22px;margin:2px" '+(open?'onclick="open('+i+')"':'')+'>'+esc(c)+'</button>';}).join('');}
+function chips(arr,open){return arr.map(function(c){var i=dIdx(c);return '<button class="btn l" style="font-size:22px;margin:2px" '+(open?'onclick="window.open('+i+')"':'')+'>'+esc(c)+'</button>';}).join('');}
 function renderPlan(){
   var z=$$('v2zone');if(!z)return;
   var s=state();
