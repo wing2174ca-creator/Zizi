@@ -148,6 +148,16 @@ function avAccDraw297(id,a){
 function avAcc297(id,a){
  var s=avAccDraw297(id,a);
  if(!s) return '';
+ /* v3.19 Wing 真機：帽太細。錨點/旋轉不變，繞帽邊或飾物錨點放大：
+    帽闊+24%高+14%並坐低2（避免浮頂/遮眼，帽邊仍遠高過眼）、皇冠+60%、
+    生日帽+42%、髮夾蝴蝶結+35%、頭箍耳罩+18%。本身有帽套裝照舊唔疊商店帽。 */
+ var sc=null;
+ if({acc_cap:1,acc_toque:1,acc_toquep:1,acc_straw:1,acc_pirate:1,acc_wizard:1,acc_rainbowhat:1}[id]) sc=[a[0],a[3]+2,1.24,1.14,2];
+ else if(id==='acc_crown') sc=a[5]?[a[0],a[3]+1,1.6,1.6,1]:[a[0],a[8]+5,1.25,1.25,-5];
+ else if(id==='acc_bday') sc=a[5]?[a[0],a[3]+1,1.42,1.42,1]:[a[0],a[8]+5,1.2,1.2,-5];
+ else if({acc_bow:1,acc_bowrb:1,acc_flower:1,acc_starclip:1,acc_maple:1}[id]) sc=[a[7],a[8],1.35,1.35,0];
+ else if({acc_catears:1,acc_bunny:1,acc_antler:1,acc_earmuff:1}[id]) sc=[a[0],a[1],1.18,1.18,0];
+ if(sc) s='<g transform="translate(0 '+sc[4]+') translate('+sc[0]+' '+sc[1]+') scale('+sc[2]+' '+sc[3]+') translate('+(-sc[0])+' '+(-sc[1])+')">'+s+'</g>';
  /* 髮夾原地轉（錨點係實位）；其餘帽飾繞雙眼中點跟成個頭轉 */
  if({acc_bow:1,acc_bowrb:1,acc_flower:1,acc_starclip:1,acc_maple:1}[id]) return avRot302(s,a,a[7],a[8]);
  return avRot302(s,a);
