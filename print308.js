@@ -525,4 +525,53 @@ try{
   }
  }catch(e){}
 });
+
+/* ===== v3.15 20 隻高頻抽象字三格連環圖（Wing 2026-12-11 加單；comic315.json） =====
+   揀字：低程度高頻＋畫得出情境，唔揀 的/是/在 虛詞。大小多少上下（N/K/K2 概念對比）、
+   好愛友學（K3 日常核心）、想謝幫分勇錯怕冷熱（A 情緒行為天氣，句句用到）、變（P1 毛蟲變蝴蝶）。
+   每字一條三格橫幅（情境→動作→結果，同一小朋友，無文字入圖），字卡圖位下面一橫行；
+   唔入遊戲／剪貼清楚池（v3.13 實測細格睇唔清）。冇連環圖嘅字成行隱藏；bundle 未到／失敗
+   亦隱藏，字卡照舊唔空白唔爆版。第一次開連環圖字先懶載入。 */
+var COMIC315='大小多少上下好愛友學想謝幫分勇錯怕冷熱變';
+var C315B=null,C315LOAD=0;
+function c315Label(){var e=eb();
+ if(e===2)return 'Look at the 3 pictures — what happened?';
+ var z=cmn()?'看看三格圖，說說發生了什麼事！':'睇吓三格圖，講吓發生咩事！';
+ return e===1?z+' <span style="font-size:12px;font-weight:400">· What happened?</span>':z}
+function c315Render(){
+ try{
+  var box=el('comic315');
+  if(!box){var evo=el('evo');if(!evo||!evo.parentNode)return;
+   box=document.createElement('div');box.id='comic315';
+   box.style.cssText='display:none;margin:10px auto 2px;max-width:420px;text-align:center';
+   evo.parentNode.insertBefore(box,evo.nextSibling);}
+  var c=(typeof cur!=='undefined'&&cur)?cur.c:null;
+  var u=(c&&COMIC315.indexOf(c)>=0&&C315B)?C315B[c]:null;
+  if(c&&COMIC315.indexOf(c)>=0&&!C315LOAD)c315Load();
+  if(typeof u!=='string'||!/^[A-Za-z0-9+/=]+$/.test(u)){box.style.display='none';box.innerHTML='';return}
+  box.innerHTML='<img src="data:image/webp;base64,'+u+'" alt="" draggable="false" '
+   +'style="width:100%;height:auto;display:block;border-radius:12px">'
+   +'<div class="sub" style="margin-top:4px">'+c315Label()+'</div>';
+  box.style.display='';
+ }catch(e){}
+}
+function c315Load(){if(C315LOAD)return;C315LOAD=1;
+ try{fetch('comic315.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+  .then(function(j){C315LOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))C315B=j;c315Render()})
+  .catch(function(){C315LOAD=2;C315B=null;c315Render()})}catch(e){C315LOAD=2}}
+try{
+ if(typeof open==='function'&&!open._v315){
+  var _op315=open;
+  var _ow315=function(i){var r=_op315.apply(this,arguments);c315Render();return r};
+  _ow315._v315=true;open=_ow315;
+ }
+}catch(e){}
+['togEB','togVM'].forEach(function(name){
+ try{var f=window[name];
+  if(typeof f==='function'&&!f._v315){
+   var w=function(){var r=f.apply(this,arguments);c315Render();return r};
+   w._v315=true;window[name]=w;}
+ }catch(e){}
+});
+try{if(window.P308)window.P308._comic315=function(){return {chars:COMIC315,load:C315LOAD,has:function(c){return !!(C315B&&C315B[c])}}}}catch(e){}
 })();
