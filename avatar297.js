@@ -1,4 +1,11 @@
-/* v3.03：女孩13套短髮資產重畫孖辮/馬尾，錨點逐套重測（頭水平，旋轉<2度）。
+/* v3.28 Wing 真機（日常紅草帽露成個頭頂、耳罩帶壓額）：根因唔係旋轉——
+   帽高一律 w*.72 推算，但逐套頭頂離帽邊錨點差好遠；草帽帽冠再矮過冷帽
+   3.4、闊只係 .78w，所以黑髮拱出嚟。耳罩帶用 Q 曲線，控制點唔係弧頂
+   （真弧頂得一半），再俾 v3.19 1.18 放大推大推開。可戴帽 33 套加第 11 欄
+   ＝像素量頭頂 y（馬尾幾套量頭唔量馬尾）；帽冠高跟頭頂、草帽帽冠加闊到
+   .94w 兼帽簷收高唔壓眼；耳罩改真橢圓弧過頭頂、唔再放大，耳罩縮細兼
+   按眼距對耳。本身有帽／兜帽款冇頭頂欄，耳罩帶用髮飾錨點上 3，唔浮上頭盔。
+   v3.03：女孩13套短髮資產重畫孖辮/馬尾，錨點逐套重測（頭水平，旋轉<2度）。
    《字字有故事》v2.97 眼鏡／帽飾／相框／小寵物疊加圖（純畫圖，冇數據）
    分開一個檔係因為 index.html 已貼近 GitHub 推送大細上限（413）；
    sw.js 會一齊快取，離線照有。錨點說明見 index 入面 v2.97 註解。
@@ -14,42 +21,42 @@
 window.AV297LIB=(function(){
 'use strict';
 var AVA297={
- out_daily1:[47.2,32,7.3,21.5,18.5,1,1,58.5,14.5,-10.9], out_daily2:[50,39,10,24.5,21,1,1,65,16],
- out_daily3:[50,43.3,7,0,0,0,1,63,25,-2.8], out_sport:[51,42.2,8.8,26,21,1,1,67,13.5],
+ out_daily1:[47.2,32,7.3,21.5,18.5,1,1,58.5,14.5,-10.9,5], out_daily2:[50,39,10,24.5,21,1,1,65,16,0,5.2],
+ out_daily3:[50,43.3,7,0,0,0,1,63,25,-2.8], out_sport:[51,42.2,8.8,26,21,1,1,67,13.5,0,11],
  out_chef:[50.8,46.2,8.6,0,0,0,1,65,34], out_fire:[49.9,40.5,8.4,0,0,0,1,64.5,29.5],
- out_doctor:[49.5,40.4,9.3,25,21,1,1,65,17], out_hockey:[49.7,37.9,8.7,0,0,0,1,66,26.5],
+ out_doctor:[49.5,40.4,9.3,25,21,1,1,65,17,0,7.5], out_hockey:[49.7,37.9,8.7,0,0,0,1,66,26.5],
  out_snow:[50,41,8.2,0,0,0,1,68,18], out_dino:[46.7,36,6.6,0,0,0,1,63,24],
- out_hero:[50.1,39.9,9.7,25,22,1,0,67,18], out_astro:[49.8,40.4,9.3,0,0,0,1,67,19],
- out_princess:[50.1,39.6,9.4,24.5,21.5,1,1,67,18,-2.6], out_teacher:[49.8,39.4,9.6,25,22.5,1,0,68,17,-2.1],
+ out_hero:[50.1,39.9,9.7,25,22,1,0,67,18,0,6.9], out_astro:[49.8,40.4,9.3,0,0,0,1,67,19],
+ out_princess:[50.1,39.6,9.4,24.5,21.5,1,1,67,18,-2.6,7.3], out_teacher:[49.8,39.4,9.6,25,22.5,1,0,68,17,-2.1,7.1],
  out_farmer:[50.4,41.2,8.7,0,0,0,1,68,20], out_nurse:[49.9,45,10.6,0,0,0,1,66,23],
  out_artist:[49.9,38.8,8.8,0,0,0,1,64,21], out_police:[49.9,41.7,9.9,0,0,0,1,66,20],
- out_worker:[50.7,38.4,8.3,0,0,0,1,66,20], out_gold:[50.2,37.6,10.2,25,22,1,1,66,15,-2.5],
- out_rainbow:[50.2,34,8.5,23.5,20,1,1,63,17,-2.9], out_star:[50.7,35.9,7.4,24.5,19.5,1,1,61,20,-2.5],
- out_ballet:[50,42.8,7.5,29.5,20,1,1,62,24,-2.4], out_mermaid:[50,42.6,7.5,29,19.5,1,1,62,24],
+ out_worker:[50.7,38.4,8.3,0,0,0,1,66,20], out_gold:[50.2,37.6,10.2,25,22,1,1,66,15,-2.5,4.8],
+ out_rainbow:[50.2,34,8.5,23.5,20,1,1,63,17,-2.9,5.2], out_star:[50.7,35.9,7.4,24.5,19.5,1,1,61,20,-2.5,10.2],
+ out_ballet:[50,42.8,7.5,29.5,20,1,1,62,24,-2.4,16.5], out_mermaid:[50,42.6,7.5,29,19.5,1,1,62,24,0,16.5],
  out_unicorn:[50,42.4,7.5,0,0,0,1,64,26,-2.3], out_panda:[50,42.3,7.5,0,0,0,1,64,26],
- out_cat:[50,42.6,7,0,0,0,1,64,26,-2], out_winter:[50,41.7,7.5,28,19.5,1,1,63,24,-2.2],
+ out_cat:[50,42.6,7,0,0,0,1,64,26,-2], out_winter:[50,41.7,7.5,28,19.5,1,1,63,24,-2.2,16],
  out_rain:[50,43,7.5,0,0,0,1,63,25,-2.5], out_musician:[50,43,7.5,0,0,0,1,63,25],
  out_scientist:[50,42.5,7.5,0,0,0,1,63,25,-2.1], out_ski:[49.5,41.5,7.5,0,0,0,1,62,24,-2.5],
  out_wizard:[50,43,7.5,0,0,0,1,63,25], out_lunar:[50,43,7.5,0,0,0,1,63,25,-2.4]};
 /* v3.00 男孩錨點：逐張 visual grounding＋像素覆核＋真實合成睇過（anchors-a/b） */
 var AVABOY300={
- out_daily1:[50.3,34.2,7.2,21.5,18.5,1,1,65,13,-2.9], out_daily2:[49.7,33.9,7.1,21,18.5,1,1,64.5,12.5,-3],
- out_daily3:[49.7,35.3,7.4,22.5,19,1,1,65,13.5,-2.8], out_sport:[49.6,36.2,7.2,22.5,18.5,1,1,65,13,-2.2],
+ out_daily1:[50.3,34.2,7.2,21.5,18.5,1,1,65,13,-2.9,7.5], out_daily2:[49.7,33.9,7.1,21,18.5,1,1,64.5,12.5,-3,7.1],
+ out_daily3:[49.7,35.3,7.4,22.5,19,1,1,65,13.5,-2.8,7.5], out_sport:[49.6,36.2,7.2,22.5,18.5,1,1,65,13,-2.2,8.5],
  out_chef:[50.3,39,6.6,0,0,0,1,66,24.5,-2.4], out_fire:[49.8,35,6.9,0,0,0,1,67.5,22.5,-2.8],
- out_doctor:[50.2,34.1,7.1,21.5,18.5,1,1,65,13,-3], out_hockey:[50,33.8,7,0,0,0,1,66,20,-3],
+ out_doctor:[50.2,34.1,7.1,21.5,18.5,1,1,65,13,-3,7.5], out_hockey:[50,33.8,7,0,0,0,1,66,20,-3],
  out_snow:[50.2,35.4,6.5,0,0,0,1,66,22,-3.4], out_dino:[49.4,35.4,6.8,0,0,0,1,67,24,-2],
- out_hero:[50,34,7.1,21.5,18.5,1,0,64.5,13], out_astro:[49.9,40.1,8.4,0,0,0,1,68,19],
- out_princess:[50,38.3,8.4,0,0,0,1,67,18,-4], out_teacher:[49.9,39.4,8.6,25,22,1,0,68,14,-2.2],
- out_farmer:[50.2,41,8.7,0,0,0,1,68,22], out_nurse:[49.8,40,8.5,24.5,21.5,1,1,67,14,-3],
+ out_hero:[50,34,7.1,21.5,18.5,1,0,64.5,13,0,7.3], out_astro:[49.9,40.1,8.4,0,0,0,1,68,19],
+ out_princess:[50,38.3,8.4,0,0,0,1,67,18,-4], out_teacher:[49.9,39.4,8.6,25,22,1,0,68,14,-2.2,4.6],
+ out_farmer:[50.2,41,8.7,0,0,0,1,68,22], out_nurse:[49.8,40,8.5,24.5,21.5,1,1,67,14,-3,7.5],
  out_artist:[50.3,38.5,8.2,0,0,0,1,68,19], out_police:[49.9,41.3,9,0,0,0,1,66,20],
- out_worker:[50.4,38,9,0,0,0,1,64,19], out_gold:[49.5,37,10.3,25.5,22.5,1,1,65,17,-2.3],
- out_rainbow:[49.9,35.3,7.6,24.5,20.5,1,1,63,17,-3.2], out_star:[49.8,36.6,8.4,25.5,20.5,1,1,62.5,18,-2.7],
- out_ballet:[49.3,37.3,8.3,25.5,21,1,1,62,18,-2.4], out_mermaid:[49.4,37.3,8.2,25.5,21,1,1,62,18,-2.4],
+ out_worker:[50.4,38,9,0,0,0,1,64,19], out_gold:[49.5,37,10.3,25.5,22.5,1,1,65,17,-2.3,5.2],
+ out_rainbow:[49.9,35.3,7.6,24.5,20.5,1,1,63,17,-3.2,6.2], out_star:[49.8,36.6,8.4,25.5,20.5,1,1,62.5,18,-2.7,8.5],
+ out_ballet:[49.3,37.3,8.3,25.5,21,1,1,62,18,-2.4,8.3], out_mermaid:[49.4,37.3,8.2,25.5,21,1,1,62,18,-2.4,8.1],
  out_unicorn:[49.3,38.5,7.7,0,0,0,1,63,25,-3.2], out_panda:[49.5,36.3,7.7,0,0,0,1,64,24,-2.6],
- out_cat:[49.5,37.1,8.1,0,0,0,1,63,23,-2.4], out_winter:[49.5,36.7,8.2,25.5,21,1,1,62,18,-2.6],
- out_rain:[49.4,37.1,8.2,25.5,21,1,1,62,18,-2.2], out_musician:[49.3,37.3,8.3,25.5,21,1,1,62,18,-3.8],
- out_scientist:[49.6,37.5,8.2,25.5,21,1,1,62,18,-2.9], out_ski:[49.4,36.7,8.1,25.5,21,1,1,62,18,-2.1],
- out_wizard:[49.4,37.1,8.3,25.5,21,1,1,62,18,-3.1], out_lunar:[49.4,37,8.2,25.5,21,1,1,62,18,-2.2]};
+ out_cat:[49.5,37.1,8.1,0,0,0,1,63,23,-2.4], out_winter:[49.5,36.7,8.2,25.5,21,1,1,62,18,-2.6,8.1],
+ out_rain:[49.4,37.1,8.2,25.5,21,1,1,62,18,-2.2,8.1], out_musician:[49.3,37.3,8.3,25.5,21,1,1,62,18,-3.8,8.1],
+ out_scientist:[49.6,37.5,8.2,25.5,21,1,1,62,18,-2.9,8.1], out_ski:[49.4,36.7,8.1,25.5,21,1,1,62,18,-2.1,8.1],
+ out_wizard:[49.4,37.1,8.3,25.5,21,1,1,62,18,-3.1,8.3], out_lunar:[49.4,37,8.2,25.5,21,1,1,62,18,-2.2,8.1]};
 var AVCLIP297={acc_bow:1,acc_bowrb:1,acc_flower:1,acc_starclip:1,acc_maple:1,acc_crown:1,acc_bday:1,acc_antler:1,acc_catears:1,acc_bunny:1,acc_earmuff:1};
 function avA297(id,g){ var M=(g==='boy')?AVABOY300:AVA297; return M[id]||M.out_daily2; }
 function avShowGlass297(w){ return w.glass&&w.glass!=='glass_none'&&!!avA297(w.outfit,w.gender)[6]; }
@@ -112,11 +119,14 @@ function avAccDraw297(id,a){
    if(id==='acc_catears') [-1,1].forEach(function(q){ var ex=cx+q*hw*.72; s+='<path d="M'+(ex-5*q)+','+(top+4)+' L'+(ex-3.4*q)+','+(top-7)+' Q'+(ex-2.6*q)+','+(top-8.6)+' '+(ex-.6*q)+','+(top-7.4)+' L'+(ex+5*q)+','+(top+1)+' Q'+ex+','+(top+5)+' '+(ex-5*q)+','+(top+4)+' Z" fill="#4a3a32" stroke="'+IK2+'" stroke-width=".9" stroke-linejoin="round"/><path d="M'+(ex-2.8*q)+','+(top+2)+' L'+(ex-2*q)+','+(top-4.6)+' L'+(ex+2.6*q)+','+(top+.4)+' Q'+ex+','+(top+3)+' '+(ex-2.8*q)+','+(top+2)+' Z" fill="#ffb3c2"/>'; });
    if(id==='acc_bunny') [-1,1].forEach(function(q){ var ex=cx+q*hw*.55; s+='<ellipse cx="'+ex+'" cy="'+(top-6)+'" rx="4" ry="8.5" fill="#ffffff" stroke="'+IK2+'" stroke-width=".9" transform="rotate('+(q*13)+' '+ex+' '+(top-6)+')"/><ellipse cx="'+ex+'" cy="'+(top-5.5)+'" rx="2" ry="6" fill="#ffb3c2" transform="rotate('+(q*13)+' '+ex+' '+(top-6)+')"/>'; });
    if(id==='acc_antler') [-1,1].forEach(function(q){ var ex=cx+q*hw*.7; s+='<path d="M'+ex+','+(top+4)+' Q'+(ex+q*4)+','+(top-4)+' '+(ex+q*3)+','+(top-12)+' M'+(ex+q*2.6)+','+(top-3)+' Q'+(ex+q*7)+','+(top-6)+' '+(ex+q*8)+','+(top-10)+' M'+(ex+q*3.4)+','+(top-7.5)+' Q'+(ex-q*1)+','+(top-10)+' '+(ex-q*1.4)+','+(top-14)+'" stroke="#a06a35" stroke-width="2.6" fill="none"/><circle cx="'+(ex-q*2)+'" cy="'+(top+3)+'" r="1.8" fill="#e0524a"/><circle cx="'+(ex+q*1.5)+'" cy="'+(top+5)+'" r="1.5" fill="#d43a31"/>'; });
-   if(id==='acc_earmuff'){ var ey=y+2; s='<path d="M'+(cx-hw-1)+','+ey+' Q'+cx+','+(top-9)+' '+(cx+hw+1)+','+ey+'" stroke="#ff6b9d" stroke-width="2.4" fill="none"/>'; [-1,1].forEach(function(q){ s+='<ellipse cx="'+(cx+q*(hw+1))+'" cy="'+ey+'" rx="5" ry="7" fill="#ffb3d1" stroke="'+IK2+'" stroke-width=".9"/><ellipse cx="'+(cx+q*(hw+1))+'" cy="'+ey+'" rx="2.8" ry="4.6" fill="#ff8fb8"/>'; }); }
+   if(id==='acc_earmuff'){ var ey=y+1.2, mx=Math.max(15.5,Math.min(23,a[2]*2.25)), apex=(a[10]!==undefined?a[10]+2.5:cy-3); s='<path d="M'+(cx-mx)+','+ey+' A'+avN297(mx)+','+avN297(ey-apex)+' 0 0 1 '+(cx+mx)+','+ey+'" stroke="#ff6b9d" stroke-width="2.4" fill="none"/>'; [-1,1].forEach(function(q){ s+='<ellipse cx="'+(cx+q*mx)+'" cy="'+ey+'" rx="4.6" ry="6.2" fill="#ffb3d1" stroke="'+IK2+'" stroke-width=".9"/><ellipse cx="'+(cx+q*mx)+'" cy="'+ey+'" rx="2.6" ry="4.1" fill="#ff8fb8"/>'; }); }
    return s; }
  }
  if(!a[5]) return '';
  var h=w*.72;
+ /* v3.28：有頭頂欄就令帽冠頂（經 v3.19 繞 b+2 放大 1.14 再落 2 之後）
+    啱啱遮住頭頂上 0.8；巫師錐帽本身高，照舊。改 v3.19 帽放大要一齊改呢度。 */
+ if(a[10]!==undefined&&id!=='acc_wizard'){ var T328=(b+2)+((a[10]-.8)-(b+4))/1.14; h=Math.max(w*.72,b-T328-2); }
  if(id==='acc_cap') return shadow(b+1.5,w)+'<path d="M'+(cx-w)+','+b+' C'+(cx-w)+','+(b-h)+' '+(cx-w*.45)+','+(b-h-2)+' '+cx+','+(b-h-2)+' C'+(cx+w*.45)+','+(b-h-2)+' '+(cx+w)+','+(b-h)+' '+(cx+w)+','+b+' Q'+cx+','+(b-4.5)+' '+(cx-w)+','+b+' Z" fill="#e0524a" stroke="'+IK2+'" stroke-width=".9"/>'
   +'<path d="M'+cx+','+(b-h-2)+' L'+cx+','+(b-4.5)+' M'+(cx-w*.55)+','+(b-h+.5)+' Q'+(cx-w*.4)+','+(b-h*.45)+' '+(cx-w*.42)+','+(b-3.5)+' M'+(cx+w*.55)+','+(b-h+.5)+' Q'+(cx+w*.4)+','+(b-h*.45)+' '+(cx+w*.42)+','+(b-3.5)+'" stroke="#b73a34" stroke-width=".9" fill="none"/>'
   +'<circle cx="'+cx+'" cy="'+(b-h-2.4)+'" r="1.8" fill="#b73a34" stroke="'+IK2+'" stroke-width=".6"/>'
@@ -128,20 +138,20 @@ function avAccDraw297(id,a){
   +'<path d="M'+(cx-w*.92)+','+(b-h*.55)+' Q'+cx+','+(b-h*.78)+' '+(cx+w*.92)+','+(b-h*.55)+'" stroke="#ffffff" stroke-width="2.2" fill="none" opacity=".9"/>'
   +'<path d="M'+(cx-w)+','+(b-3.4)+' Q'+cx+','+(b-6.4)+' '+(cx+w)+','+(b-3.4)+' L'+(cx+w)+','+(b+1.6)+' Q'+cx+','+(b-1.4)+' '+(cx-w)+','+(b+1.6)+' Z" fill="'+dk+'" stroke="'+IK2+'" stroke-width=".8"/>'
   +[-.72,-.43,-.14,.14,.43,.72].map(function(q){ return '<path d="M'+avN297(cx+w*q)+','+(b-4.6+Math.abs(q)*2)+' L'+avN297(cx+w*q)+','+(b+.4+Math.abs(q)*2)+'" stroke="#3b2a1a" stroke-width=".9" opacity=".35"/>'; }).join('')
-  +'<circle cx="'+cx+'" cy="'+(b-h-4.6)+'" r="4.2" fill="#ffffff" stroke="'+IK2+'" stroke-width=".8"/><path d="M'+(cx-2.6)+','+(b-h-6.4)+' Q'+cx+','+(b-h-8)+' '+(cx+2.6)+','+(b-h-6.4)+' M'+(cx-3)+','+(b-h-3.8)+' Q'+cx+','+(b-h-5.4)+' '+(cx+3)+','+(b-h-3.8)+'" stroke="#cfdde2" stroke-width=".9" fill="none"/>'; }
- if(id==='acc_straw') return shadow(b+2,w+5)+'<path d="M'+(cx-w*.78)+','+b+' C'+(cx-w*.78)+','+(b-h*.8)+' '+(cx-w*.35)+','+(b-h)+' '+cx+','+(b-h)+' C'+(cx+w*.35)+','+(b-h)+' '+(cx+w*.78)+','+(b-h*.8)+' '+(cx+w*.78)+','+b+' Z" fill="#f2cf7e" stroke="'+IK2+'" stroke-width=".9"/>'
-  +'<path d="M'+(cx-w*.78)+','+(b-3.6)+' Q'+cx+','+(b-6)+' '+(cx+w*.78)+','+(b-3.6)+' L'+(cx+w*.78)+','+b+' Q'+cx+','+(b-2.4)+' '+(cx-w*.78)+','+b+' Z" fill="#e0524a"/>'
-  +'<ellipse cx="'+cx+'" cy="'+(b+1.2)+'" rx="'+(w+7)+'" ry="4.6" fill="#f7dc9a" stroke="'+IK2+'" stroke-width=".9"/><ellipse cx="'+cx+'" cy="'+(b+.6)+'" rx="'+(w+3.5)+'" ry="3" fill="none" stroke="#d9b45f" stroke-width=".9"/><ellipse cx="'+cx+'" cy="'+b+'" rx="'+(w-.5)+'" ry="2" fill="none" stroke="#d9b45f" stroke-width=".8"/>'
-  +avFlower297(cx+w*.62,b-3.4,3,'#ffb3d1');
+  +'<circle cx="'+cx+'" cy="'+(b-h-3.8)+'" r="3.5" fill="#ffffff" stroke="'+IK2+'" stroke-width=".8"/><path d="M'+(cx-2.2)+','+(b-h-5.2)+' Q'+cx+','+(b-h-6.5)+' '+(cx+2.2)+','+(b-h-5.2)+' M'+(cx-2.5)+','+(b-h-3)+' Q'+cx+','+(b-h-4.4)+' '+(cx+2.5)+','+(b-h-3)+'" stroke="#cfdde2" stroke-width=".9" fill="none"/>'; }
+ if(id==='acc_straw') return shadow(b+.5,w+5)+'<path d="M'+(cx-w*.94)+','+b+' C'+(cx-w*.94)+','+(b-h*.82)+' '+(cx-w*.5)+','+(b-h-2)+' '+cx+','+(b-h-2)+' C'+(cx+w*.5)+','+(b-h-2)+' '+(cx+w*.94)+','+(b-h*.82)+' '+(cx+w*.94)+','+b+' Z" fill="#f2cf7e" stroke="'+IK2+'" stroke-width=".9"/>'
+  +'<path d="M'+(cx-w*.94)+','+(b-3.4)+' Q'+cx+','+(b-5.6)+' '+(cx+w*.94)+','+(b-3.4)+' L'+(cx+w*.94)+','+b+' Q'+cx+','+(b-2.2)+' '+(cx-w*.94)+','+b+' Z" fill="#e0524a"/>'
+  +'<ellipse cx="'+cx+'" cy="'+(b-.2)+'" rx="'+(w+7)+'" ry="4.3" fill="#f7dc9a" stroke="'+IK2+'" stroke-width=".9"/><ellipse cx="'+cx+'" cy="'+(b-.8)+'" rx="'+(w+3.5)+'" ry="2.8" fill="none" stroke="#d9b45f" stroke-width=".9"/><ellipse cx="'+cx+'" cy="'+(b-1.2)+'" rx="'+(w-.5)+'" ry="1.9" fill="none" stroke="#d9b45f" stroke-width=".8"/>'
+  +avFlower297(cx+w*.68,b-3.2,3,'#ffb3d1');
  if(id==='acc_pirate') return shadow(b+2,w)+'<path d="M'+(cx-w-3)+','+(b-2)+' Q'+(cx-w)+','+(b-h-4)+' '+cx+','+(b-h-3)+' Q'+(cx+w)+','+(b-h-4)+' '+(cx+w+3)+','+(b-2)+' Q'+(cx+w*.55)+','+(b+2.5)+' '+cx+','+(b+.5)+' Q'+(cx-w*.55)+','+(b+2.5)+' '+(cx-w-3)+','+(b-2)+' Z" fill="#33454f" stroke="'+IK2+'" stroke-width=".9"/>'
   +'<path d="M'+(cx-w-3)+','+(b-2)+' Q'+(cx-w)+','+(b-h-4)+' '+cx+','+(b-h-3)+' Q'+(cx+w)+','+(b-h-4)+' '+(cx+w+3)+','+(b-2)+'" stroke="#ffcf3f" stroke-width="1.6" fill="none"/>'
   +'<circle cx="'+cx+'" cy="'+(b-h*.48)+'" r="4" fill="#ffffff"/><circle cx="'+(cx-1.5)+'" cy="'+(b-h*.48)+'" r="1.1" fill="#33454f"/><circle cx="'+(cx+1.5)+'" cy="'+(b-h*.48)+'" r="1.1" fill="#33454f"/><path d="M'+(cx-4.6)+','+(b-h*.48+5.4)+' L'+(cx+4.6)+','+(b-h*.48+2.6)+' M'+(cx+4.6)+','+(b-h*.48+5.4)+' L'+(cx-4.6)+','+(b-h*.48+2.6)+'" stroke="#ffffff" stroke-width="1.5"/>';
- if(id==='acc_wizard') return shadow(b+2,w+4)+'<path d="M'+(cx-w*.8)+','+b+' Q'+(cx-w*.3)+','+(b-h*1.15)+' '+(cx+3)+','+(b-h*1.55)+' Q'+(cx+8)+','+(b-h*1.7)+' '+(cx+7)+','+(b-h*1.3)+' Q'+(cx+w*.55)+','+(b-h*.8)+' '+(cx+w*.8)+','+b+' Q'+cx+','+(b-3)+' '+(cx-w*.8)+','+b+' Z" fill="#4a3a8a" stroke="'+IK2+'" stroke-width=".9"/>'
+ if(id==='acc_wizard') return shadow(b+2,w+4)+'<path d="M'+(cx-w*.9)+','+b+' Q'+(cx-w*.35)+','+(b-h*1.15)+' '+(cx+3)+','+(b-h*1.55)+' Q'+(cx+8)+','+(b-h*1.7)+' '+(cx+7)+','+(b-h*1.3)+' Q'+(cx+w*.55)+','+(b-h*.8)+' '+(cx+w*.9)+','+b+' Q'+cx+','+(b-3)+' '+(cx-w*.9)+','+b+' Z" fill="#4a3a8a" stroke="'+IK2+'" stroke-width=".9"/>'
   +'<ellipse cx="'+cx+'" cy="'+(b+1)+'" rx="'+(w+6)+'" ry="4.2" fill="#5a48a8" stroke="'+IK2+'" stroke-width=".9"/>'
   +avStar297(cx-4,b-h*.7,2.6,'#ffd93d')+avStar297(cx+5,b-h*1.15,2,'#ffd93d')+avStar297(cx+1,b-h*.3,1.7,'#ffffff')
   +'<path d="M'+(cx-8)+','+(b-h*1.25)+' Q'+(cx-11)+','+(b-h*1.05)+' '+(cx-8)+','+(b-h*.88)+' Q'+(cx-10.4)+','+(b-h*1.06)+' '+(cx-8)+','+(b-h*1.25)+' Z" fill="#ffe9a3"/>';
  if(id==='acc_rainbowhat') return shadow(b+2,w)+['#e0524a','#ff8a3d','#ffd93d','#58b368','#4d96ff'].map(function(c,i){
-   var q=1-i*.17; return '<path d="M'+avN297(cx-w*q)+','+(b+1)+' C'+avN297(cx-w*q)+','+avN297(b-(h+3)*q)+' '+avN297(cx-w*.45*q)+','+avN297(b-(h+5)*q)+' '+cx+','+avN297(b-(h+5)*q)+' C'+avN297(cx+w*.45*q)+','+avN297(b-(h+5)*q)+' '+avN297(cx+w*q)+','+avN297(b-(h+3)*q)+' '+avN297(cx+w*q)+','+(b+1)+' Z" fill="'+c+'" stroke="'+IK2+'" stroke-width=".6"/>'; }).join('')
+   var q=1-i*.17; return '<path d="M'+avN297(cx-w*q)+','+(b+1)+' C'+avN297(cx-w*q)+','+avN297(b-h*q)+' '+avN297(cx-w*.45*q)+','+avN297(b-(h+2)*q)+' '+cx+','+avN297(b-(h+2)*q)+' C'+avN297(cx+w*.45*q)+','+avN297(b-(h+2)*q)+' '+avN297(cx+w*q)+','+avN297(b-h*q)+' '+avN297(cx+w*q)+','+(b+1)+' Z" fill="'+c+'" stroke="'+IK2+'" stroke-width=".6"/>'; }).join('')
   +'<circle cx="'+(cx-w+1)+'" cy="'+(b+1)+'" r="4" fill="#ffffff" stroke="'+IK2+'" stroke-width=".7"/><circle cx="'+(cx+w-1)+'" cy="'+(b+1)+'" r="4" fill="#ffffff" stroke="'+IK2+'" stroke-width=".7"/>';
  return '';
 }
@@ -156,7 +166,7 @@ function avAcc297(id,a){
  else if(id==='acc_crown') sc=a[5]?[a[0],a[3]+1,1.6,1.6,1]:[a[0],a[8]+5,1.25,1.25,-5];
  else if(id==='acc_bday') sc=a[5]?[a[0],a[3]+1,1.42,1.42,1]:[a[0],a[8]+5,1.2,1.2,-5];
  else if({acc_bow:1,acc_bowrb:1,acc_flower:1,acc_starclip:1,acc_maple:1}[id]) sc=[a[7],a[8],1.35,1.35,0];
- else if({acc_catears:1,acc_bunny:1,acc_antler:1,acc_earmuff:1}[id]) sc=[a[0],a[1],1.18,1.18,0];
+ else if({acc_catears:1,acc_bunny:1,acc_antler:1}[id]) sc=[a[0],a[1],1.18,1.18,0]; /* v3.28 耳罩已按實大畫，唔放大 */
  if(sc) s='<g transform="translate(0 '+sc[4]+') translate('+sc[0]+' '+sc[1]+') scale('+sc[2]+' '+sc[3]+') translate('+(-sc[0])+' '+(-sc[1])+')">'+s+'</g>';
  /* 髮夾原地轉（錨點係實位）；其餘帽飾繞雙眼中點跟成個頭轉 */
  if({acc_bow:1,acc_bowrb:1,acc_flower:1,acc_starclip:1,acc_maple:1}[id]) return avRot302(s,a,a[7],a[8]);
