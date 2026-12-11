@@ -92,16 +92,101 @@ function ceKey(em){
  return null;
 }
 function pickChars(n,rng){return pool(rng).slice(0,n)}
-/* 剪貼揀字：一定要有 CE 圖，按圖編號去重（共用同一張圖嘅字唔可以同紙）。 */
-function pickCut(n,rng){
- var out=[],used={};
- pool(rng).forEach(function(d){
-  if(out.length>=n)return;
-  var k=ceKey(d.e);if(!k||used[k.id])return;
-  used[k.id]=1;out.push({d:d,em:k.em,id:k.id,src:null});
+/* ===== v3.13 睇圖即知清楚池＋字卡誤導圖重新配對（Wing 2026-12-11 真機：肩=書包、插=花、捨=碎心） =====
+   根源：CE 圖按 emoji 索引共用（2,236 字／674 張圖），舊揀字只按圖編號去重，冇查「圖係咪嗰隻字嘅本名」，
+   抽象／動詞／形容詞字嘅輔助圖（字卡有字＋詞語＋例句時可接受）一去到睇圖認字就認唔出。
+   審計方法：674 個 emoji 群組逐群審（字＋詞語＋程度），候選再逐張睇真圖（contact sheet）先入池。
+   清楚池＝明確白名單：字本身係圖入面實物嘅名（花圖只入「花」、書包圖只入「包」），一圖一字（程式再按
+   CE 圖編號守一次），抽象／動詞／形容詞／顏色／數字／人物情緒／含糊共用圖全部唔入。加字入池前要睇真圖。
+   字卡重新配對：只換明顯誤導而現有圖有更啱嗰啲（顏色字唔再用生果／動物、肩唔再用書包、觀唔再用熊貓等）；
+   冇現有啱圖嘅實物字（桌、尾、缸…）唔硬換另一張含糊圖，留待拍板重畫。改 D[].e，字卡／格仔／列印一齊生效。 */
+var CLEAR313='日月山水火樹口手眼耳牙腳心雲雨花魚鳥牛羊馬狗貓飯門書筆包車球星石雞鴨豬兔象紙蛋窗麵肉菜瓜鼻燈帽褲衣浪船鞋襪餅家校虹葉蜂蜜蝶蟲貝鵝雷糖箏茶鏡腿冰桶籃針鼓竹鍋裙島桃梨熊猴鼠舌報翅傘糕豆虎蛇鹿狐菇斧箭鈴鷹幣樓扇梳匙鐘駝蝸藥橋錶鎖鑰旗骨狼豹椰罐錨龍鯊梯鹽筷龜蛙鯨蘋蕉橘椅尺盒堡塔泡羽床窩蘿杯苗店洞楓牆茄芒盆肺票劍汁葵豚鵡鏈刷錢蟻廟鍵蚊螺薯橇夾袍槍珊乒筏鞭菊';
+var REMAP313={'肩':'🤷','紫':'💜','紅':'🔴','黃':'💛','藍':'🟦','綠':'💚','白':'🤍','黑':'⚫','粉':'💗',
+ '磚':'🧱','觀':'👀','大':'🐘','小':'🤏','學':'🏫','電':'📞','金':'🪙','種':'🎨','瓶':'🫙',
+ '隨':'🤷','塑':'🧴','牲':'🙏','貌':'🙏','散':'💨','雖':'🤔','汙':'💧','因':'🤔','館':'🏛️','插':'🪴'};
+try{allD().forEach(function(d){if(REMAP313[d.c])d.e=REMAP313[d.c]})}catch(e){}
+/* 同一張紙／同一局唔好出易混組合（黑白印尤其易混：圓生果、建築物、雲雨雷、花、鐘錶…） */
+var CONF313=['家校樓堡店廟','蘋桃橘茄','花葵菊','葉楓','雲雨雷','口舌','腳腿','鐘錶','鴨鵝','狗狼',
+ '貓虎豹','魚鯊鯨豚','樹苗','書報紙','船筏','杯茶','衣袍裙','手翅羽','日星燈','水浪冰','車橋','鑰鎖','蛋石'];
+var LV313=['N','K','K2','K3','A','P1','P2','P3','P4','P5','P6','P7','P8','P9','P10','P11','P12','P13','P14','P15','P16','SUP'];
+function lvIdx(L){var i=LV313.indexOf(L);return i<0?LV313.length-1:i}
+function clearD(){
+ var seen={},out=[];
+ allD().forEach(function(d){
+  if(CLEAR313.indexOf(d.c)<0)return;
+  var k=ceKey(d.e);if(!k||seen[k.id])return; /* 一圖一字，資料將來改咗都守得住 */
+  seen[k.id]=1;out.push(d);
  });
  return out;
 }
+function confOk(d,picked){
+ return !picked.some(function(p){return CONF313.some(function(g){return g.indexOf(d.c)>=0&&g.indexOf(p.c)>=0})});
+}
+/* 由已排好優先次序嘅候選揀 n 隻：先避易混，唔夠先放寬易混（但永遠唔出池外字、唔重複圖）。 */
+function pickClear(cands,n){
+ var out=[],used={};
+ [1,0].forEach(function(strict){
+  cands.forEach(function(d){
+   if(out.length>=n||used[d.c])return;
+   if(strict&&!confOk(d,out))return;
+   used[d.c]=1;out.push(d);
+  });
+ });
+ return out;
+}
+/* 按同目標程度嘅距離排（同級行先，之後逐級擴出去；同距離低級行先，細路易啲），級內打亂。 */
+function byLevelNear(list,target,rng){
+ return list.map(function(d){return {d:d,r:(rng||Math.random)()}})
+  .sort(function(a,b){
+   var da=Math.abs(lvIdx(a.d.L)-target),db=Math.abs(lvIdx(b.d.L)-target);
+   if(da!==db)return da-db;
+   if(lvIdx(a.d.L)!==lvIdx(b.d.L))return lvIdx(a.d.L)-lvIdx(b.d.L);
+   return a.r-b.r;
+  }).map(function(x){return x.d});
+}
+/* 剪貼揀字：優先已學嘅清楚字；唔夠先用已學最高程度附近嘅清楚字補（零已學就由低程度開始）。 */
+function pickCut(n,rng){
+ var clear=clearD(),mine=shuf(clear.filter(learned),rng);
+ /* 補字程度：已學最高程度附近，但要嗰級至少學過 3 隻先計（免一隻偶然掂過嘅高級字，
+    例如謊 P16，拉到成張紙都係高級字）；冇就用已學清楚字最高級，再冇就低程度。
+    補字按距離加隨機抖動排，附近幾級撈埋出，唔會張張紙都係同一級嗰幾隻。 */
+ var cnt={},target=2;
+ allD().filter(learned).forEach(function(d){cnt[lvIdx(d.L)]=(cnt[lvIdx(d.L)]||0)+1});
+ var hi=Object.keys(cnt).filter(function(i){return cnt[i]>=3}).map(Number);
+ if(hi.length)target=Math.max.apply(null,hi);
+ else if(mine.length)target=Math.max.apply(null,mine.map(function(d){return lvIdx(d.L)}));
+ var r=rng||Math.random;
+ var rest=clear.filter(function(d){return !learned(d)})
+  .map(function(d){return {d:d,s:Math.abs(lvIdx(d.L)-target)+r()*2.5}})
+  .sort(function(a,b){return a.s-b.s}).map(function(x){return x.d});
+ return pickClear(mine.concat(rest),n).map(function(d){
+  var k=ceKey(d.e);return {d:d,em:k.em,id:k.id,src:null};
+ });
+}
+/* 圖字配對（gMatch）同池：按現時程度出清楚字，某程度唔夠就逐級擴去相近程度，永遠有題出、永遠唔出含糊圖。
+   玩法／星星／版面全部行返原本 gMatch（只係餵一個揀好嘅池俾佢）；家長自訂字表：有至少 2 隻清楚字就只用
+   清楚字，全部唔清楚就照家長揀嘅字出（撳圖有讀音提示，唔好令家長字表玩唔到）。 */
+function matchPool313(n,rng){
+ var t=1;try{if(typeof lv!=='undefined')t=lvIdx(lv)}catch(e){}
+ return pickClear(byLevelNear(clearD(),t,rng),n||8);
+}
+try{
+ if(typeof window.gMatch==='function'&&!window.gMatch._v313){
+  var _gm313=window.gMatch,_auto313=null;
+  var _w313=function(custom){
+   try{
+    if(custom&&custom.length>=2&&custom!==_auto313){
+     var cl=custom.filter(function(d){return CLEAR313.indexOf(d.c)>=0});
+     return _gm313.call(this,cl.length>=2?cl:custom);
+    }
+    var pool=matchPool313(8);
+    if(pool.length>=2){_auto313=pool;return _gm313.call(this,pool)}
+   }catch(e){}
+   return _gm313.apply(this,arguments);
+  };
+  _w313._v313=true;window.gMatch=_w313;try{gMatch=_w313}catch(e){}
+ }
+}catch(e){}
 /* 圖：經全域 CEPIC 觸發 bundle 載入，載齊先攞 data URI（同既有 waitPrintPics 同一思路，
    等耐啲：最多約 7 秒；真係載唔到先 fallback 符號）。 */
 function picSrc(em){
@@ -363,6 +448,7 @@ window.P308={
  again:function(){if(S.sheet&&S.sheet.kind==='cut')doCut();else doMaze()},
  _genMaze:genMaze,_solve:solve,_alongSpots:alongSpots,_makeMazeData:makeMazeData,
  _pickCut:pickCut,_pickChars:pickChars,_ceKey:ceKey,_derange:derange,
+ _clearD:clearD,_CLEAR313:CLEAR313,_REMAP313:REMAP313,_matchPool:matchPool313,_pickClear:pickClear,_CONF313:CONF313,
  _sheetSvg:sheetSvg,_state:function(){return S},_DIFF:DIFF
 };
 try{
