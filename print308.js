@@ -539,6 +539,9 @@ var C315B=null,C315LOAD=0;
    左右用背影舉手免鏡像混淆。兩批各自懶載入，失敗只隱藏嗰批，唔入清楚池。 */
 var COMIC316='左右中前後裡外早晚笑哭喜乖壞半有沒高慢夢';
 var C316B=null,C316LOAD=0;
+/* v3.17 第三批 50 隻（comic317.json）：K2 跳聽風、K3 吃喝唱畫寫坐跑走看玩開、A 春夏秋冬快生傷驚歡美勤懶讀問找剪摺數守、P1 低來出回吹洗游爬穿躲追送請願新淨靜；情境對字卡詞語，唔揀虛詞，唔入清楚池。 */
+var COMIC317='跳聽風吃喝唱畫寫坐跑走看玩開春夏秋冬快生傷驚歡美勤懶讀問找剪摺數守低來出回吹洗游爬穿躲追送請願新淨靜';
+var C317B=null,C317LOAD=0;
 function c315Label(){var e=eb();
  if(e===2)return 'Look at the 3 pictures — what happened?';
  var z=cmn()?'看看三格圖，說說發生了什麼事！':'睇吓三格圖，講吓發生咩事！';
@@ -551,9 +554,10 @@ function c315Render(){
    box.style.cssText='display:none;margin:10px auto 2px;max-width:420px;text-align:center';
    evo.parentNode.insertBefore(box,evo.nextSibling);}
   var c=(typeof cur!=='undefined'&&cur)?cur.c:null;
-  var u=(c&&COMIC315.indexOf(c)>=0&&C315B)?C315B[c]:((c&&COMIC316.indexOf(c)>=0&&C316B)?C316B[c]:null);
+  var u=(c&&COMIC315.indexOf(c)>=0&&C315B)?C315B[c]:((c&&COMIC316.indexOf(c)>=0&&C316B)?C316B[c]:((c&&COMIC317.indexOf(c)>=0&&C317B)?C317B[c]:null));
   if(c&&COMIC315.indexOf(c)>=0&&!C315LOAD)c315Load();
   if(c&&COMIC316.indexOf(c)>=0&&!C316LOAD)c316Load();
+  if(c&&COMIC317.indexOf(c)>=0&&!C317LOAD)c317Load();
   if(typeof u!=='string'||!/^[A-Za-z0-9+/=]+$/.test(u)){box.style.display='none';box.innerHTML='';return}
   box.innerHTML='<img src="data:image/webp;base64,'+u+'" alt="" draggable="false" '
    +'style="width:100%;height:auto;display:block;border-radius:12px">'
@@ -569,6 +573,10 @@ function c316Load(){if(C316LOAD)return;C316LOAD=1;
  try{fetch('comic316.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
   .then(function(j){C316LOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))C316B=j;c315Render()})
   .catch(function(){C316LOAD=2;C316B=null;c315Render()})}catch(e){C316LOAD=2}}
+function c317Load(){if(C317LOAD)return;C317LOAD=1;
+ try{fetch('comic317.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+  .then(function(j){C317LOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))C317B=j;c315Render()})
+  .catch(function(){C317LOAD=2;C317B=null;c315Render()})}catch(e){C317LOAD=2}}
 try{
  if(typeof open==='function'&&!open._v315){
   var _op315=open;
@@ -583,6 +591,7 @@ try{
    w._v315=true;window[name]=w;}
  }catch(e){}
 });
+try{if(window.P308)window.P308._comic317=function(){return {chars:COMIC317,load:C317LOAD,has:function(c){return !!(C317B&&C317B[c])}}}}catch(e){}
 try{if(window.P308)window.P308._comic316=function(){return {chars:COMIC316,load:C316LOAD,has:function(c){return !!(C316B&&C316B[c])}}}}catch(e){}
 try{if(window.P308)window.P308._comic315=function(){return {chars:COMIC315,load:C315LOAD,has:function(c){return !!(C315B&&C315B[c])}}}}catch(e){}
 })();
