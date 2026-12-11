@@ -1,0 +1,405 @@
+/* 《字字有故事》v3.08 列印迷宮＋剪貼配對 — 外部模組（全部原創）
+   家長區「列印」分頁加兩種一頁工作紙：
+   ① 字字迷宮：遞迴回溯（recursive backtracker）生成真迷宮，完美迷宮保證有而且只有一條通路；
+      簡單 7×8／中等 10×11／挑戰 13×15。沿正確通路放虛線圈字、終點格放最後一隻字，
+      用小朋友學過嘅字（P[c].seen），唔夠用基礎字（N→K1→K2→K3）補。可再出一張新嘅。
+   ② 剪貼配對：上面 6 個字格（大字＋詞語＋空格），下面 6 張虛線剪卡（真圖、打亂次序、
+      保證冇一張啱啱喺自己答案嗰個位）。圖係字卡 CE 圖（經全域 CEPIC，等 bundle 載齊先砌紙；
+      載唔到先用符號代替兼喺畫面講明）。CE 圖按 emoji 索引、好多字共用同一張圖
+      （2,236 字只用 674 張圖），所以揀字按 CE 圖編號去重——同一張圖唔會喺同一紙出現兩次。
+   工作紙成張係一幅 SVG（180×244，單位當 mm）：A4（12mm 邊可用 186×273）同
+   Letter（191.9×255.4）都一頁入晒；列印嗰陣先暫時加 @page{size:auto}（印完即刻拆走，
+   唔影響其他工作紙），唔逼紙度。黑白為主：牆、虛線圈、剪線、起點終點箭咀全部靠線條同文字，
+   唔靠顏色分辨（圖畫本身彩色，灰階印都認到）。
+   列印行返既有 #v2print（@media print 只出佢）；預覽留喺家長區 section 入面，唔用
+   body.v2showprint。包 show()：一轉頁就清走自己放喺 #v2print 嘅紙（v2.77 漏版教訓，唔重犯）。
+   掛鉤：包 window.drawP 最外層（本檔喺 index 最尾載入），section 標題含「打印工作紙」／
+   "Printable worksheets"，俾 v2.22c 分頁分類（RX）撥入「列印」分頁。包 togEB／togVM 重畫 section。
+   EB 0/1/2 齊；國語（VM='cmn'）書面語。全域一律 runtime typeof 查，缺咗就靜靜唔做。 */
+(function(){
+'use strict';
+var S={diff:'easy',sheet:null,seq:0,msg:''};
+var DIFF={
+ easy:{cols:7,rows:8,along:4},
+ mid:{cols:10,rows:11,along:6},
+ hard:{cols:13,rows:15,along:8}
+};
+var CUTN=6;
+function el(id){return document.getElementById(id)}
+function eb(){try{return (typeof EB!=='undefined')?EB:0}catch(e){return 0}}
+function cmn(){try{return typeof VM!=='undefined'&&VM==='cmn'}catch(e){return false}}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function shuf(a,rng){a=a.slice();var r=rng||Math.random;
+ for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* ---------- 文字（粵／國語書面語／英） ---------- */
+var TX={
+ secH:{y:'🖨️ 打印工作紙：迷宮同剪貼配對',w:'🖨️ 打印工作紙：迷宮和剪貼配對',e:'🖨️ Printable worksheets: maze & cut-and-paste'},
+ desc:{y:'迷宮會用小朋友學過嘅字（唔夠就用基礎字補）；剪貼配對就剪出圖畫，貼返去啱嘅字度。撳掣即刻出一張新嘅，印一頁就玩得。',
+  w:'迷宮會用小朋友學過的字（不夠就用基礎字補）；剪貼配對是剪下圖畫，貼到正確的字那裏。按一下就會產生一張新的，印一頁就可以玩。',
+  e:'The maze uses characters your child has already seen (basic characters fill any gaps). For cut-and-paste, cut out each picture and glue it under the matching character. One page each.'},
+ diffLab:{y:'迷宮難度：',w:'迷宮難度：',e:'Maze level:'},
+ easy:{y:'簡單',w:'簡單',e:'Easy'},mid:{y:'中等',w:'中等',e:'Medium'},hard:{y:'挑戰',w:'挑戰',e:'Challenge'},
+ makeMaze:{y:'🧩 出一張迷宮',w:'🧩 產生一張迷宮',e:'🧩 Make a maze'},
+ makeCut:{y:'✂️ 出一張剪貼配對',w:'✂️ 產生一張剪貼配對',e:'✂️ Make cut-and-paste'},
+ again:{y:'🔄 再出一張新嘅',w:'🔄 再產生一張新的',e:'🔄 Make a new one'},
+ printBtn:{y:'🖨️ 列印呢一頁',w:'🖨️ 列印這一頁',e:'🖨️ Print this page'},
+ loading:{y:'攞緊圖畫…',w:'正在載入圖畫…',e:'Getting the pictures…'},
+ fallback:{y:'有圖畫載入唔到，暫時用符號代替；連返上網再出一張，就會有真圖。',
+  w:'有圖畫未能載入，暫時用符號代替；連上網路後再產生一張，就會有真正的圖畫。',
+  e:'Some pictures could not load, so symbols are standing in. Make a new sheet once you are back online for the real pictures.'},
+ note:{y:'下面就係印出嚟嘅樣，A4 同 Letter 都係一頁。',w:'下面就是印出來的樣子，A4 和 Letter 都是一頁。',e:'This is exactly what will print — one page on A4 or Letter.'},
+ mazeTitle:{y:'字字迷宮',w:'字字迷宮',e:'Character Maze'},
+ mazeIns:{y:'由起點出發，畫一條線行到終點。經過虛線圈入面嘅字，大聲讀出嚟！',
+  w:'從起點出發，畫一條線走到終點。經過虛線圈裏的字，大聲讀出來！',
+  e:'Draw a line from Start to Finish. Read each circled character out loud!'},
+ start:{y:'起點',w:'起點',e:'Start'},finish:{y:'終點',w:'終點',e:'Finish'},
+ cutTitle:{y:'剪貼配對',w:'剪貼配對',e:'Cut and Paste'},
+ cutIns:{y:'沿住虛線剪出下面嘅圖畫，貼去啱嘅字下面嘅空格。',
+  w:'沿著虛線剪下下面的圖畫，貼到正確的字下面的空格裏。',
+  e:'Cut along the dashed lines and glue each picture under its character.'},
+ cutHere:{y:'沿虛線剪',w:'沿虛線剪',e:'Cut here'},
+ name:{y:'姓名',w:'姓名',e:'Name'},date:{y:'日期',w:'日期',e:'Date'},
+ brand:{y:'字字有故事',w:'字字有故事',e:'Zi Zi Story'}
+};
+function zh(k){return cmn()?TX[k].w:TX[k].y}
+function T(k){var e=eb();if(e===2)return TX[k].e;
+ if(e===1)return zh(k)+' <span style="font-size:13px;font-weight:400;color:var(--acc2)">· '+TX[k].e+'</span>';
+ return zh(k)}
+
+/* ---------- 字池 ---------- */
+function allD(){try{return (typeof D!=='undefined'&&Array.isArray(D))?D:[]}catch(e){return []}}
+function learned(d){try{return typeof P!=='undefined'&&P&&P[d.c]&&P[d.c].seen>0}catch(e){return false}}
+/* 學過嘅字行先（打亂，每張唔同），之後基礎字按級別（級內打亂），最後其餘。 */
+function pool(rng){
+ var ds=allD(),seen={},out=[];
+ function add(list){list.forEach(function(d){if(d&&d.c&&!seen[d.c]){seen[d.c]=1;out.push(d)}})}
+ add(shuf(ds.filter(learned),rng));
+ ['N','K','K2','K3'].forEach(function(L){add(shuf(ds.filter(function(d){return d.L===L}),rng))});
+ add(shuf(ds,rng));
+ return out;
+}
+/* CE 圖身份：跟 anyPic 嘅變體處理（去／加 FE0F、☃→⛄），返 {em,id} 或 null。 */
+function ceKey(em){
+ try{
+  if(typeof CEIDX==='undefined'||!em)return null;
+  if(CEIDX[em])return {em:em,id:CEIDX[em]};
+  var e2=String(em).replace(/\uFE0F/g,'');
+  if(e2!==em&&CEIDX[e2])return {em:e2,id:CEIDX[e2]};
+  if(CEIDX[em+'\uFE0F'])return {em:em+'\uFE0F',id:CEIDX[em+'\uFE0F']};
+  if(e2==='\u2603'&&CEIDX['\u26C4'])return {em:'\u26C4',id:CEIDX['\u26C4']};
+ }catch(e){}
+ return null;
+}
+function pickChars(n,rng){return pool(rng).slice(0,n)}
+/* 剪貼揀字：一定要有 CE 圖，按圖編號去重（共用同一張圖嘅字唔可以同紙）。 */
+function pickCut(n,rng){
+ var out=[],used={};
+ pool(rng).forEach(function(d){
+  if(out.length>=n)return;
+  var k=ceKey(d.e);if(!k||used[k.id])return;
+  used[k.id]=1;out.push({d:d,em:k.em,id:k.id,src:null});
+ });
+ return out;
+}
+/* 圖：經全域 CEPIC 觸發 bundle 載入，載齊先攞 data URI（同既有 waitPrintPics 同一思路，
+   等耐啲：最多約 7 秒；真係載唔到先 fallback 符號）。 */
+function picSrc(em){
+ try{
+  if(typeof CEPIC!=='function')return null;
+  var h=String(CEPIC(em));
+  var m=h.match(/src="(data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+)"/);
+  return m?m[1]:null;
+ }catch(e){return null}
+}
+function waitPics(items,done){
+ var n=0;
+ (function chk(){
+  var pend=0;
+  items.forEach(function(it){if(!it.src){it.src=picSrc(it.em);if(!it.src)pend++}});
+  if(!pend||++n>58)return done(pend);
+  setTimeout(chk,120);
+ })();
+}
+
+/* ---------- 迷宮（純函數，驗證共用） ----------
+   遞迴回溯：每格 walls [上,右,下,左]，鑿通生成樹 ⇒ 完美迷宮，
+   任何兩格之間有而且只有一條路，起點 (0,0) 到終點 (cols-1,rows-1) 必定有解。 */
+function genMaze(cols,rows,rng){
+ var r=rng||Math.random,cells=[],x,y;
+ for(y=0;y<rows;y++){cells.push([]);for(x=0;x<cols;x++)cells[y].push({x:x,y:y,w:[1,1,1,1],v:0})}
+ var stack=[cells[0][0]];cells[0][0].v=1;
+ var DIR=[[0,-1,0,2],[1,0,1,3],[0,1,2,0],[-1,0,3,1]];
+ while(stack.length){
+  var c=stack[stack.length-1],ns=[];
+  DIR.forEach(function(d){
+   var nx=c.x+d[0],ny=c.y+d[1];
+   if(nx>=0&&ny>=0&&nx<cols&&ny<rows&&!cells[ny][nx].v)ns.push([cells[ny][nx],d]);
+  });
+  if(!ns.length){stack.pop();continue}
+  var pick=ns[Math.floor(r()*ns.length)],n=pick[0],d=pick[1];
+  c.w[d[2]]=0;n.w[d[3]]=0;n.v=1;stack.push(n);
+ }
+ cells.forEach(function(row){row.forEach(function(c){delete c.v})});
+ return {cols:cols,rows:rows,cells:cells};
+}
+function solve(mz){ /* BFS：起點到終點條路（格座標陣列），冇路返 null */
+ var cols=mz.cols,rows=mz.rows,prev={},q=[[0,0]],seen={'0,0':1};
+ var DIR=[[0,-1,0],[1,0,1],[0,1,2],[-1,0,3]];
+ while(q.length){
+  var c=q.shift();
+  if(c[0]===cols-1&&c[1]===rows-1){
+   var path=[c],k=c[0]+','+c[1];
+   while(prev[k]){c=prev[k];path.unshift(c);k=c[0]+','+c[1]}
+   return path;
+  }
+  DIR.forEach(function(d){
+   if(mz.cells[c[1]][c[0]].w[d[2]])return;
+   var nx=c[0]+d[0],ny=c[1]+d[1];
+   if(nx<0||ny<0||nx>=cols||ny>=rows||seen[nx+','+ny])return;
+   seen[nx+','+ny]=1;prev[nx+','+ny]=c;q.push([nx,ny]);
+  });
+ }
+ return null;
+}
+/* 沿路字位：喺正確通路上面平均分佈，唔掂起點／終點格，格與格之間留距離。 */
+function alongSpots(path,n){
+ var inner=path.slice(1,-1),spots=[];
+ if(!inner.length||n<1)return spots;
+ n=Math.min(n,inner.length);
+ for(var i=0;i<n;i++){
+  var idx=Math.round((i+0.5)*inner.length/n-0.5);
+  idx=Math.max(0,Math.min(inner.length-1,idx));
+  while(spots.some(function(s){return s[0]===inner[idx][0]&&s[1]===inner[idx][1]})&&idx<inner.length-1)idx++;
+  if(!spots.some(function(s){return s[0]===inner[idx][0]&&s[1]===inner[idx][1]}))spots.push(inner[idx]);
+ }
+ return spots;
+}
+function makeMazeData(diff,rng){
+ var cf=DIFF[diff]||DIFF.easy,mz=null,path=null;
+ /* 通路太短（直行直過）就重新生成，保證有得行、放得落沿路字；上限 60 次兜底。 */
+ for(var t=0;t<60;t++){
+  mz=genMaze(cf.cols,cf.rows,rng);path=solve(mz);
+  if(path&&path.length>=Math.max(cf.along+6,Math.round(cf.cols*cf.rows*0.32)))break;
+ }
+ if(!path)path=solve(mz)||[[0,0],[cf.cols-1,cf.rows-1]];
+ var spots=alongSpots(path,cf.along);
+ var chars=pickChars(spots.length+1,rng);
+ return {kind:'maze',diff:diff,mz:mz,path:path,
+  along:spots.map(function(s,i){return {x:s[0],y:s[1],c:chars[i]?chars[i].c:''}}),
+  finishC:chars[spots.length]?chars[spots.length].c:''};
+}
+function derange(n,rng){ /* 打亂而且冇一個留喺原位 */
+ for(var t=0;t<200;t++){
+  var a=shuf(Array.apply(null,{length:n}).map(function(_,i){return i}),rng);
+  if(a.every(function(v,i){return v!==i}))return a;
+ }
+ return Array.apply(null,{length:n}).map(function(_,i){return (i+1)%n});
+}
+
+/* ---------- 工作紙 SVG（180×244） ---------- */
+var FK="'Kaiti TC','BiauKai','KaiTi','Noto Serif TC',serif";
+var FS="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+function txt(x,y,s,size,opt){
+ opt=opt||{};
+ return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-family="'+(opt.k?FK:FS)+'"'
+  +(opt.b?' font-weight="700"':'')+' fill="'+(opt.fill||'#111')+'"'
+  +' text-anchor="'+(opt.a||'middle')+'"'+(opt.extra||'')+'>'+esc(s)+'</text>';
+}
+/* 頁頭：標題＋牌子、指示（EB1 加英文細行）、姓名日期。返內容開始 y。 */
+function head(titleK,insK){
+ var e=eb(),h='';
+ h+=txt(4,10,e===2?TX[titleK].e:zh(titleK),7.6,{b:1,a:'start',k:e!==2});
+ if(e===1)h+=txt(4,15.4,TX[titleK].e,3.4,{a:'start',fill:'#555'});
+ h+=txt(176,9.4,e===2?TX.brand.e:zh('brand'),3.8,{a:'end',fill:'#555'});
+ var y=e===1?20.6:16.6;
+ h+=txt(4,y,e===2?TX[insK].e:zh(insK),e===2?3.9:4.4,{a:'start'});
+ if(e===1){y+=4.6;h+=txt(4,y,TX[insK].e,3.2,{a:'start',fill:'#555'})}
+ y+=7;
+ var nm=e===2?TX.name.e:zh('name'),dt=e===2?TX.date.e:zh('date');
+ h+=txt(4,y,nm,4.2,{a:'start'})
+  +'<line x1="'+(e===2?18:15)+'" y1="'+(y+1.2)+'" x2="78" y2="'+(y+1.2)+'" stroke="#111" stroke-width="0.35"/>'
+  +txt(92,y,dt,4.2,{a:'start'})
+  +'<line x1="'+(e===2?104:103)+'" y1="'+(y+1.2)+'" x2="150" y2="'+(y+1.2)+'" stroke="#111" stroke-width="0.35"/>';
+ return {h:h,y:y+3};
+}
+function mazeSvg(sh){
+ var mz=sh.mz,e=eb(),hd=head('mazeTitle','mazeIns'),h=hd.h;
+ var x0=4,y0=42,W=172,H=188,cw=W/mz.cols,ch=H/mz.rows;
+ /* 起點：上邊開口＋向下箭咀＋字；終點：下邊開口＋箭咀＋字（唔靠顏色） */
+ var sx=x0+cw/2,fx=x0+W-cw/2;
+ h+=txt(sx+3,y0-3.2,e===2?TX.start.e:zh('start'),4.6,{b:1,a:'start'}); /* 字放箭咀右邊，唔俾頁邊裁 */
+ h+='<path d="M'+sx+' '+(y0-6.4)+' V'+(y0-1.2)+'" stroke="#111" stroke-width="0.8"/>'
+  +'<path d="M'+(sx-1.8)+' '+(y0-3.4)+' L'+sx+' '+(y0-0.6)+' L'+(sx+1.8)+' '+(y0-3.4)+' Z" fill="#111"/>';
+ h+=txt(fx-3,y0+H+7.6,e===2?TX.finish.e:zh('finish'),4.6,{b:1,a:'end'}); /* 字放箭咀左邊 */
+ h+='<path d="M'+fx+' '+(y0+H+1.2)+' V'+(y0+H+6.4)+'" stroke="#111" stroke-width="0.8"/>'
+  +'<path d="M'+(fx-1.8)+' '+(y0+H+4.2)+' L'+fx+' '+(y0+H+7)+' L'+(fx+1.8)+' '+(y0+H+4.2)+' Z" fill="#111"/>';
+ /* 牆：逐格上／左牆＋最右／最底外框；起點上牆、終點下牆留開口（中段唔畫） */
+ var segs=[];
+ function seg(x1,y1,x2,y2){segs.push('M'+x1.toFixed(2)+' '+y1.toFixed(2)+' L'+x2.toFixed(2)+' '+y2.toFixed(2))}
+ mz.cells.forEach(function(row,y){row.forEach(function(c,x){
+  var px=x0+x*cw,py=y0+y*ch;
+  if(c.w[0]){ if(x===0&&y===0){seg(px,py,px+cw*0.28,py);seg(px+cw*0.72,py,px+cw,py)} else seg(px,py,px+cw,py) }
+  if(c.w[3])seg(px,py,px,py+ch);
+  if(x===mz.cols-1&&c.w[1])seg(px+cw,py,px+cw,py+ch);
+  if(y===mz.rows-1&&c.w[2]){
+   if(x===mz.cols-1){seg(px,py+ch,px+cw*0.28,py+ch);seg(px+cw*0.72,py+ch,px+cw,py+ch)}
+   else seg(px,py+ch,px+cw,py+ch);
+  }
+ })});
+ h+='<path d="'+segs.join(' ')+'" stroke="#111" stroke-width="0.95" stroke-linecap="round" fill="none"/>';
+ /* 沿路字：虛線圈＋大字 */
+ var r=Math.min(cw,ch)*0.42,fs=Math.min(cw,ch)*0.56;
+ sh.along.forEach(function(a){
+  var cx=x0+(a.x+0.5)*cw,cy=y0+(a.y+0.5)*ch;
+  h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r.toFixed(2)+'" fill="#fff" stroke="#111" stroke-width="0.45" stroke-dasharray="1.6 1.2"/>'
+   +txt(cx,cy+fs*0.36,a.c,fs.toFixed(2),{b:1,k:1});
+ });
+ /* 終點字：雙圈，睇得出係最後一隻 */
+ var fcx=x0+W-cw/2,fcy=y0+H-ch/2;
+ h+='<circle cx="'+fcx+'" cy="'+fcy+'" r="'+r.toFixed(2)+'" fill="#fff" stroke="#111" stroke-width="0.6"/>'
+  +'<circle cx="'+fcx+'" cy="'+fcy+'" r="'+(r-1.1).toFixed(2)+'" fill="none" stroke="#111" stroke-width="0.35"/>'
+  +txt(fcx,fcy+fs*0.36,sh.finishC,fs.toFixed(2),{b:1,k:1});
+ return h;
+}
+function cutSvg(sh){
+ var e=eb(),hd=head('cutTitle','cutIns'),h=hd.h;
+ var x0=4,W=172,gap=4,bw=(W-gap*2)/3,bh=55,y0=Math.max(32,hd.y+1); /* EB1 頁頭高啲，格跟住落；最底 239.2，仍入 244 */
+ sh.items.forEach(function(it,i){
+  var x=x0+(i%3)*(bw+gap),y=y0+Math.floor(i/3)*(bh+gap);
+  h+='<rect x="'+x.toFixed(2)+'" y="'+y+'" width="'+bw.toFixed(2)+'" height="'+bh+'" rx="2.5" fill="#fff" stroke="#111" stroke-width="0.6"/>';
+  h+=txt(x+bw/2,y+13.5,it.d.c,13,{b:1,k:1});
+  if(it.d.w&&it.d.w!==it.d.c)h+=txt(x+bw-2.5,y+5.6,it.d.w,3.9,{a:'end',fill:'#555'});
+  /* 空格同下面剪卡一樣大（48×36），剪出嚟啱啱貼得入 */
+  h+='<rect x="'+(x+bw/2-24).toFixed(2)+'" y="'+(y+17.5)+'" width="48" height="36" rx="1.5" fill="#f4f4f4" stroke="#888" stroke-width="0.4" stroke-dasharray="2 1.6"/>';
+ });
+ var sy=y0+bh*2+gap+7;
+ h+='<line x1="4" y1="'+sy+'" x2="176" y2="'+sy+'" stroke="#111" stroke-width="0.4" stroke-dasharray="3 2.2"/>';
+ h+='<rect x="76" y="'+(sy-3.4)+'" width="28" height="6.8" fill="#fff"/>';
+ h+=txt(90,sy+1.5,'✂ '+(e===2?TX.cutHere.e:zh('cutHere')),4.2,{b:1});
+ var cy0=sy+6;
+ sh.order.forEach(function(srcI,i){
+  var it=sh.items[srcI];
+  var x=x0+(i%3)*(bw+gap)+bw/2-24,y=cy0+Math.floor(i/3)*40;
+  h+='<rect x="'+x.toFixed(2)+'" y="'+y+'" width="48" height="36" fill="#fff" stroke="#111" stroke-width="0.45" stroke-dasharray="2.4 1.8"/>';
+  if(it.src)h+='<image x="'+(x+3).toFixed(2)+'" y="'+(y+2.5)+'" width="42" height="31" preserveAspectRatio="xMidYMid meet" href="'+it.src+'"/>';
+  else h+=txt(x+24,y+25,it.d.e,17,{});
+  h+='<circle cx="'+(x+3.4).toFixed(2)+'" cy="'+(y+3.4)+'" r="3" fill="#fff"/>'+txt(x+3.4,y+5,'✂',4.4,{});
+ });
+ return h;
+}
+function sheetSvg(sh){
+ if(!sh)return '';
+ return '<svg class="p308sheet" viewBox="0 0 180 244" xmlns="http://www.w3.org/2000/svg" role="img">'
+  +'<rect x="0" y="0" width="180" height="244" fill="#fff"/>'
+  +(sh.kind==='maze'?mazeSvg(sh):cutSvg(sh))+'</svg>';
+}
+
+/* ---------- 家長區 section ---------- */
+function sectionHtml(){
+ var h='<h3 class="sec">'+T('secH')+'</h3><div class="story">';
+ h+='<p style="margin:4px 0">'+T('desc')+'</p>';
+ h+='<p style="margin:8px 0 4px"><b>'+T('diffLab')+'</b> '
+  +['easy','mid','hard'].map(function(k){
+     return '<button class="btn'+(S.diff===k?' g':' l')+'" onclick="P308.setDiff(\''+k+'\')">'
+      +(eb()===2?TX[k].e:zh(k))+'（'+DIFF[k].cols+' × '+DIFF[k].rows+'）</button>'}).join(' ')+'</p>';
+ h+='<p style="margin:6px 0"><button class="btn g" onclick="P308.maze()">'+T('makeMaze')+'</button> '
+  +'<button class="btn g" onclick="P308.cut()">'+T('makeCut')+'</button></p>';
+ h+='<p id="p308msg" class="sub" style="margin:4px 0">'+esc(S.msg)+'</p>';
+ h+='<div id="p308prev"></div></div>';
+ return h;
+}
+function showSheet(){
+ var prev=el('p308prev'),pr=el('v2print');
+ if(!S.sheet){if(prev)prev.innerHTML='';return}
+ var svg=sheetSvg(S.sheet);
+ if(prev)prev.innerHTML='<p style="margin:6px 0"><button class="btn g" onclick="P308.print()">'+T('printBtn')+'</button> '
+  +'<button class="btn l" onclick="P308.again()">'+T('again')+'</button> '
+  +'<span class="sub">'+T('note')+'</span></p><div class="p308frame">'+svg+'</div>';
+ if(pr)pr.innerHTML=svg;
+}
+function setMsg(m){S.msg=m||'';var x=el('p308msg');if(x)x.textContent=S.msg}
+function renderSection(){
+ var w=el('p308wrap');if(!w)return;
+ w.innerHTML=sectionHtml();showSheet();
+}
+function inject(){
+ var pg=el('pg');if(!pg||el('p308wrap'))return;
+ var d=document.createElement('div');d.id='p308wrap';
+ pg.appendChild(d);renderSection();
+}
+function doMaze(){
+ S.seq++;S.sheet=makeMazeData(S.diff);setMsg('');showSheet();
+}
+function doCut(){
+ var seq=++S.seq,items=pickCut(CUTN);
+ if(items.length<CUTN){setMsg(eb()===2?'Not enough pictures yet.':(cmn()?'圖畫不夠，暫時做不到。':'圖畫唔夠，暫時做唔到。'));return}
+ setMsg(eb()===2?TX.loading.e:zh('loading'));
+ waitPics(items,function(pend){
+  if(seq!==S.seq)return;
+  S.sheet={kind:'cut',items:items,order:derange(items.length)};
+  setMsg(pend?(eb()===2?TX.fallback.e:zh('fallback')):'');
+  showSheet();
+ });
+}
+function doPrint(){
+ if(!S.sheet)return;
+ var pr=el('v2print');if(pr)pr.innerHTML=sheetSvg(S.sheet);
+ /* 暫時唔逼紙度（A4／Letter 都一頁）；印完即刻拆走，唔影響其他工作紙嘅 @page */
+ var st=el('p308page');
+ if(!st){st=document.createElement('style');st.id='p308page';
+  st.textContent='@media print{@page{size:auto;margin:12mm}#v2print .p308sheet{width:180mm;max-width:100%}}';
+  document.head.appendChild(st);}
+ var clean=function(){var x=el('p308page');if(x)x.remove();
+  try{window.removeEventListener('afterprint',clean)}catch(e){}};
+ try{window.addEventListener('afterprint',clean)}catch(e){}
+ setTimeout(clean,60000);
+ setTimeout(function(){try{window.print()}catch(e){}},120);
+}
+window.P308={
+ setDiff:function(k){if(DIFF[k]){S.diff=k;renderSection();
+   if(S.sheet&&S.sheet.kind==='maze')doMaze();}},
+ maze:doMaze,cut:doCut,print:doPrint,
+ again:function(){if(S.sheet&&S.sheet.kind==='cut')doCut();else doMaze()},
+ _genMaze:genMaze,_solve:solve,_alongSpots:alongSpots,_makeMazeData:makeMazeData,
+ _pickCut:pickCut,_pickChars:pickChars,_ceKey:ceKey,_derange:derange,
+ _sheetSvg:sheetSvg,_state:function(){return S},_DIFF:DIFF
+};
+try{
+ var css=document.createElement('style');
+ css.textContent='.p308frame{border:2px solid var(--line,#ddd);border-radius:12px;padding:6px;background:#fff}'
+  +'.p308sheet{display:block;width:100%;max-width:180mm;height:auto;margin:0 auto;background:#fff}'
+  +'@media print{#v2print .p308sheet{print-color-adjust:exact;-webkit-print-color-adjust:exact}}';
+ document.head.appendChild(css);
+}catch(e){}
+/* 掛鉤：家長頁最外層 */
+try{
+ if(typeof drawP==='function'&&!drawP._p308){
+  var _dp=drawP;
+  var _w=function(){var r=_dp.apply(this,arguments);try{inject()}catch(e){}return r};
+  _w._p308=true;drawP=_w;
+ }
+}catch(e){}
+/* 轉頁清走自己張紙，唔漏去其他頁（#v2print 平時隱藏，呢度再保險一層） */
+try{
+ if(typeof show==='function'&&!show._p308){
+  var _sh=show;
+  var _sw=function(id){try{var pr=el('v2print');
+    if(pr&&pr.querySelector&&pr.querySelector('.p308sheet'))pr.innerHTML=''}catch(e){}
+   return _sh.apply(this,arguments)};
+  _sw._p308=true;show=_sw;
+ }
+}catch(e){}
+/* 轉語言／轉粵國：section 連工作紙一齊按新語言重畫（同一張紙，唔重新抽字） */
+['togEB','togVM'].forEach(function(name){
+ try{
+  var f=window[name];
+  if(typeof f==='function'&&!f._p308){
+   var w=function(){var r=f.apply(this,arguments);
+    try{if(el('p308wrap'))renderSection()}catch(e){}
+    return r};
+   w._p308=true;window[name]=w;
+  }
+ }catch(e){}
+});
+})();
