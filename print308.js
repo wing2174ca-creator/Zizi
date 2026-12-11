@@ -100,20 +100,56 @@ function pickChars(n,rng){return pool(rng).slice(0,n)}
    CE 圖編號守一次），抽象／動詞／形容詞／顏色／數字／人物情緒／含糊共用圖全部唔入。加字入池前要睇真圖。
    字卡重新配對：只換明顯誤導而現有圖有更啱嗰啲（顏色字唔再用生果／動物、肩唔再用書包、觀唔再用熊貓等）；
    冇現有啱圖嘅實物字（桌、尾、缸…）唔硬換另一張含糊圖，留待拍板重畫。改 D[].e，字卡／格仔／列印一齊生效。 */
-var CLEAR313='日月山水火樹口手眼耳牙腳心雲雨花魚鳥牛羊馬狗貓飯門書筆包車球星石雞鴨豬兔象紙蛋窗麵肉菜瓜鼻燈帽褲衣浪船鞋襪餅家校虹葉蜂蜜蝶蟲貝鵝雷糖箏茶鏡腿冰桶籃針鼓竹鍋裙島桃梨熊猴鼠舌報翅傘糕豆虎蛇鹿狐菇斧箭鈴鷹幣樓扇梳匙鐘駝蝸藥橋錶鎖鑰旗骨狼豹椰罐錨龍鯊梯鹽筷龜蛙鯨蘋蕉橘椅尺盒堡塔泡羽床窩蘿杯苗店洞楓牆茄芒盆肺票劍汁葵豚鵡鏈刷錢蟻廟鍵蚊螺薯橇夾袍槍珊乒筏鞭菊';
+var CLEAR313='日月山水火樹口手眼耳牙腳心雲雨花魚鳥牛羊馬狗貓飯門書筆包車球星石雞鴨豬兔象紙蛋窗麵肉菜瓜鼻燈帽褲衣浪船鞋襪餅家校虹葉蜂蜜蝶蟲貝鵝雷糖箏茶鏡腿冰桶籃針鼓竹鍋裙島桃梨熊猴鼠舌報翅傘糕豆虎蛇鹿狐菇斧箭鈴鷹幣樓扇梳匙鐘駝蝸藥橋錶鎖鑰旗骨狼豹椰罐錨龍鯊梯鹽筷龜蛙鯨蘋蕉橘椅尺盒堡塔泡羽床窩蘿杯苗店洞楓牆茄芒盆肺票劍汁葵豚鵡鏈刷錢蟻廟鍵蚊螺薯橇夾袍槍珊乒筏鞭菊桌架缸籠板巢柱管毯斗爐葫粽鼎井庫盤';
 var REMAP313={'肩':'🤷','紫':'💜','紅':'🔴','黃':'💛','藍':'🟦','綠':'💚','白':'🤍','黑':'⚫','粉':'💗',
  '磚':'🧱','觀':'👀','大':'🐘','小':'🤏','學':'🏫','電':'📞','金':'🪙','種':'🎨','瓶':'🫙',
  '隨':'🤷','塑':'🧴','牲':'🙏','貌':'🙏','散':'💨','雖':'🤔','汙':'💧','因':'🤔','館':'🏛️','插':'🪴'};
 try{allD().forEach(function(d){if(REMAP313[d.c])d.e=REMAP313[d.c]})}catch(e){}
+/* ===== v3.14 42 隻實物字專屬圖（Wing 2026-12-11 拍板全部畫；pic314.json base64 bundle） =====
+   CE 圖按 emoji 共用，呢 42 字每隻加一個唔可見嘅專屬 variation selector 做唯一 key（顯示 fallback
+   仍係原 emoji），CEIDX 登記 901+ 保證一圖一字去重；包 cePic：新圖到咗出新圖，未到出舊 CE 圖
+   placeholder 到咗就地換，bundle 失敗／斷網照出舊圖，唔空白。身體部位畫人仔高亮（胃係溫和粉紅小窗）。
+   入清楚池 17 字（桌架缸籠板巢柱管毯斗爐葫粽鼎井庫盤，一眼認出實物本名）；唔入 25 字：尾（狗為主）、
+   筒（似竹）、堤軸（場景／零件）、印粿杏荊檳梭筋器屑核（小朋友難一眼叫出名）、身體 8 字（同一個人仔，
+   細格分唔清）、盪（動作）、吸（似果汁）、盞（同燈撞）。新圖未載到之前 17 字唔入池，免遊戲出舊誤導圖。 */
+var PIC314='桌尾架缸籠板筒巢柱堤軸管毯斗印爐葫粽粿頸額臍眉胸腹胃腰杏荊鼎檳井盪庫盤吸盞核梭筋器屑';
+var POOL314='桌架缸籠板巢柱管毯斗爐葫粽鼎井庫盤';
+var P314KEY={},P314B=null,P314LOAD=0; /* 0 未載／1 載緊／2 完成或失敗 */
+function p314Src(c){var u=P314B&&P314B[c];
+ return (typeof u==='string'&&/^[A-Za-z0-9+/=]+$/.test(u))?'data:image/webp;base64,'+u:null}
+function p314Img(c,cls){var u=p314Src(c);
+ return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function p314Load(){if(P314LOAD)return;P314LOAD=1;
+ try{fetch('pic314.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+  .then(function(j){P314LOAD=2;if(!j||typeof j!=='object'||Array.isArray(j))return;P314B=j;
+   var els=document.querySelectorAll('.pic314[data-p314]');
+   for(var i=0;i<els.length;i++){var h=p314Img(els[i].getAttribute('data-p314'),els[i].getAttribute('data-cls')||'ceimg');
+    els[i].removeAttribute('data-p314');if(h)els[i].innerHTML=h}})
+  .catch(function(){P314LOAD=2;P314B=null})}catch(e){P314LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v314){
+  allD().forEach(function(d){var i=PIC314.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0100+i);P314KEY[k]={c:d.c,old:d.e};CEIDX[k]=901+i;d.e=k;});
+  var _ce314=cePic;
+  var _w314=function(em,cls){var k=P314KEY[em];if(!k)return _ce314(em,cls);
+   var h=p314Img(k.c,cls);if(h)return h;
+   if(P314LOAD===2)return _ce314(k.old,cls); /* bundle 失敗：舊圖，唔空白 */
+   p314Load();
+   return '<span class="pic314" data-p314="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce314(k.old,cls)+'</span>';};
+  _w314._v314=true;cePic=_w314;window.CEPIC=_w314;
+  setTimeout(p314Load,600); /* 背景預載，遊戲／剪貼入池前已有新圖 */
+ }
+}catch(e){}
 /* 同一張紙／同一局唔好出易混組合（黑白印尤其易混：圓生果、建築物、雲雨雷、花、鐘錶…） */
 var CONF313=['家校樓堡店廟','蘋桃橘茄','花葵菊','葉楓','雲雨雷','口舌','腳腿','鐘錶','鴨鵝','狗狼',
- '貓虎豹','魚鯊鯨豚','樹苗','書報紙','船筏','杯茶','衣袍裙','手翅羽','日星燈','水浪冰','車橋','鑰鎖','蛋石'];
+ '貓虎豹','魚鯊鯨豚','樹苗','書報紙','船筏','杯茶','衣袍裙','手翅羽','日星燈','水浪冰','車橋','鑰鎖','蛋石','桌椅床','架書報','缸魚鯊','籠鳥鵝','巢窩蜂','板窗牆','管桶','爐鍋火','葫瓜','粽飯糕餅','鼎鍋盆','井洞','庫車家樓','盤杯盆盒','柱塔橋','毯衣床','斗杯'];
 var LV313=['N','K','K2','K3','A','P1','P2','P3','P4','P5','P6','P7','P8','P9','P10','P11','P12','P13','P14','P15','P16','SUP'];
 function lvIdx(L){var i=LV313.indexOf(L);return i<0?LV313.length-1:i}
 function clearD(){
  var seen={},out=[];
  allD().forEach(function(d){
   if(CLEAR313.indexOf(d.c)<0)return;
+  if(POOL314.indexOf(d.c)>=0&&!p314Src(d.c)){p314Load();return} /* v3.14：新圖未到唔入池 */
   var k=ceKey(d.e);if(!k||seen[k.id])return; /* 一圖一字，資料將來改咗都守得住 */
   seen[k.id]=1;out.push(d);
  });
@@ -191,6 +227,7 @@ try{
    等耐啲：最多約 7 秒；真係載唔到先 fallback 符號）。 */
 function picSrc(em){
  try{
+  if(P314KEY[em]){p314Load();return p314Src(P314KEY[em].c)}
   if(typeof CEPIC!=='function')return null;
   var h=String(CEPIC(em));
   var m=h.match(/src="(data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+)"/);
@@ -448,7 +485,7 @@ window.P308={
  again:function(){if(S.sheet&&S.sheet.kind==='cut')doCut();else doMaze()},
  _genMaze:genMaze,_solve:solve,_alongSpots:alongSpots,_makeMazeData:makeMazeData,
  _pickCut:pickCut,_pickChars:pickChars,_ceKey:ceKey,_derange:derange,
- _clearD:clearD,_CLEAR313:CLEAR313,_REMAP313:REMAP313,_matchPool:matchPool313,_pickClear:pickClear,_CONF313:CONF313,
+ _clearD:clearD,_pic314:function(){return {chars:PIC314,pool:POOL314,load:P314LOAD,keys:P314KEY,src:p314Src}},_CLEAR313:CLEAR313,_REMAP313:REMAP313,_matchPool:matchPool313,_pickClear:pickClear,_CONF313:CONF313,
  _sheetSvg:sheetSvg,_state:function(){return S},_DIFF:DIFF
 };
 try{
