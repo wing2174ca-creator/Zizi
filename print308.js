@@ -534,6 +534,11 @@ try{
    亦隱藏，字卡照舊唔空白唔爆版。第一次開連環圖字先懶載入。 */
 var COMIC315='大小多少上下好愛友學想謝幫分勇錯怕冷熱變';
 var C315B=null,C315LOAD=0;
+/* v3.16 第二批 20 隻（comic316.json）：左右中（K2 位置）、笑哭（K3 情緒）、
+   前後裡外早晚喜乖壞半有沒（A 位置／時間／日常高頻）、高慢夢（P1）；唔揀虛詞，
+   左右用背影舉手免鏡像混淆。兩批各自懶載入，失敗只隱藏嗰批，唔入清楚池。 */
+var COMIC316='左右中前後裡外早晚笑哭喜乖壞半有沒高慢夢';
+var C316B=null,C316LOAD=0;
 function c315Label(){var e=eb();
  if(e===2)return 'Look at the 3 pictures — what happened?';
  var z=cmn()?'看看三格圖，說說發生了什麼事！':'睇吓三格圖，講吓發生咩事！';
@@ -546,8 +551,9 @@ function c315Render(){
    box.style.cssText='display:none;margin:10px auto 2px;max-width:420px;text-align:center';
    evo.parentNode.insertBefore(box,evo.nextSibling);}
   var c=(typeof cur!=='undefined'&&cur)?cur.c:null;
-  var u=(c&&COMIC315.indexOf(c)>=0&&C315B)?C315B[c]:null;
+  var u=(c&&COMIC315.indexOf(c)>=0&&C315B)?C315B[c]:((c&&COMIC316.indexOf(c)>=0&&C316B)?C316B[c]:null);
   if(c&&COMIC315.indexOf(c)>=0&&!C315LOAD)c315Load();
+  if(c&&COMIC316.indexOf(c)>=0&&!C316LOAD)c316Load();
   if(typeof u!=='string'||!/^[A-Za-z0-9+/=]+$/.test(u)){box.style.display='none';box.innerHTML='';return}
   box.innerHTML='<img src="data:image/webp;base64,'+u+'" alt="" draggable="false" '
    +'style="width:100%;height:auto;display:block;border-radius:12px">'
@@ -559,6 +565,10 @@ function c315Load(){if(C315LOAD)return;C315LOAD=1;
  try{fetch('comic315.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
   .then(function(j){C315LOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))C315B=j;c315Render()})
   .catch(function(){C315LOAD=2;C315B=null;c315Render()})}catch(e){C315LOAD=2}}
+function c316Load(){if(C316LOAD)return;C316LOAD=1;
+ try{fetch('comic316.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+  .then(function(j){C316LOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))C316B=j;c315Render()})
+  .catch(function(){C316LOAD=2;C316B=null;c315Render()})}catch(e){C316LOAD=2}}
 try{
  if(typeof open==='function'&&!open._v315){
   var _op315=open;
@@ -573,5 +583,6 @@ try{
    w._v315=true;window[name]=w;}
  }catch(e){}
 });
+try{if(window.P308)window.P308._comic316=function(){return {chars:COMIC316,load:C316LOAD,has:function(c){return !!(C316B&&C316B[c])}}}}catch(e){}
 try{if(window.P308)window.P308._comic315=function(){return {chars:COMIC315,load:C315LOAD,has:function(c){return !!(C315B&&C315B[c])}}}}catch(e){}
 })();
