@@ -17089,6 +17089,7 @@ function topBack(pg){
 }
 function update(){
   try{
+    if(document.body.classList.contains('i310-playing'))return; /* v3.12 龜兔賽跑播放中唔做版面量度，舊機唔卡 */
     var st=$$('v2start');
     if(st&&getComputedStyle(st).display!=='none'){if(bar)bar.style.display='none';document.body.style.paddingBottom='';return;}
     var cur=null;
