@@ -237,7 +237,13 @@ try{ var st=document.createElement('style');
  +'.avgrow300{display:flex;gap:6px;align-items:center;justify-content:center;margin:6px 0 2px;font-weight:700}'
  +'.avgbtn300{border:2px solid #f0dfc2;background:#fff;border-radius:14px;padding:7px 16px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}'
  +'.avgbtn300.on{background:#ff8a3d;color:#fff;border-color:#ff8a3d}'
- +'.avceltwo300{display:flex;gap:6px;justify-content:center}.avceltwo300>div{flex:1 1 0;min-width:0}';
+ +'.avceltwo300{display:flex;gap:6px;justify-content:center}.avceltwo300>div{flex:1 1 0;min-width:0}'
+ /* v3.09 Wing 真機：角落頭像（fixed 右上）擋主頁分頁掣同星星數。窄屏主頁頂部留 68px 右位
+    （頭像 66+right8，內容右邊距 14，實際侵入 60）；分頁照左右碌、碌到尾加拿大掣完整喺頭像左邊。
+    左右兩欄配對（圖字／社區）進行中收起頭像，唔擋第一行掣（同曲奇／賽跑做法）；
+    只認未隱藏嘅畫面，離開即刻返嚟。舊 Chrome 唔識 :has 就照舊顯示，唔會壞。 */
+ +'@media (max-width:700px){#home>div:nth-child(2){margin-right:68px!important}#home>p.sub{padding-right:68px}}'
+ +'body:has(#gm:not(.hide) .gm) #avcorner,body:has(#nw:not(.hide) .gm) #avcorner{display:none!important}';
  document.head.appendChild(st); }catch(e){}
 function items(AVI){
  [['pet_dino','小恐龍',null,'Baby Dino',4],['pet_cloud','雲朵精靈',null,'Cloud Sprite',4],
