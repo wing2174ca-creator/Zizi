@@ -1,4 +1,11 @@
-/* 《字字有故事》v3.11 成語動畫故事「龜兔賽跑」— AI 2D 卡通片（外部模組）
+/* 《字字有故事》v3.12 成語動畫故事「龜兔賽跑」— AI 2D 卡通片（外部模組）
+   v3.12 最輕直播版（Wing 舊 Android 10 真機 v3.11 仍卡頓）：原條片直接播，
+   只配字幕同旁白。片重新編碼 624×416 H.264 Main L3.0 無 B-frames refs2
+   24fps CRF27 faststart＋AAC mono；bundle base64 解碼一次轉 Blob URL
+   （唔再用大 data URI 做 src，解碼後放開大字串）；預載完先俾撳播放；
+   拆走 requestAnimationFrame 逐格 tick，字幕／旁白靠原生 timeupdate，
+   字幕只換文字節點唔重建 DOM／controls；播放期間零 pause／seek 干預，
+   並加 body.i310-playing 令底部導航 400ms interval 喺播放時跳過。
    v3.11：Wing 真機話分四幕段尾停格等旁白會卡頓——改連續播放，條片
    一氣呵成唔停；旁白短句按時間點觸發（字幕同步），上一句未講完就
    跳過嗰句朗讀（字幕照出），唔疊聲唔截聲；意思等片播完先講，先出題。
@@ -40,8 +47,8 @@ var QUIZ=[
  {y:'兔仔跑錯咗路',w:'兔子跑錯了路',e:'The hare ran the wrong way'}
 ];
 var S={i:0,quiz:false,idx:-1,on:false,answered:false,playing:false,started:false,seq:0,t1:0,obs:null,
- raf:0,voiceDone:false,vidDone:false,nextCue:0,voiceBusy:false,meaning:false,t2:0};
-var VID=null,LOAD=0;
+ voiceDone:false,vidDone:false,nextCue:0,voiceBusy:false,meaning:false,t2:0,tR:0};
+var VID=null,LOAD=0,READY=false; /* VID=Blob URL；READY=條片預載到播得 */
 function el(id){return document.getElementById(id)}
 function eb(){try{return (typeof EB!=='undefined')?EB:0}catch(e){return 0}}
 function cmn(){try{return typeof VM!=='undefined'&&VM==='cmn'}catch(e){return false}}
@@ -59,8 +66,20 @@ function loadVid(){
    .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
    .then(function(j){
      var u=j&&j.v;
-     if(typeof u!=='string'||!/^data:video\/mp4;base64,[A-Za-z0-9+/=]+$/.test(u))throw new Error('bad');
-     VID=u;LOAD=2;if(S.on)mountVideo()})
+     if(typeof u!=='string'||u.indexOf('data:video/mp4;base64,')!==0)throw new Error('bad');
+     /* base64 分段解碼一次入 Uint8Array 再轉 Blob：原生播放器串流 Blob，
+        唔使捧住幾 MB data URI 字串；解碼完即放開大字串引用俾 GC */
+     var b64=u.slice(22); u=null; if(j)j.v=null; j=null;
+     if(!/^[A-Za-z0-9+/=]+$/.test(b64))throw new Error('bad');
+     var pad=b64.slice(-2)==='=='?2:(b64.slice(-1)==='='?1:0);
+     var bytes=new Uint8Array(b64.length/4*3-pad),o=0,CH=65536;
+     for(var i=0;i<b64.length;i+=CH){
+      var bin=atob(b64.slice(i,i+CH));
+      for(var k=0;k<bin.length;k++)bytes[o++]=bin.charCodeAt(k);
+     }
+     b64=null;
+     VID=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+     bytes=null;LOAD=2;if(S.on)mountVideo()})
    .catch(function(){LOAD=3;VID=null;if(S.on)mountVideo()});
  }catch(e){LOAD=3;if(S.on)mountVideo()}
 }
@@ -96,12 +115,31 @@ function dotsHTML(){
  return '<div class="i304-dots"><span class="i304-step">'+T('理解題','Question')+'</span></div>';
 }
 function controlsHTML(){
- if(LOAD!==2)return '';
  return '<div class="i304-row">'
-  +'<button class="i304-btn i304-go" style="flex:1.6" onclick="IDIOM310_toggle()">'
-  +(S.playing?'⏸ '+T('暫停','Pause')
-    :'▶ '+(S.started?T('繼續播放','Keep playing'):T('播放成段故事','Play the story')))+'</button>'
-  +'<button class="i304-btn" style="flex:1" onclick="IDIOM310_replay()">↻ '+T('由頭播','Start over')+'</button></div>';
+  +'<button class="i304-btn i304-go" id="i310Play" style="flex:1.6" onclick="IDIOM310_toggle()"></button>'
+  +'<button class="i304-btn" id="i310Replay" style="flex:1" onclick="IDIOM310_replay()"></button></div>';
+}
+function syncControls(){
+ /* 只改現有掣嘅字同 disabled，唔重建 DOM；預載未完唔俾撳 */
+ var p=el('i310Play'),r=el('i310Replay'); if(!p)return;
+ var ok=(LOAD===2&&READY);
+ p.disabled=!ok; if(r)r.disabled=!ok;
+ p.innerHTML=!ok?'🐢 '+(LOAD===3?T('載入唔到','Could not load'):T('動畫載入緊…','Loading…'))
+  :(S.playing?'⏸ '+T('暫停','Pause')
+    :'▶ '+(S.started?T('繼續播放','Keep playing'):T('播放成段故事','Play the story')));
+ if(r)r.innerHTML='↻ '+T('由頭播','Start over');
+}
+function setCaption(){
+ /* 字幕只換文字節點，播放期間唔郁 DOM 結構 */
+ var sc=SC[S.i],u=el('i310Sub'),m=el('i310Mean'); if(!u)return;
+ var txt=pick(sc,''); if(u.textContent!==txt)u.textContent=txt;
+ if(m){
+  if(S.meaning&&sc.my){
+   var mt='💡 '+(eb()===2?'Meaning: ':'意思：')+pick(sc,'m');
+   if(m.textContent!==mt)m.textContent=mt;
+   m.style.display='';
+  }else m.style.display='none';
+ }
 }
 function updateBar(){
  var b=el('i310Back'),t=el('i310Title');
@@ -114,8 +152,18 @@ function mountVideo(){
   if(!el('i310Vid')){
    st.innerHTML='<video id="i310Vid" playsinline webkit-playsinline preload="auto" '
     +'style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#dcefd2"></video>';
-   var v=el('i310Vid'); v.src=VID; v.volume=0.35; /* 音樂細聲啲，唔好冚旁白 */
-   try{v.currentTime=SC[S.i].a}catch(e){}
+   var v=el('i310Vid'); READY=false;
+   v.addEventListener('timeupdate',onTime);
+   v.addEventListener('ended',onEnded);
+   function markReady(){if(S.tR){clearTimeout(S.tR);S.tR=0}
+    if(!READY){READY=true;syncControls()}}
+   v.addEventListener('canplaythrough',markReady);
+   v.addEventListener('loadeddata',function(){
+    /* Blob 喺本機，canplaythrough 通常即到；唔到就 3 秒後照俾播，唔永遠等 */
+    if(!READY){if(S.tR)clearTimeout(S.tR);S.tR=setTimeout(markReady,3000)}});
+   S.tR=setTimeout(markReady,10000); /* 絕對兜底 */
+   v.src=VID; v.volume=0.35; /* 音樂細聲啲，唔好冚旁白 */
+   try{v.load()}catch(e){}
   }
  }else if(LOAD===3){
   st.innerHTML='<div id="i304Miss" style="display:flex;flex-direction:column;gap:10px;padding:16px;text-align:center">'
@@ -128,7 +176,7 @@ function mountVideo(){
    +'<div style="font-size:40px">🐢</div><p style="margin:0;font-size:15px;font-weight:600">'
    +esc(eb()===2?'Loading the story film…':(cmn()?'動畫載入中…':'條動畫載入緊…'))+'</p></div>';
  }
- var c=el('i310Controls'); if(c)c.innerHTML=controlsHTML();
+ syncControls();
 }
 function buildPage(){
  var z=el('v2zone');if(!z)return;
@@ -142,11 +190,12 @@ function buildPage(){
  try{window.scrollTo(0,0)}catch(e){}
 }
 function sceneBelow(){
- var d=el('i310Dots'),b=el('i310Below'),sc=SC[S.i]; if(!b)return;
+ var d=el('i310Dots'),b=el('i310Below'); if(!b)return;
  if(d)d.innerHTML=dotsHTML();
- b.innerHTML='<div class="i304-cap"><p class="i304-sub">'+esc(pick(sc,''))+'</p>'
-  +(S.meaning&&sc.my?'<p class="i304-mean"><b>💡 '+T('意思：','Meaning: ')+'</b>'+esc(pick(sc,'m'))+'</p>':'')
-  +'</div><div id="i310Controls" style="margin-top:8px">'+controlsHTML()+'</div>';
+ b.innerHTML='<div class="i304-cap"><p class="i304-sub" id="i310Sub"></p>'
+  +'<p class="i304-mean" id="i310Mean" style="display:none"></p></div>'
+  +'<div id="i310Controls" style="margin-top:8px">'+controlsHTML()+'</div>';
+ setCaption(); syncControls();
 }
 function quizBelow(){
  var d=el('i310Dots'),b=el('i310Below'); if(!b)return;
@@ -163,7 +212,7 @@ function quizBelow(){
 function clearTimers(){if(S.t1)clearTimeout(S.t1);S.t1=0;if(S.t2)clearTimeout(S.t2);S.t2=0}
 function halt(say){
  S.seq++;S.playing=false;S.voiceBusy=false;clearTimers();
- if(S.raf){try{cancelAnimationFrame(S.raf)}catch(e){}S.raf=0}
+ document.body.classList.remove('i310-playing');
  var v=el('i310Vid'); if(v)try{v.pause()}catch(e){}
  if(say)stopSay();
 }
@@ -198,8 +247,8 @@ function speakLine(txt,seq,onDone){
 function finishVideo(seq){
  /* 片播完先講意思，講完（或看門狗）先出理解題 */
  S.meaning=true;S.i=SC.length-1;S.vidDone=true;
- if(S.raf){try{cancelAnimationFrame(S.raf)}catch(e){}S.raf=0}
- sceneBelow();
+ document.body.classList.remove('i310-playing');
+ setCaption(); syncControls();
  function toQuiz(){
   if(seq!==S.seq||!S.on||S.quiz)return;
   S.playing=false;S.quiz=true;S.answered=false;quizBelow();
@@ -211,35 +260,37 @@ function finishVideo(seq){
  }
  trySay();
 }
-function playScene(fromStart){
+function onTime(){
+ /* 原生 timeupdate（約每秒 4 次）：只對字幕／旁白時間點，零播放干預 */
+ if(!S.on||!S.playing||S.quiz)return;
  var v=el('i310Vid'); if(!v)return;
+ var t=v.currentTime||0;
+ while(S.nextCue<SC.length&&t>=SC[S.nextCue].a-0.02){
+  S.i=S.nextCue;S.nextCue++;
+  setCaption(); /* 字幕跟時間點換文字，條片照行唔停 */
+  speakLine(pick(SC[S.i],''),S.seq,null);
+ }
+ if(v.ended&&!S.vidDone)finishVideo(S.seq);
+}
+function onEnded(){
+ if(S.on&&S.playing&&!S.quiz&&!S.vidDone)finishVideo(S.seq);
+}
+function playScene(fromStart){
+ var v=el('i310Vid'); if(!v||!READY)return;
+ var wasQuiz=S.quiz;
  S.playing=true;S.started=true;S.quiz=false;clearTimers();
- if(S.raf){try{cancelAnimationFrame(S.raf)}catch(e){}S.raf=0}
  var seq=++S.seq;
  if(fromStart){
   S.i=0;S.nextCue=0;S.meaning=false;S.vidDone=false;S.voiceBusy=false;
-  try{v.currentTime=0}catch(e){}
+  try{v.currentTime=0}catch(e){} /* 只有用戶由頭播先 seek */
  }else if(v.ended||S.meaning){
   finishVideo(seq);return; /* 播完撳繼續唔好由頭重播條片 */
  }
- sceneBelow();
+ if(wasQuiz||!el('i310Sub'))sceneBelow(); else {setCaption();syncControls()}
+ document.body.classList.add('i310-playing'); /* 底部導航 interval 播放時跳過 */
  var p=null; try{p=v.play()}catch(e){}
  if(p&&p.catch)p.catch(function(){});
- function tick(){
-  if(!valid(seq))return;
-  var vv=el('i310Vid'); if(!vv)return;
-  var t=vv.currentTime||0;
-  while(S.nextCue<SC.length&&t>=SC[S.nextCue].a-0.02){
-   S.i=S.nextCue;S.nextCue++;
-   sceneBelow(); /* 字幕跟時間點換，條片照行唔停 */
-   speakLine(pick(SC[S.i],''),seq,null);
-  }
-  if(vv.ended||(isFinite(vv.duration)&&vv.duration>0&&t>=vv.duration-0.05)){
-   finishVideo(seq);return;
-  }
-  S.raf=requestAnimationFrame(tick);
- }
- S.raf=requestAnimationFrame(tick);
+ onTime(); /* 第一個時間點（0 秒）即刻出字幕講第一句 */
 }
 function watchZone(){
  var z=el('v2zone');if(!z||S.obs||typeof MutationObserver==='undefined')return;
@@ -258,19 +309,19 @@ window.IDIOM310_open=function(i){
  document.body.classList.add('idiom304-on');
  watchZone(); buildPage(); sceneBelow(); loadVid();
 };
-window.IDIOM310_retry=function(){if(LOAD===3){LOAD=0;mountVideo();loadVid()}};
+window.IDIOM310_retry=function(){if(LOAD===3){LOAD=0;READY=false;mountVideo();loadVid()}};
 window.IDIOM310_exit=function(){
  halt(true);S.on=false;
  document.body.classList.remove('idiom304-on');
  try{if(S.idx>=0&&window.CY)CY.detail(S.idx);else if(window.CY)CY.open()}catch(e){}
 };
 window.IDIOM310_toggle=function(){
- if(!S.on||S.quiz||LOAD!==2)return;
- if(S.playing){halt(true);var c=el('i310Controls');if(c)c.innerHTML=controlsHTML()}
+ if(!S.on||S.quiz||LOAD!==2||!READY)return;
+ if(S.playing){halt(true);syncControls()}
  else playScene(!S.started); /* 繼續＝原位照播，唔跳返段頭 */
 };
 window.IDIOM310_replay=function(){
- if(!S.on||LOAD!==2)return; halt(true);
+ if(!S.on||LOAD!==2||!READY)return; halt(true);
  S.i=0;S.quiz=false;S.meaning=false; playScene(true);
 };
 window.IDIOM310_again=function(){window.IDIOM310_replay()};
@@ -293,7 +344,7 @@ window.IDIOM310_ans=function(k,b){
 };
 window.IDIOM310_state=function(){
  var v=el('i310Vid');
- return {i:S.i,playing:S.playing,quiz:S.quiz,started:S.started,load:LOAD,
+ return {i:S.i,playing:S.playing,quiz:S.quiz,started:S.started,load:LOAD,ready:READY,
   voiceDone:S.voiceDone,vidDone:S.vidDone,nextCue:S.nextCue,voiceBusy:S.voiceBusy,meaning:S.meaning,time:v?v.currentTime:null,
   scenes:SC.map(function(s){return [s.a,s.b]})};
 };
