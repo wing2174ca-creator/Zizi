@@ -321,3 +321,136 @@ try{
 }catch(e){}
 render();
 })();
+
+/* ===== v3.18 白頁修復＋兜底（家長反映「今日任務 → 學新字 → 白頁面」） =====
+   根源：V222 今日任務嘅新字掣係 inline onclick="open(i)"。Inline handler 嘅
+   scope chain 係 element → document → window，所以裸 open 唔係 App 嘅
+   window.open，而係 document.open()——一撳即刻清晒成份文件，變白頁。
+   全 App 只有呢一處咁寫（主頁字格用 JS 派 onclick、今日課堂行 V26.openChar、
+   今日一字寫明 window.open），所以其他入口全部正常。index 已改 window.open；
+   呢度再加三層兜底，令舊快取 index 撞新外部檔、存檔爛咗、或者任何一步
+   拋錯，都唔會白頁，永遠有返回：
+   ① V222.plan 包一層：拋錯就刪走今日嗰份 plan 再生成過一次（唔郁歷史記錄），
+      仍然唔得先出兜底頁；畫完將裸 open( 掣改返 window.open(，索引無效嘅掣移除。
+   ② window.open 包一層：索引無效／原函式拋錯／畫完字卡唔見 → 兜底頁。
+   ③ V267.start/next 拋錯或冇頁可見 → 兜底頁；再加輕量 watchdog：
+      所有主頁面都俾隱藏（揀小朋友頁除外）就出兜底頁。 */
+(function(){
+'use strict';
+var IDS=['home','detail','quiz','write','parent','stk','gm','zf','sj','hy','fm','nw','v2zone'];
+function el(id){return document.getElementById(id)}
+function eb318(){try{return (typeof EB!=='undefined')?EB:0}catch(e){return 0}}
+function cmn318(){try{return typeof VM!=='undefined'&&VM==='cmn'}catch(e){return false}}
+function T318(yue,cmn,en){if(eb318()===2)return en;var z=cmn318()?cmn:yue;
+ return eb318()===1?z+' <span style="font-size:12px;font-weight:400;color:var(--acc2)">· '+en+'</span>':z}
+function vis318(e){return !!(e&&!e.classList.contains('hide')&&e.style.display!=='none')}
+function anyVis318(){for(var i=0;i<IDS.length;i++)if(vis318(el(IDS[i])))return true;return false}
+function show318(id){
+ try{if(typeof show==='function')show(id)}catch(e){}
+ if(!vis318(el(id))){ /* show 本身壞咗就自己切換，唔好留白頁 */
+  IDS.forEach(function(x){var e=el(x);if(e)e.classList.toggle('hide',x!==id)});
+  var t=el(id);if(t)t.style.display='';
+ }
+ try{window.scrollTo(0,0)}catch(e){}
+}
+function fallback318(){
+ try{
+  var z=el('v2zone');
+  if(!z){z=document.createElement('div');z.id='v2zone';document.body.appendChild(z)}
+  z.innerHTML='<div class="bar"><button class="btn l" onclick="show(\'home\')">← '
+   +T318('返回','返回','Back')+'</button></div>'
+   +'<div class="story" style="text-align:center"><div style="font-size:48px">🌤️</div>'
+   +'<p style="font-size:18px;font-weight:700">'
+   +T318('呢一頁暫時開唔到，唔緊要！','這一頁暫時打不開，沒關係！','This page could not open just now — no problem!')
+   +'</p><p class="sub">'
+   +T318('撳下面返主頁，或者再試吓今日任務。','按下面回主頁，或者再試一次今天的任務。','Go back home below, or try today’s plan again.')
+   +'</p><p><button class="btn g" onclick="show(\'home\')">🏠 '+T318('返主頁','回主頁','Back home')+'</button> '
+   +(window.V222?'<button class="btn" onclick="V222.plan()">📋 '+T318('今日任務','今天的任務','Today’s plan')+'</button>':'')
+   +'</p></div>';
+  show318('v2zone');
+ }catch(e){}
+}
+window.Z318={fallback:fallback318};
+/* ① 今日任務 */
+function dropTodayPlan318(){
+ try{
+  var ps=V2.getProfiles();if(!ps||!ps.profiles)return;
+  var p=null,i;for(i=0;i<ps.profiles.length;i++)if(ps.profiles[i].id===ps.current)p=ps.profiles[i];
+  p=p||ps.profiles[0];if(!p||!p.d222||!p.d222.days)return;
+  var d=new Date(),k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  if(p.d222.days[k])delete p.d222.days[k].plan; /* 只刪今日 plan，學習歷史唔郁 */
+  try{V2.saveProfiles()}catch(e){}
+ }catch(e){}
+}
+function fixChips318(){
+ try{
+  var z=el('v2zone');if(!z)return;
+  Array.prototype.forEach.call(z.querySelectorAll('button'),function(b){
+   var a=b.getAttribute('onclick')||'';
+   var m=a.match(/^(?:window\.)?open\((-?\d+)\)$/);if(!m)return;
+   var i=+m[1];
+   if(typeof D==='undefined'||!D[i]){if(b.parentNode)b.parentNode.removeChild(b);return}
+   b.setAttribute('onclick','window.open('+i+')'); /* 舊快取 index 嘅裸 open( 都救得返 */
+  });
+ }catch(e){}
+}
+try{
+ if(window.V222&&typeof V222.plan==='function'&&!V222.plan._v318){
+  var _plan318=V222.plan;
+  var _pw318=function(){
+   try{_plan318.apply(this,arguments)}
+   catch(e){
+    dropTodayPlan318();
+    try{_plan318.apply(this,arguments)}catch(e2){fallback318();return}
+   }
+   fixChips318();
+   var z=el('v2zone');
+   if(!vis318(z)||!(z.textContent||'').replace(/\s/g,''))fallback318();
+  };
+  _pw318._v318=true;V222.plan=_pw318;
+ }
+}catch(e){}
+/* ② 字卡 */
+try{
+ if(typeof window.open==='function'&&!window.open._v318){
+  var _open318=window.open;
+  var _ow318=function(i){
+   if(typeof D==='undefined'||typeof i!=='number'||!isFinite(i)||!D[i]){fallback318();return}
+   var r;
+   try{r=_open318.apply(this,arguments)}catch(e){fallback318();return}
+   if(!vis318(el('detail'))){
+    var dc=el('dc');
+    if(dc&&(dc.textContent||'').replace(/\s/g,''))show318('detail');else fallback318();
+   }
+   return r;
+  };
+  _ow318._v318=true;window.open=_ow318;
+ }
+}catch(e){}
+/* ③ 今日課堂＋watchdog */
+try{
+ if(window.V267){
+  ['start','next'].forEach(function(k){
+   var f=V267[k];
+   if(typeof f==='function'&&!f._v318){
+    var w=function(){
+     var r;try{r=f.apply(this,arguments)}catch(e){fallback318();return}
+     if(!anyVis318())fallback318();
+     return r;
+    };
+    w._v318=true;V267[k]=w;
+   }
+  });
+ }
+}catch(e){}
+try{
+ setInterval(function(){
+  try{
+   if(!document.body||document.body.classList.contains('i310-playing'))return;
+   var st=el('v2start');
+   if(st&&st.style.display!=='none')return; /* 揀小朋友頁開緊，唔好插手 */
+   if(!anyVis318())fallback318();
+  }catch(e){}
+ },700);
+}catch(e){}
+})();
