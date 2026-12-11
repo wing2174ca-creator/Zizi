@@ -1,12 +1,15 @@
-/* 《字字有故事》v3.04 成語動畫故事「對牛彈琴」／v3.05 連續播放／v3.06 分層真動畫— 外部模組
-   分層原創圖（idiom-anim304.json 懶載入）：背景／雲／雀／蝴蝶／音樂家／牛／前景花草，
-   行入場、撥弦、食草咀嚼甩尾、驚訝轉攰、音符飛、日落；純 CSS 格動畫（暫停即凍結、冇 interval）＋
-   撳播放一次成段自動行：旁白經中央朗讀 say()（粵語 zh-HK／國語書面語 zh-TW；
-   EB=2 英文），每幕等 TTS onend 先短停頓轉下一幕；onend 唔嚟就用按字數計、
-   留足餘量嘅看門狗推進，唔卡死亦唔搶住未講完嘅旁白跳幕。播完先出理解題
-   （中央星星 +1，每日每題一次，封頂照玩唔燒旗標）。暫停／由頭播；離開停聲停計時。
-   字幕＝CY_DATA 對牛彈琴 story/storyW 原文分段；意思＝explain/explainW。
-   旁白全程冇「數」字，避 TTS 誤讀。sw.js 一齊快取，離線照有。 */
+/* 《字字有故事》v3.04 成語動畫故事「對牛彈琴」／v3.07 JS 連續時間軸 — 外部模組
+   v3.06 教訓：真機上 CSS cqw keyframe 移動冇生效／被重啟（音樂家卡左邊緣原地踏步），
+   加每幕 innerHTML 重建舞台令轉幕跳接、旁白短句一講完就跳幕。v3.07 改為：
+   ①同一場景 DOM 只建一次，所有圖層／姿勢齊，opacity 控制姿勢，轉段只更新字幕／圓點；
+   ②JS requestAnimationFrame 逐格 set style（left/top/bottom % ＋ transform，冇 cqw、冇 CSS 動畫）；
+   ③推進閘門＝旁白 onend（或看門狗）同該段最短動作時間兩樣都完先去下一段；
+   旁白短就等動作做完，旁白長就停喺完成狀態繼續細動作（彈琴／食草循環，行路唔重覆）。
+   雲／蝴蝶／落葉用全域時鐘，轉段唔重置；雀飛入樹之後全程留喺樹。
+   分層原創圖 idiom-anim304.json 懶載入。旁白經中央朗讀 say()（粵 zh-HK／國 zh-TW；EB=2 英文），
+   onend 唔嚟就用按字數計、留足餘量嘅看門狗。播完先出理解題（日落完成狀態，
+   中央星星 +1，每日每題一次，封頂照玩唔燒旗標）。暫停凍結／繼續該段由頭讀／由頭播；
+   離開停 rAF、停聲、停計時。字幕／意思照 CY_DATA 原文；旁白冇「數」字，避 TTS 誤讀。 */
 (function(){
 'use strict';
 var SC=[
@@ -31,8 +34,9 @@ var QUIZ=[
  {y:'佢瞓著咗',w:'它睡著了',e:'It fell asleep'},
  {y:'佢走咗去第二度',w:'它走到別的地方去了',e:'It walked away somewhere else'}
 ];
-var S={run:0,i:0,quiz:false,idx:-1,on:false,answered:false,playing:false,started:false,seq:0,t1:0,t2:0,obs:null};
-var IMG=null,LOAD=0;
+var S={run:0,i:0,quiz:false,idx:-1,on:false,answered:false,playing:false,started:false,seq:0,t1:0,t2:0,obs:null,
+ raf:0,t0:0,gStart:0,frozen:null,voiceDone:false,voiceT:null,playEpoch:null,grazeEpoch:null,lastState:null};
+var IMG=null,LOAD=0,EL={};
 function el(id){return document.getElementById(id)}
 function eb(){try{return (typeof EB!=='undefined')?EB:0}catch(e){return 0}}
 function cmn(){try{return typeof VM!=='undefined'&&VM==='cmn'}catch(e){return false}}
@@ -51,7 +55,8 @@ function loadImg(){
   fetch('idiom-anim304.json')
    .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
    .then(function(j){LOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j)){IMG=j;
-     if(S.on&&!S.answered){if(S.quiz)renderQuiz();else render()}}})
+     if(S.on&&el('i304Stage')&&!EL.bg){buildStage();
+      if(S.lastState)applyState(S.lastState);else showPoster()}}})
    .catch(function(){LOAD=2;IMG=null});
  }catch(e){LOAD=2}
 }
@@ -64,7 +69,7 @@ function sceneText(sc){
  if(sc.my)t+=(eb()===2?' ':(cmn()?'意思：':'意思係：'))+pick(sc,'m');
  return t;
 }
-/* normal＝鏡頭動作長度（跟旁白縮短）；watch＝onend 唔嚟先用嘅看門狗，
+/* normal＝冇 TTS 時嘅閱讀時間；watch＝onend 唔嚟先用嘅看門狗，
    特登計得寬鬆（連引擎冷啟動／SPK272 重試都包得住），唔會旁白未講完就跳。 */
 function timing(t){
  if(eb()===2){
@@ -74,51 +79,6 @@ function timing(t){
  var c=(t.match(/[\u3400-\u9fff]/g)||[]).length;
  var q=(t.match(/[，。？！；：、]/g)||[]).length;
  return {normal:700+c*300+q*250,watch:3000+c*500+q*400};
-}
-function clearTimers(){if(S.t1)clearTimeout(S.t1);if(S.t2)clearTimeout(S.t2);S.t1=S.t2=0}
-function stopPlayback(){S.seq++;S.playing=false;clearTimers();stopSay()}
-function valid(seq){return S.on&&S.playing&&!S.quiz&&seq===S.seq&&!!el('i304Stage')}
-function playScene(){
- S.playing=true;S.started=true;clearTimers();
- var seq=++S.seq,sc=SC[S.i],t=sceneText(sc),tm=timing(t),done=false;
- render();
- function finish(){
-  if(done||!valid(seq))return; done=true; clearTimers();
-  S.t2=setTimeout(function(){
-   if(!valid(seq))return;
-   if(S.i<SC.length-1){S.i++;playScene()}else renderQuiz();
-  },400); /* 幕與幕之間短停頓 */
- }
- var before=null; try{before=window.SPK272?SPK272.last:null}catch(e){}
- try{
-  if(eb()===2){if(typeof spk==='function')spk(t,'en')}
-  else if(typeof say==='function')say(t); /* say() 跟 VM：粵 zh-HK／國 zh-TW，經 SPK272 */
- }catch(e){}
- var u=null; try{u=window.SPK272?SPK272.last:null}catch(e){}
- if(u&&u!==before){
-  /* 包住中央朗讀嗰句嘅 onend（SPK272 之後先包／重試複製 onend，兩種次序都接得住） */
-  var oe=u.onend;
-  u.onend=function(ev){try{if(oe)oe.call(this,ev)}catch(e){}finish()};
-  S.t1=setTimeout(finish,tm.watch);
- }else{
-  /* 部機冇 TTS／朗讀開唔到：按正常閱讀時間行落去，唔好乾等看門狗 */
-  S.t1=setTimeout(finish,tm.normal);
- }
-}
-function pausePlay(){
- stopPlayback();
- var st=el('i304Stage');if(st)st.classList.add('i304-paused');
- var c=el('i304Controls');if(c)c.innerHTML=controlsHTML();
-}
-/* 離開頁面（畫面俾人換走／收埋）即刻停聲停計時，唔靠返回掣一個入口 */
-function watchZone(){
- var z=el('v2zone');if(!z||S.obs||typeof MutationObserver==='undefined')return;
- S.obs=new MutationObserver(function(){
-  if(S.on&&(!el('i304Stage')||z.classList.contains('hide'))){
-   stopPlayback();S.on=false;document.body.classList.remove('idiom304-on');
-  }
- });
- S.obs.observe(z,{childList:true,attributes:true,attributeFilter:['class']});
 }
 function earn(tk){
  try{
@@ -134,102 +94,206 @@ function earn(tk){
   return false;
  }catch(e){return false}
 }
-/* ---- v3.06 分層舞台：全部位置用 %／cqw，電話一屏等比縮放 ---- */
-function lay(id,cls,style){var u=imgUrl(id);
- return u?'<img class="i306 '+cls+'" alt="" src="'+u+'"'+(style?' style="'+style+'"':'')+'>':''}
-/* 兩格交替：底格同面格同步開關（透明圖唔會疊影）；n＝次數（行路行完停返底格） */
-function frames(a,b,dur,n){
- var st='animation-duration:'+dur+'s'+(n?';animation-iteration-count:'+n:'');
- return lay(a,'i306-f i306-flip1',st)+lay(b,'i306-f i306-flip2',st);
-}
-function actor(cls,inner,body){
- return '<div class="i306 '+cls+'"><div class="i306-in'+(inner?' '+inner:'')+'">'+body+'</div></div>';
-}
-function notesHTML(list){
- return list.map(function(n,k){
-  return '<span class="i306-note" style="left:'+n[0]+'%;top:'+n[1]+'%;color:'+n[2]
-   +';font-size:'+n[3]+'px;font-size:'+(n[3]/5).toFixed(1)+'cqw;animation-delay:'+(k*0.55)+'s'
-   +';--mx:'+n[4]+'cqw;--my:'+n[5]+'cqw;--ex:'+n[6]+'cqw;--ey:'+n[7]+'cqw">'+n[8]+'</span>'}).join('');
-}
-function leavesHTML(n){
- var h='',p=[[76,16],[86,10],[68,22],[92,20],[80,6]];
- for(var k=0;k<n;k++)h+='<span class="i306-leaf" style="left:'+p[k][0]+'%;top:'+p[k][1]
-  +'%;animation-delay:'+(k*1.3)+'s;animation-duration:'+(4.6+k*0.7)+'s"></span>';
- return h;
-}
-function sweatHTML(){
- var h='',p=[[16.5,50],[27.5,48],[21,45]];
- for(var k=0;k<3;k++)h+='<span class="i306-sweat" style="left:'+p[k][0]+'%;top:'+p[k][1]
-  +'%;animation-delay:'+(1.1+k*0.45)+'s"></span>';
- return h;
-}
-/* 音符由琴身（約 33%,66%）弧線飛向牛頭；第3幕飛到半路就散 */
-var NOTES2=[[33,64,'#e8833a',30,9,-13,19,-9,'♪'],[30,68,'#4c9a4c',24,8,-8,17,-3,'♫'],
+/* ================= v3.07 連續時間軸（純函數，DOM 同驗證共用同一套數字） =================
+   座標：x/w＝舞台闊 %；y＝舞台高 %（top）；mus/cow 嘅 b＝bottom %。t＝該段秒數，g＝全域秒數。
+   ctx.playT／grazeT＝彈琴／食草已進行秒數（真播放入實數，跨段循環唔跳格；
+   冇傳就按最短時間推算，方便模擬）。ctx.reduced＝減少動態，直接各段完成狀態。 */
+var MIN=[3.0,3.8,3.6,3.2,6.0]; /* 每段最短動作時間（秒） */
+var NOTES=[[33,64,'#e8833a',30,9,-13,19,-9,'♪'],[30,68,'#4c9a4c',24,8,-8,17,-3,'♫'],
  [36,62,'#3a7bd5',27,7,-16,15,-13,'♩'],[32,66,'#d55a8a',22,10,-10,20,-6,'♪'],
  [35,63,'#8a5fc0',26,8,-14,18,-11,'♫']];
-var NOTES3=[[33,64,'#e8833a',25,6,-10,11,-6,'♪'],[31,67,'#4c9a4c',20,5,-7,10,-2,'♫'],
- [35,63,'#3a7bd5',22,6,-12,12,-9,'♩']];
-function worldHTML(i,live){
- var h=lay('bg','i306-bg');
- if(i===4)h+='<div class="i306-sun'+(live?' i306-sundown':'')+'"></div>';
- h+=lay('cloud','i306-cloud'+(live?' i306-drift':''));
- h+=lay('cloud','i306-cloud2'+(live?' i306-drift2':''));
- /* 雀：第1幕飛入場、第2-4幕企樹枝聽、第5幕飛返樹 */
- if(live&&(i===0||i===4))
-  h+=actor('i306-bird '+(i===0?'i306-fly1':'i306-fly5'),'',frames('bird1','bird2',0.5));
- else if(i===0)h+=actor('i306-bird i306-birdsky','',lay('bird1','i306-f'));
- else h+=actor('i306-bird i306-perch',live?(i===1?'i306-nod':'i306-tilt'):'',lay('bird2','i306-f'));
- /* 牛：第1-2幕抬頭望，之後低頭食草咀嚼甩尾 */
- h+=actor('i306-cow',live?'i306-breathe':'',
-   i<2?lay('cow_up','i306-f')
-      :(live?frames('cow_graze1','cow_graze2',1.15):lay('cow_graze1','i306-f')));
- /* 音樂家 */
- if(i===0)h+=actor('i306-mus'+(live?' i306-walkin':''),live?'i306-bob':'',
-   live?frames('mus_walk1','mus_walk2',0.46,6):lay('mus_walk1','i306-f'));
- else if(i<3)h+=actor('i306-mus',live?'i306-sway':'',
-   live?frames('mus_play1','mus_play2',0.85):lay('mus_play1','i306-f'));
- else if(i===3&&live)h+=actor('i306-mus','',
-   lay('mus_surprise','i306-f i306-swap1')+lay('mus_tired','i306-f i306-swap2'));
- else h+=actor('i306-mus',live?'i306-slump':'',lay('mus_tired','i306-f'));
- if(live){
-  if(i===1)h+=notesHTML(NOTES2);
-  if(i===2)h+=notesHTML(NOTES3);
-  if(i===3)h+='<span class="i306-bang">!</span>'+sweatHTML()
-    +'<span class="i306-note i306-droop" style="left:36%;top:58%;color:#9a8f7a;font-size:24px;font-size:4.8cqw">♪</span>';
-  if(i===0||i===2||i===4)h+=leavesHTML(i===4?5:4);
+var LEAF0=[[76,16],[86,10],[68,22],[92,20],[80,6]];
+var SWEAT0=[[16.5,50],[27.5,48],[21,45]];
+function cl(v,a,b){return v<a?a:(v>b?b:v)}
+function lp(a,b,p){return a+(b-a)*p}
+function sm(p){p=cl(p,0,1);return p*p*(3-2*p)} /* ease-in-out */
+function s01(t,a,b){return sm((t-a)/(b-a))}     /* t 由 a 到 b 平滑 0→1 */
+function stateAt(seg,t,g,ctx){
+ ctx=ctx||{};
+ if(ctx.reduced){t=MIN[seg];g=[3,6.8,10.4,13.6,19.6][seg];ctx={reduced:1}}
+ var playT=(ctx.playT!=null)?ctx.playT:(seg===1?t-0.7:(seg===2?3.1+t:(seg===3?6.7+t:0)));
+ var grazeT=(ctx.grazeT!=null)?ctx.grazeT:(seg===2?t:(seg===3?3.6+t:(seg===4?6.8+t:0)));
+ var st={seg:seg,t:t,g:g,
+  mus:{x:7,b:7,rot:0,op:{mus_walk1:0,mus_walk2:0,mus_play1:0,mus_play2:0,mus_surprise:0,mus_tired:0}},
+  cow:{x:53.5,b:7,scaleY:1+0.012*(0.5-0.5*Math.cos(g*2*Math.PI/2.4)),
+       op:{cow_up:0,cow_graze1:0,cow_graze2:0}},
+  bird:{x:65,y:13,w:11,rot:Math.sin(g*2*Math.PI/2.2)*5,op:{bird1:0,bird2:1}},
+  clouds:[5*(0.5-0.5*Math.cos(g*2*Math.PI/24)),42-4*(0.5-0.5*Math.cos(g*2*Math.PI/30))],
+  bfly:{x:43.5+4.5*Math.sin(g*2*Math.PI/7),y:53+5.5*Math.sin(g*2*Math.PI/3.5+1),
+        op:{butterfly1:0,butterfly2:0}},
+  notes:[],leaves:[],sweat:[],
+  droop:{x:36,y:58,op:0,rot:0},bang:{op:0,scale:1},
+  sun:{y:15,op:0},warm:0,sunset:0,fgSkew:Math.sin(g*2*Math.PI/5.2)*0.7};
+ st.bfly.op[Math.floor(g/0.19)%2?'butterfly2':'butterfly1']=1;
+ var playFrame=(Math.floor(Math.max(playT,0)/0.425)%2)?'mus_play2':'mus_play1';
+ var sway=Math.sin(Math.max(playT,0)*2*Math.PI/0.85)*1.3;
+ var grazeFrame=(Math.floor(Math.max(grazeT,0)/0.75)%2)?'cow_graze2':'cow_graze1';
+ /* ---- 音樂家 ---- */
+ if(seg===0){
+  var p=sm(t/2.2); /* 約2.2秒由場外行入一次，ease-in-out，到位停定 */
+  st.mus.x=lp(-35,7,p);
+  if(t<2.2){ /* 腳步格跟行咗嘅距離交替（10 步），步速同移動夾；到位企好唔踏步 */
+   st.mus.op[Math.floor(p*10)%2?'mus_walk2':'mus_walk1']=1;
+   st.mus.b=7+Math.abs(Math.sin(p*Math.PI*10))*1.0;
+  }else st.mus.op.mus_walk1=1;
+ }else if(seg===1){
+  var q=s01(t,0.12,0.7); /* 頭0.7秒蹲低過渡：下沉＋淡入淡出坐低 */
+  st.mus.op.mus_walk1=1-q; st.mus.op[playFrame]=q;
+  st.mus.b=7-2.6*Math.sin(cl(t/0.7,0,1)*Math.PI);
+  st.mus.rot=sway*q;
+ }else if(seg===2){
+  st.mus.op[playFrame]=1; st.mus.rot=sway; /* 位置唔郁，繼續彈 */
+ }else if(seg===3){
+  var a=s01(t,0,0.35),b=s01(t,1.2,1.7); /* 彈琴→驚訝→攰，全部淡入淡出 */
+  st.mus.op[playFrame]=1-a; st.mus.op.mus_surprise=a*(1-b); st.mus.op.mus_tired=b;
+  st.mus.rot=sway*(1-a)+(1.5+Math.sin(g*2*Math.PI/3.6))*b;
+ }else{
+  st.mus.op.mus_tired=1; st.mus.rot=1.5+Math.sin(g*2*Math.PI/3.6);
  }
- /* 蝴蝶：花間拍翼兜圈 */
- h+=actor('i306-bfly i306-bfly'+i+(live?' i306-flutter':'') ,'',
-   live?frames('butterfly1','butterfly2',0.38):lay('butterfly1','i306-f'));
- if(i===3)h+='<div class="i306-warm3"></div>';
- if(i===4)h+='<div class="i306-sunset'+(live?' i306-sunsetin':'')+'"></div>';
- h+=lay('foreground','i306-fg'+(live?' i306-grass':''));
- return h;
+ /* ---- 牛 ---- */
+ if(seg<2)st.cow.op.cow_up=1;
+ else if(seg===2){var c=s01(t,0,0.6);st.cow.op.cow_up=1-c;st.cow.op[grazeFrame]=c}
+ else st.cow.op[grazeFrame]=1;
+ /* ---- 雀：段0飛入樹枝，之後全程留喺樹 ---- */
+ if(seg===0&&t<2.4){
+  var fp=sm(t/2.4);
+  st.bird.x=lp(-13,65,fp); st.bird.y=lp(14,13,fp)-Math.sin(fp*Math.PI)*7;
+  st.bird.w=lp(13,11,fp); st.bird.rot=Math.sin(fp*Math.PI*2)*4;
+  st.bird.op={bird1:0,bird2:0};
+  st.bird.op[Math.floor(t/0.22)%2?'bird2':'bird1']=1;
+ }
+ /* ---- 音符：段1由琴飛向牛；段2半路散；段3頭0.4秒散走 ---- */
+ var nf=1,na=0;
+ if(seg===1)na=1;
+ else if(seg===2){nf=lp(1,0.55,s01(t,0,0.6));na=lp(1,0.8,s01(t,0,0.6))}
+ else if(seg===3){nf=0.55;na=1-s01(t,0,0.4)}
+ NOTES.forEach(function(n,k){
+  var o={x:n[0],y:n[1],op:0,rot:-10,scale:n[3]/30,ch:n[8],color:n[2]},lt=playT-k*0.55;
+  if(na>0&&lt>=0&&!ctx.reduced){
+   var u=(lt%2.9)/2.9,pp=sm(u);
+   var cx=n[0]+n[4]*nf,cy=n[1]+n[5]*4/3*nf,ex=n[0]+n[6]*nf,ey=n[1]+n[7]*4/3*nf;
+   o.x=(1-pp)*(1-pp)*n[0]+2*(1-pp)*pp*cx+pp*pp*ex;
+   o.y=(1-pp)*(1-pp)*n[1]+2*(1-pp)*pp*cy+pp*pp*ey;
+   o.op=na*cl(u/0.12,0,1)*cl((1-u)/0.18,0,1);
+   o.rot=lp(-10,-6,pp)+Math.sin(pp*Math.PI)*19;
+   o.scale=(n[3]/30)*(0.7+0.38*Math.sin(cl(u,0,1)*Math.PI));
+  }
+  st.notes.push(o);
+ });
+ /* ---- 段3：感嘆、垂下音符、汗 ---- */
+ if(seg===3&&!ctx.reduced){
+  if(t>0.05&&t<1.25){st.bang.op=cl((t-0.05)/0.12,0,1)*cl((1.25-t)/0.25,0,1);
+   st.bang.scale=lp(0.5,1.15,s01(t,0.05,0.3))-0.15*s01(t,0.3,0.55)}
+  var du=cl((t-0.2)/1.6,0,1);
+  if(t>0.2&&t<1.8)st.droop={x:36+3*du,y:58+17*du*du,
+   op:0.9*cl(du/0.15,0,1)*cl((1-du)/0.25,0,1),rot:38*du};
+ }
+ SWEAT0.forEach(function(s,k){
+  var o={x:s[0],y:s[1],op:0};
+  if(seg===3&&t>1.5&&!ctx.reduced){
+   var u=(((t-1.5-k*0.4)%1.15)+1.15)%1.15/1.15;
+   if(t-1.5-k*0.4>=0){o.x=s[0]+3*u;o.y=s[1]+7*u;o.op=Math.sin(u*Math.PI)*s01(t,1.5,1.9)}
+  }
+  st.sweat.push(o);
+ });
+ /* ---- 落葉（全域時鐘，轉段唔重置） ---- */
+ LEAF0.forEach(function(s,k){
+  var dur=5.5+k*0.7,u=((g+k*1.7)%dur)/dur;
+  st.leaves.push({x:s[0]-9*u+Math.sin(u*9+k)*1.5,y:s[1]+42*u,
+   op:ctx.reduced?0:0.9*cl(u/0.12,0,1)*cl((1-u)/0.15,0,1),rot:lp(-20,120,u)});
+ });
+ /* ---- 天色 ---- */
+ if(seg===3)st.warm=s01(t,0,1.2);
+ if(seg===4){var sp=s01(t,0,5);
+  st.warm=1-s01(t,0,3); st.sunset=sp;
+  st.sun={y:lp(15,35,sp),op:s01(t,0,1)}}
+ return st;
 }
-function stageHTML(sc,animate,idx){
- var i=(typeof idx==='number')?idx:S.i, live=!!(animate&&S.playing);
- var has=!!imgUrl('bg');
- return '<div class="i304-stage'+(S.quiz?' i304-quizstage':'')+(animate&&!S.playing?' i304-paused':'')
-  +'" id="i304Stage">'
-  +(has?'<div class="i306-world">'+worldHTML(i,live)+'</div>'
-       :'<div id="i304Miss" style="display:flex"><div class="i306-load">♪</div></div>')
-  +'</div>';
+function reducedMotion(){
+ try{return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
+ catch(e){return false}
 }
+/* ================= 舞台：只建一次，之後淨係改 style ================= */
+function lay(id,cls){var u=imgUrl(id);
+ return u?'<img class="i306 '+cls+'" data-l="'+id+'" alt="" src="'+u+'">':''}
+function pose(id){var u=imgUrl(id);
+ return u?'<img class="i306-f" data-l="'+id+'" alt="" src="'+u+'" style="opacity:0">':''}
+function buildStage(){
+ var st=el('i304Stage'); if(!st)return; EL={};
+ if(!imgUrl('bg')){
+  st.innerHTML='<div id="i304Miss" style="display:flex"><div class="i306-load">♪</div></div>';return;
+ }
+ var h='<div class="i306-world">'+lay('bg','i306-bg')
+  +'<div class="i306-sun" data-l="sun" style="opacity:0"></div>'
+  +lay('cloud','i306-cloud').replace('data-l="cloud"','data-l="cloud1"')
+  +lay('cloud','i306-cloud2').replace('data-l="cloud"','data-l="cloud2"')
+  +'<div class="i306 i306-bird" data-l="bird">'+pose('bird1')+pose('bird2')+'</div>'
+  +'<div class="i306 i306-cow" data-l="cow">'+pose('cow_up')+pose('cow_graze1')+pose('cow_graze2')+'</div>'
+  +'<div class="i306 i306-mus" data-l="mus">'
+  +['mus_walk1','mus_walk2','mus_play1','mus_play2','mus_surprise','mus_tired'].map(pose).join('')+'</div>';
+ NOTES.forEach(function(n,k){
+  h+='<span class="i306-note" data-l="note'+k+'" style="color:'+n[2]+';opacity:0">'+n[8]+'</span>'});
+ h+='<span class="i306-note" data-l="droop" style="color:#9a8f7a;opacity:0">♪</span>'
+  +'<span class="i306-bang" data-l="bang" style="opacity:0">!</span>';
+ SWEAT0.forEach(function(s,k){h+='<span class="i306-sweat" data-l="sweat'+k+'" style="opacity:0"></span>'});
+ LEAF0.forEach(function(s,k){h+='<span class="i306-leaf" data-l="leaf'+k+'" style="opacity:0"></span>'});
+ h+='<div class="i306 i306-bfly" data-l="bfly">'+pose('butterfly1')+pose('butterfly2')+'</div>'
+  +'<div class="i306-warm3" data-l="warm" style="opacity:0"></div>'
+  +'<div class="i306-sunset" data-l="sunset" style="opacity:0"></div>'
+  +lay('foreground','i306-fg')+'</div>';
+ st.innerHTML=h;
+ var all=st.querySelectorAll('[data-l]');
+ for(var j=0;j<all.length;j++)EL[all[j].getAttribute('data-l')]=all[j];
+}
+function pct(v){return v.toFixed(3)+'%'}
+function setOp(map){for(var k in map)if(EL[k])EL[k].style.opacity=map[k].toFixed(3)}
+function applyState(st){
+ S.lastState=st; if(!EL.bg)return;
+ if(EL.mus){EL.mus.style.left=pct(st.mus.x);EL.mus.style.bottom=pct(st.mus.b);
+  EL.mus.style.transform='rotate('+st.mus.rot.toFixed(2)+'deg)'}
+ if(EL.cow){EL.cow.style.left=pct(st.cow.x);EL.cow.style.bottom=pct(st.cow.b);
+  EL.cow.style.transform='scaleY('+st.cow.scaleY.toFixed(4)+')'}
+ if(EL.bird){EL.bird.style.left=pct(st.bird.x);EL.bird.style.top=pct(st.bird.y);
+  EL.bird.style.width=pct(st.bird.w);
+  EL.bird.style.transform='rotate('+st.bird.rot.toFixed(2)+'deg)'}
+ if(EL.cloud1)EL.cloud1.style.left=pct(st.clouds[0]);
+ if(EL.cloud2)EL.cloud2.style.left=pct(st.clouds[1]);
+ if(EL.bfly){EL.bfly.style.left=pct(st.bfly.x);EL.bfly.style.top=pct(st.bfly.y)}
+ setOp(st.mus.op);setOp(st.cow.op);setOp(st.bird.op);setOp(st.bfly.op);
+ st.notes.forEach(function(n,k){var e=EL['note'+k];if(!e)return;
+  e.style.left=pct(n.x);e.style.top=pct(n.y);e.style.opacity=n.op.toFixed(3);
+  e.style.transform='rotate('+n.rot.toFixed(1)+'deg) scale('+n.scale.toFixed(3)+')'});
+ if(EL.droop){EL.droop.style.left=pct(st.droop.x);EL.droop.style.top=pct(st.droop.y);
+  EL.droop.style.opacity=st.droop.op.toFixed(3);
+  EL.droop.style.transform='rotate('+st.droop.rot.toFixed(1)+'deg)'}
+ if(EL.bang){EL.bang.style.opacity=st.bang.op.toFixed(3);
+  EL.bang.style.transform='scale('+st.bang.scale.toFixed(3)+')'}
+ st.sweat.forEach(function(s,k){var e=EL['sweat'+k];if(!e)return;
+  e.style.left=pct(s.x);e.style.top=pct(s.y);e.style.opacity=s.op.toFixed(3)});
+ st.leaves.forEach(function(s,k){var e=EL['leaf'+k];if(!e)return;
+  e.style.left=pct(s.x);e.style.top=pct(s.y);e.style.opacity=s.op.toFixed(3);
+  e.style.transform='rotate('+s.rot.toFixed(1)+'deg)'});
+ if(EL.sun){EL.sun.style.top=pct(st.sun.y);EL.sun.style.opacity=st.sun.op.toFixed(3)}
+ if(EL.warm)EL.warm.style.opacity=st.warm.toFixed(3);
+ if(EL.sunset)EL.sunset.style.opacity=st.sunset.toFixed(3);
+ if(EL.foreground)EL.foreground.style.transform='skewX('+st.fgSkew.toFixed(2)+'deg)';
+}
+function ctxFor(g){
+ return {reduced:reducedMotion(),
+  playT:(S.playEpoch==null)?null:g-S.playEpoch,
+  grazeT:(S.grazeEpoch==null)?null:g-S.grazeEpoch};
+}
+function showPoster(){ /* 未撳播放：音樂家企定海報；撳播放先由場外行入 */
+ S.frozen={t:MIN[0],g:MIN[0]};
+ applyState(stateAt(0,MIN[0],MIN[0],{reduced:reducedMotion()}));
+}
+/* ================= 頁面骨架（舞台以外先可以重寫） ================= */
 function dotsHTML(){
  var h='<div class="i304-dots">';
  SC.forEach(function(_,k){h+='<span class="i304-dot'+(!S.quiz&&k===S.i?' on':'')+'"></span>'});
  h+='<span class="i304-step">'+(S.quiz?T('理解題','Question')
    :T('第 '+(S.i+1)+' 幕／共 '+SC.length+' 幕','Scene '+(S.i+1)+' of '+SC.length))+'</span></div>';
  return h;
-}
-function chrome(body){
- var z=el('v2zone');if(!z)return;
- try{show('v2zone')}catch(e){}
- z.innerHTML='<div class="bar"><button class="btn l" onclick="IDIOM304_exit()">← '
-  +T('返回成語','Back to idiom')+'</button><span class="sub">🎬 '
-  +T('對牛彈琴 · 動畫故事','Playing music to an ox · Animated story')+'</span></div>'
-  +'<div class="i304-wrap">'+body+'</div>';
- try{window.scrollTo(0,0)}catch(e){}
 }
 function controlsHTML(){
  return '<div class="i304-row">'
@@ -238,34 +302,127 @@ function controlsHTML(){
     :'▶ '+(S.started?T('繼續播放','Keep playing'):T('播放成段故事','Play the story')))+'</button>'
   +'<button class="i304-btn" style="flex:1" onclick="IDIOM304_replay()">↻ '+T('由頭播','Start over')+'</button></div>';
 }
-function render(){
- var sc=SC[S.i]; S.quiz=false;
- var h=dotsHTML()+stageHTML(sc,true)
-  +'<div class="i304-cap"><p class="i304-sub">'+esc(pick(sc,''))+'</p>'
-  +(sc.my?'<p class="i304-mean"><b>💡 '+T('意思：','Meaning: ')+'</b>'+esc(pick(sc,'m'))+'</p>':'')
-  +'</div><div id="i304Controls">'+controlsHTML()+'</div>';
- chrome(h);
+function updateBar(){
+ var b=el('i304Back'),t=el('i304Title');
+ if(b)b.innerHTML='← '+T('返回成語','Back to idiom');
+ if(t)t.innerHTML='🎬 '+T('對牛彈琴 · 動畫故事','Playing music to an ox · Animated story');
 }
-function renderQuiz(){
- stopPlayback();S.quiz=true;S.answered=false;
- var h=dotsHTML()+stageHTML(SC[4],false,4)
-  +'<p class="i304-q">🤔 '+esc(eb()===2?'Why did the ox ignore the musician?'
+function buildPage(){
+ var z=el('v2zone');if(!z)return;
+ try{show('v2zone')}catch(e){}
+ z.innerHTML='<div class="bar"><button class="btn l" id="i304Back" onclick="IDIOM304_exit()"></button>'
+  +'<span class="sub" id="i304Title"></span></div>'
+  +'<div class="i304-wrap"><div id="i304Dots"></div><div class="i304-stage" id="i304Stage"></div>'
+  +'<div id="i304Below"></div></div>';
+ updateBar(); buildStage();
+ try{window.scrollTo(0,0)}catch(e){}
+}
+function sceneBelow(){
+ var d=el('i304Dots'),b=el('i304Below'),sc=SC[S.i]; if(!b)return;
+ if(d)d.innerHTML=dotsHTML();
+ b.innerHTML='<div class="i304-cap"><p class="i304-sub">'+esc(pick(sc,''))+'</p>'
+  +(sc.my?'<p class="i304-mean"><b>💡 '+T('意思：','Meaning: ')+'</b>'+esc(pick(sc,'m'))+'</p>':'')
+  +'</div><div id="i304Controls" style="margin-top:8px">'+controlsHTML()+'</div>';
+}
+function quizBelow(){
+ var d=el('i304Dots'),b=el('i304Below'); if(!b)return;
+ if(d)d.innerHTML=dotsHTML();
+ b.innerHTML='<p class="i304-q">🤔 '+esc(eb()===2?'Why did the ox ignore the musician?'
       :(cmn()?'那頭牛為什麼沒有理音樂家？':'隻牛點解冇理音樂家？'))+'</p>'
-  +'<div id="i304Opts" style="display:flex;flex-direction:column;gap:8px">'
+  +'<div id="i304Opts" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">'
   +QUIZ.map(function(o,k){
      return '<button class="i304-btn i304-opt" onclick="IDIOM304_ans('+k+',this)">'
       +esc(eb()===2?o.e:(cmn()?o.w:o.y))+'</button>'}).join('')
   +'</div><p id="i304Feed" class="i304-feed"></p>'
   +'<button class="i304-btn i304-go" style="width:100%" onclick="IDIOM304_again()">↻ '+T('再睇一次','Watch again')+'</button>';
- chrome(h);
+}
+/* ================= 播放／推進閘門 ================= */
+function nowMs(){return (window.performance&&performance.now)?performance.now():Date.now()}
+function clearTimers(){if(S.t1)clearTimeout(S.t1);if(S.t2)clearTimeout(S.t2);S.t1=S.t2=0}
+function curTG(){
+ if(S.playing){var t=(nowMs()-S.t0)/1000;return {t:t,g:S.gStart+t}}
+ return S.frozen||{t:0,g:0};
+}
+function halt(say){
+ if(S.playing)S.frozen=curTG(); /* 凍結喺當下畫面 */
+ S.seq++;S.playing=false;clearTimers();
+ if(S.raf){try{cancelAnimationFrame(S.raf)}catch(e){}S.raf=0}
+ if(say)stopSay();
+}
+function stopPlayback(){halt(true)}
+function valid(seq){return S.on&&S.playing&&!S.quiz&&seq===S.seq&&!!el('i304Stage')}
+function finishQuiz(t,g){
+ halt(false); /* 旁白已講完；舞台留喺段4日落完成狀態，唔跳返日頭 */
+ S.frozen={t:t,g:g}; S.quiz=true; S.answered=false;
+ applyState(stateAt(4,Math.max(t,MIN[4]),g,ctxFor(g)));
+ quizBelow();
+}
+function playScene(gStart){
+ if(gStart==null)gStart=(S.started&&S.frozen)?S.frozen.g:0;
+ S.playing=true;S.started=true;S.quiz=false;clearTimers();
+ if(S.raf){try{cancelAnimationFrame(S.raf)}catch(e){}S.raf=0}
+ var seq=++S.seq,sc=SC[S.i],txt=sceneText(sc),tm=timing(txt);
+ S.t0=nowMs(); S.gStart=gStart; S.voiceDone=false; S.voiceT=null;
+ if(S.i===1)S.playEpoch=gStart+0.7;
+ if(S.i===2){if(S.playEpoch==null)S.playEpoch=gStart;S.grazeEpoch=gStart}
+ if(S.i>=3&&S.grazeEpoch==null)S.grazeEpoch=gStart-(S.i===3?3.6:6.8);
+ sceneBelow(); /* 淨係字幕／圓點／掣，舞台 DOM 唔郁 */
+ applyState(stateAt(S.i,0,gStart,ctxFor(gStart)));
+ function voiceEnd(){
+  if(S.voiceDone||!valid(seq))return;
+  S.voiceDone=true; S.voiceT=curTG().t; clearTimers();
+ }
+ var before=null; try{before=window.SPK272?SPK272.last:null}catch(e){}
+ try{
+  if(eb()===2){if(typeof spk==='function')spk(txt,'en')}
+  else if(typeof say==='function')say(txt); /* say() 跟 VM：粵 zh-HK／國 zh-TW，經 SPK272 */
+ }catch(e){}
+ var u=null; try{u=window.SPK272?SPK272.last:null}catch(e){}
+ if(u&&u!==before){
+  /* 包住中央朗讀嗰句嘅 onend（SPK272 之後先包／重試複製 onend，兩種次序都接得住） */
+  var oe=u.onend;
+  u.onend=function(ev){try{if(oe)oe.call(this,ev)}catch(e){}voiceEnd()};
+  S.t1=setTimeout(voiceEnd,tm.watch); /* 看門狗：onend 唔嚟都唔卡死 */
+ }else{
+  /* 部機冇 TTS／朗讀開唔到：按正常閱讀時間當講完，仍然要過最短動作時間 */
+  S.t1=setTimeout(voiceEnd,tm.normal);
+ }
+ function tick(){
+  if(!valid(seq))return;
+  var c=curTG();
+  applyState(stateAt(S.i,c.t,c.g,ctxFor(c.g)));
+  /* 閘門：旁白完（＋0.3秒氣口）同最短動作時間，兩樣都過先推進 */
+  if(S.voiceDone&&c.t>=MIN[S.i]&&c.t>=S.voiceT+0.3){
+   S.raf=0;
+   if(S.i<SC.length-1){S.i++;playScene(c.g)}else finishQuiz(c.t,c.g);
+   return;
+  }
+  S.raf=requestAnimationFrame(tick);
+ }
+ S.raf=requestAnimationFrame(tick);
+}
+function pausePlay(){
+ stopPlayback(); /* 停 rAF＋停聲，畫面凍結當下 */
+ var c=el('i304Controls');if(c)c.innerHTML=controlsHTML();
+}
+/* 離開頁面（畫面俾人換走／收埋）即刻停 rAF、停聲、停計時，唔靠返回掣一個入口 */
+function watchZone(){
+ var z=el('v2zone');if(!z||S.obs||typeof MutationObserver==='undefined')return;
+ S.obs=new MutationObserver(function(){
+  if(S.on&&(!el('i304Stage')||z.classList.contains('hide'))){
+   stopPlayback();S.on=false;document.body.classList.remove('idiom304-on');
+  }
+ });
+ S.obs.observe(z,{childList:true,attributes:true,attributeFilter:['class']});
 }
 window.IDIOM304_open=function(i){
  try{if(window.AV259Full&&window.AV259Full()&&window.AV259CapNotice)window.AV259CapNotice(false)}catch(e){}
  S.idx=(typeof i==='number')?i:((window.CY&&CY.found)?CY.found('對牛彈琴'):-1);
  stopPlayback();S.run++;S.i=0;S.on=true;S.started=false;S.quiz=false;
+ S.playEpoch=S.grazeEpoch=null;S.lastState=null;
  try{if(window.CY)CY._page=null}catch(e){} /* 轉 EB 唔好俾 CY 搶返個畫面 */
  document.body.classList.add('idiom304-on');
- loadImg(); watchZone(); render();
+ loadImg(); watchZone(); buildPage(); sceneBelow(); showPoster();
 };
 window.IDIOM304_exit=function(){
  S.run++;stopPlayback();S.on=false;
@@ -275,9 +432,13 @@ window.IDIOM304_exit=function(){
 window.IDIOM304_toggle=function(){
  if(!S.on||S.quiz)return;
  if(S.playing)pausePlay();
- else playScene(); /* 繼續＝呢一幕由頭讀過，唔靠唔可靠嘅 TTS pause/resume */
+ else playScene(); /* 繼續＝該段由頭讀過，視覺返該段起點；唔靠唔可靠嘅 TTS pause/resume */
 };
-window.IDIOM304_replay=function(){if(!S.on)return;stopPlayback();S.i=0;S.quiz=false;playScene()};
+window.IDIOM304_replay=function(){
+ if(!S.on)return; stopPlayback();
+ S.i=0;S.quiz=false;S.playEpoch=S.grazeEpoch=null;S.frozen=null;
+ playScene(0);
+};
 window.IDIOM304_again=function(){window.IDIOM304_replay()};
 window.IDIOM304_ans=function(k,b){
  if(S.answered)return;
@@ -296,6 +457,14 @@ window.IDIOM304_ans=function(k,b){
     :(cmn()?'不是這個，想想那頭牛在做什麼，再選一次。':'唔係呢個喎，諗下隻牛做緊咩，再揀過啦。');
  }
 };
+/* 細 debug／驗證 hook：而家狀態＋純時間軸函數 */
+window.IDIOM304_state=function(){
+ var c=curTG();
+ return {i:S.i,playing:S.playing,quiz:S.quiz,started:S.started,t:c.t,g:c.g,
+  voiceDone:S.voiceDone,voiceT:S.voiceT,min:MIN.slice(),state:S.lastState};
+};
+window.IDIOM304_state.at=stateAt;
+window.IDIOM304_state.min=MIN.slice();
 /* 入口：包 CYdetailPage（CY.detail 同轉 EB 重畫兩條路都覆蓋） */
 try{
  var _d=window.CYdetailPage;
@@ -317,12 +486,13 @@ try{
   _w._idiom304=true; window.CYdetailPage=_w;
  }
 }catch(e){}
-/* 動畫進行中轉 EB：停聲停計時，自己重畫當前幕（唔自動出聲） */
+/* 動畫進行中轉 EB：停聲停計時，淨係重寫文字，舞台凍結當下（唔自動出聲） */
 try{
  var _t=window.togEB;
  if(typeof _t==='function'&&!_t._idiom304){
   var _tw=function(){var r=_t.apply(null,arguments);
-   try{if(S.on){var q=S.quiz;stopPlayback();if(q)renderQuiz();else render()}}catch(e){}
+   try{if(S.on&&el('i304Stage')){var q=S.quiz;stopPlayback();S.quiz=q;updateBar();
+    if(q)quizBelow();else sceneBelow()}}catch(e){}
    return r};
   _tw._idiom304=true; window.togEB=_tw;
  }
@@ -341,96 +511,33 @@ try{
  +'.i304-step{font-size:13px;color:#7a7263;margin-left:6px}'
  +'.i304-stage{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:18px;'
  +'background:#dcefd2;box-shadow:0 4px 16px rgba(80,70,40,.18)}'
- +'.i304-stage.i304-quizstage{aspect-ratio:16/8}'
- +'.i304-stage{container-type:inline-size}'
  +'.i306-world{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:4/3}'
  +'.i306{position:absolute;display:block}'
  +'.i306-bg{inset:0;width:100%;height:100%;object-fit:cover}'
  +'.i306-f{position:absolute;inset:0;width:100%;height:100%}'
- +'.i306-in{position:absolute;inset:0;transform-origin:50% 96%}'
- +'.i306-mus{left:7%;bottom:7%;width:38%;aspect-ratio:1;z-index:4}'
- +'.i306-cow{left:53.5%;bottom:7%;width:42%;aspect-ratio:480/380;z-index:3}'
- +'.i306-cloud{left:2%;top:1.5%;width:37%;z-index:1}'
- +'.i306-cloud2{left:40%;top:9%;width:20%;opacity:.85;transform:scaleX(-1);z-index:1}'
- +'.i306-bird{width:13%;aspect-ratio:240/210;z-index:2}'
- +'.i306-birdsky{left:38%;top:7%}'
- +'.i306-perch{left:65%;top:13%;width:11%}'
- +'.i306-fly1{left:0;top:6%;animation:i306fly1 5.6s ease-in-out forwards}'
- +'.i306-fly5{left:2%;top:10%;animation:i306fly5 8s ease-in-out forwards}'
+ +'.i306-mus{left:7%;bottom:7%;width:38%;aspect-ratio:1;z-index:4;transform-origin:50% 96%}'
+ +'.i306-cow{left:53.5%;bottom:7%;width:42%;aspect-ratio:480/380;z-index:3;transform-origin:50% 96%}'
+ +'.i306-cloud{left:0;top:1.5%;width:37%;z-index:1}'
+ +'.i306-cloud2{left:42%;top:9%;width:20%;opacity:.85;transform:scaleX(-1);z-index:1}'
+ +'.i306-bird{left:65%;top:13%;width:11%;aspect-ratio:240/210;z-index:2}'
  +'.i306-bfly{width:9.5%;aspect-ratio:220/210;z-index:5}'
- +'.i306-bfly0{left:44%;top:56%}.i306-bfly1{left:42%;top:44%}.i306-bfly2{left:46%;top:62%}'
- +'.i306-bfly3{left:88%;top:64%}.i306-bfly4{left:45%;top:58%}'
  +'.i306-fg{left:-2%;bottom:-27%;width:104%;z-index:7;transform-origin:50% 100%;pointer-events:none}'
  +'#i304Miss{position:absolute;inset:0;align-items:center;justify-content:center;background:linear-gradient(180deg,#bfe3f5 55%,#cfe8b8 56%)}'
  +'.i306-load{font-size:44px;color:#4c9a4c}'
- /* 格動畫 */
- +'.i306-flip2{opacity:0}'
- +'.i306-flip1{animation-name:i306flip1;animation-timing-function:linear;animation-iteration-count:infinite}'
- +'.i306-flip2{animation-name:i306flip2;animation-timing-function:linear;animation-iteration-count:infinite}'
- +'@keyframes i306flip1{0%,49.9%{opacity:1}50%,100%{opacity:0}}'
- +'@keyframes i306flip2{0%,49.9%{opacity:0}50%,100%{opacity:1}}'
- +'@keyframes i306walkin{from{transform:translateX(-31cqw)}to{transform:translateX(0)}}'
- +'.i306-walkin{animation:i306walkin 2.8s cubic-bezier(.25,.7,.35,1) forwards}'
- +'@keyframes i306bob{from{transform:translateY(0)}to{transform:translateY(-1.3cqw)}}'
- +'.i306-bob{animation:i306bob .23s ease-in-out 12 alternate}'
- +'@keyframes i306sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}'
- +'.i306-sway{animation:i306sway .85s ease-in-out infinite alternate}'
- +'@keyframes i306breathe{from{transform:scaleY(1)}to{transform:scaleY(1.014)}}'
- +'.i306-breathe{animation:i306breathe 1.2s ease-in-out infinite alternate}'
- +'@keyframes i306slump{from{transform:rotate(0)}to{transform:rotate(2deg) translateY(.6cqw)}}'
- +'.i306-slump{animation:i306slump 1.8s ease-in-out infinite alternate}'
- +'.i306-swap1{animation:i306swap1 2.6s linear forwards}'
- +'.i306-swap2{opacity:0;animation:i306swap2 2.6s linear forwards}'
- +'@keyframes i306swap1{0%,30%{opacity:1}36%,100%{opacity:0}}'
- +'@keyframes i306swap2{0%,30%{opacity:0}36%,100%{opacity:1}}'
- +'@keyframes i306drift{from{transform:translateX(-2cqw)}to{transform:translateX(7cqw)}}'
- +'.i306-drift{animation:i306drift 7s ease-in-out infinite alternate}'
- +'@keyframes i306drift2{from{transform:scaleX(-1) translateX(-4cqw)}to{transform:scaleX(-1) translateX(3cqw)}}'
- +'.i306-drift2{animation:i306drift2 9s ease-in-out infinite alternate}'
- +'@keyframes i306fly1{0%{transform:translate(0,2cqw)}30%{transform:translate(20cqw,-2cqw)}'
- +'60%{transform:translate(40cqw,1.5cqw)}100%{transform:translate(63cqw,4cqw)}}'
- +'@keyframes i306fly5{0%{transform:translate(0,0)}35%{transform:translate(22cqw,-3.5cqw)}'
- +'70%{transform:translate(45cqw,-1cqw)}100%{transform:translate(64cqw,2.5cqw)}}'
- +'@keyframes i306nod{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}'
- +'.i306-nod{animation:i306nod .85s ease-in-out infinite}'
- +'@keyframes i306tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(-11deg)}}'
- +'.i306-tilt{animation:i306tilt 2.2s ease-in-out infinite}'
- +'@keyframes i306flutter{0%{transform:translate(0,0)}25%{transform:translate(3.5cqw,-3cqw)}'
- +'50%{transform:translate(7cqw,.5cqw)}75%{transform:translate(3cqw,2.5cqw)}100%{transform:translate(0,0)}}'
- +'.i306-flutter{animation:i306flutter 4.4s ease-in-out infinite}'
- +'@keyframes i306grass{from{transform:skewX(-.7deg)}to{transform:skewX(.7deg)}}'
- +'.i306-grass{animation:i306grass 2.6s ease-in-out infinite alternate}'
  +'.i306-note{position:absolute;z-index:5;opacity:0;font-weight:800;line-height:1;pointer-events:none;'
- +'text-shadow:0 1px 0 rgba(255,255,255,.85);animation:i306note 2.9s ease-in-out infinite}'
- +'@keyframes i306note{0%{opacity:0;transform:translate(0,0) rotate(-10deg) scale(.7)}14%{opacity:1}'
- +'55%{opacity:1;transform:translate(var(--mx),var(--my)) rotate(9deg) scale(1.08)}'
- +'100%{opacity:0;transform:translate(var(--ex),var(--ey)) rotate(-6deg) scale(.92)}}'
- +'.i306-droop{animation:i306droop 2.6s ease-in 1s forwards}'
- +'@keyframes i306droop{0%{opacity:0;transform:translateY(0) rotate(0)}15%{opacity:.9}'
- +'100%{opacity:0;transform:translate(3cqw,13cqw) rotate(38deg)}}'
- +'.i306-bang{position:absolute;left:29%;top:40%;z-index:6;color:#e05a2a;font-weight:900;line-height:1;'
- +'font-size:34px;font-size:7cqw;text-shadow:0 1px 0 #fff;opacity:0;animation:i306bang 2.6s ease-out forwards}'
- +'@keyframes i306bang{0%{opacity:0;transform:scale(.4)}10%{opacity:1;transform:scale(1.25)}'
- +'18%{transform:scale(1)}32%{opacity:1}42%,100%{opacity:0;transform:scale(1) translateY(-2cqw)}}'
- +'.i306-sweat{position:absolute;z-index:6;width:2.1cqw;height:2.1cqw;background:#6fc3ef;opacity:0;'
- +'border-radius:0 60% 60% 60%;animation:i306sweat 1.15s ease-in infinite}'
- +'@keyframes i306sweat{0%{opacity:0;transform:rotate(45deg) translate(0,0) scale(.6)}25%{opacity:1}'
- +'100%{opacity:0;transform:rotate(45deg) translate(4.5cqw,4.5cqw) scale(1)}}'
- +'.i306-leaf{position:absolute;z-index:5;width:2.6cqw;height:1.5cqw;background:#7cb95c;opacity:0;'
- +'border-radius:100% 4% 100% 4%;animation:i306leaf 5s ease-in-out infinite}'
- +'@keyframes i306leaf{0%{opacity:0;transform:translate(0,0) rotate(-20deg)}15%{opacity:.95}'
- +'55%{transform:translate(-5cqw,16cqw) rotate(50deg)}100%{opacity:0;transform:translate(-9cqw,34cqw) rotate(120deg)}}'
- +'.i306-sun{position:absolute;left:39%;top:35%;width:14cqw;height:14cqw;border-radius:50%;z-index:0;'
+ +'font-size:clamp(22px,7.5vw,34px);text-shadow:0 1px 0 rgba(255,255,255,.85)}'
+ +'.i306-bang{position:absolute;left:29%;top:44.5%;z-index:6;color:#e05a2a;font-weight:900;line-height:1;'
+ +'font-size:clamp(24px,8vw,36px);text-shadow:0 1px 0 #fff;opacity:0}'
+ +'.i306-sweat{position:absolute;z-index:6;width:2.1%;aspect-ratio:1;background:#6fc3ef;opacity:0;'
+ +'border-radius:0 60% 60% 60%;transform:rotate(45deg)}'
+ +'.i306-leaf{position:absolute;z-index:5;width:2.6%;aspect-ratio:1.7;background:#7cb95c;opacity:0;'
+ +'border-radius:100% 4% 100% 4%}'
+ +'.i306-sun{position:absolute;left:39%;top:15%;width:14%;aspect-ratio:1;border-radius:50%;z-index:0;'
  +'background:radial-gradient(circle,#fff0bc 0,#ffcf7a 42%,rgba(255,160,70,.5) 62%,rgba(255,150,60,0) 78%)}'
- +'.i306-sundown{animation:i306sundown 5.5s ease-in-out forwards}'
- +'@keyframes i306sundown{from{transform:translateY(-13cqw)}to{transform:translateY(0)}}'
  +'.i306-warm3{position:absolute;inset:0;z-index:6;pointer-events:none;'
  +'background:linear-gradient(180deg,rgba(255,170,80,.13),rgba(200,110,50,.07))}'
  +'.i306-sunset{position:absolute;inset:0;z-index:6;pointer-events:none;'
  +'background:linear-gradient(180deg,rgba(120,80,160,.20) 0,rgba(255,140,60,.34) 42%,rgba(220,110,50,.20) 68%,rgba(160,90,50,.14) 100%)}'
- +'.i306-sunsetin{animation:i306sunsetin 5.5s ease-in-out forwards}'
- +'@keyframes i306sunsetin{from{opacity:0}to{opacity:1}}'
- +'.i304-stage.i304-paused *{animation-play-state:paused!important}'
  +'.i304-cap{background:#fffdf7;border:2px solid #f0e3c2;border-radius:16px;padding:12px 14px;min-height:80px;'
  +'display:flex;flex-direction:column;justify-content:center;gap:6px}'
  +'.i304-sub{font-size:20px;line-height:1.55;font-weight:600;margin:0}'
@@ -439,7 +546,6 @@ try{
  +'.i304-btn{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 10px;font-size:16px;'
  +'font-weight:700;background:#fff;color:#33302a;box-shadow:0 2px 6px rgba(80,70,40,.14)}'
  +'.i304-btn:disabled{opacity:.35;cursor:default}'
- +'.i304-speak{width:100%;background:#e8f2ff;color:#24508a}'
  +'.i304-go{background:#4c9a4c;color:#fff}'
  +'.i304-q{font-size:19px;font-weight:700;margin:2px 0 0;line-height:1.5}'
  +'.i304-opt{text-align:left;font-weight:600;line-height:1.45}'
@@ -447,9 +553,7 @@ try{
  +'.i304-opt.i304-wrong{background:#fde8e0;outline:2px solid #e0a184}'
  +'.i304-feed{min-height:24px;font-size:15px;line-height:1.5;margin:0}'
  +'@media (max-height:700px){.i304-sub{font-size:18px}.i304-cap{min-height:68px;padding:9px 12px}'
- +'.i304-btn{padding:10px 8px;font-size:15px}}'
- +'@media (prefers-reduced-motion:reduce){.i306-world *{animation:none!important}'
- +'.i306-note,.i306-leaf,.i306-sweat,.i306-bang{display:none}}';
+ +'.i304-btn{padding:10px 8px;font-size:15px}}';
  document.head.appendChild(st);
 }catch(e){}
 })();
