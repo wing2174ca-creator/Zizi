@@ -1329,4 +1329,317 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v347=function(){return {main:MAIN347,mainLoad:M347LOAD,has:function(c){return !!m347Img(c)}}}}catch(e){}
+/* ===== v3.48 P9P10主圖60字（main348.json）。照例句情境圖，真格線裁切；CEIDX 2760+/E111C+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN348='籍擋攜彈磨舉壓翻緣緩繩繪繽酷龐厲窮雜彎靈驗衛嚮環鬱父幼犯亡孔死臼血疤托扯抖抗折抵抹拼挑攻叮吁吟含吶吼咀咚咳奏汐汙江汽沼洪';
+var M348B=null,M348LOAD=0,M348KEY={};
+function m348Img(c,cls){var u=b326src(M348B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m348Load(){if(M348LOAD)return;M348LOAD=1;
+ try{fetch('main348.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M348LOAD=2;if(j&&typeof j==='object')M348B=j;
+   document.querySelectorAll('.m348[data-m348]').forEach(function(x){var h=m348Img(x.getAttribute('data-m348'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m348');if(h)x.innerHTML=h})}).catch(function(){M348LOAD=2})}catch(e){M348LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v348){
+  allD().forEach(function(d){var i=MAIN348.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE111C+i);M348KEY[k]={c:d.c,old:d.e};CEIDX[k]=2760+i;d.e=k;});
+  var _ce348=cePic;
+  var _w348=function(em,cls){var k=M348KEY[em];if(!k)return _ce348(em,cls);
+   var h=m348Img(k.c,cls);if(h)return h;
+   if(M348LOAD===2)return _ce348(k.old,cls);
+   m348Load();return '<span class="m348" data-m348="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce348(k.old,cls)+'</span>';};
+  _w348._v348=true;cePic=_w348;window.CEPIC=_w348;setTimeout(m348Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v348=function(){return {main:MAIN348,mainLoad:M348LOAD,has:function(c){return !!m348Img(c)}}}}catch(e){}
+/* ===== v3.49 P10主圖60字（main349.json）。照例句情境圖，真格線裁切；CEIDX 2820+/E1158+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN349='洲洶仁哀怖怒怨恆恬英茂松玻珊牧虯牲伏促姍止延迅返降典制官武狀政份凡匹冊估占判盯佳妥性凸宜陋勁幽若予乎亦即圾坦垃巾冠存寺廷';
+var M349B=null,M349LOAD=0,M349KEY={};
+function m349Img(c,cls){var u=b326src(M349B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m349Load(){if(M349LOAD)return;M349LOAD=1;
+ try{fetch('main349.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M349LOAD=2;if(j&&typeof j==='object')M349B=j;
+   document.querySelectorAll('.m349[data-m349]').forEach(function(x){var h=m349Img(x.getAttribute('data-m349'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m349');if(h)x.innerHTML=h})}).catch(function(){M349LOAD=2})}catch(e){M349LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v349){
+  allD().forEach(function(d){var i=MAIN349.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE1158+i);M349KEY[k]={c:d.c,old:d.e};CEIDX[k]=2820+i;d.e=k;});
+  var _ce349=cePic;
+  var _w349=function(em,cls){var k=M349KEY[em];if(!k)return _ce349(em,cls);
+   var h=m349Img(k.c,cls);if(h)return h;
+   if(M349LOAD===2)return _ce349(k.old,cls);
+   m349Load();return '<span class="m349" data-m349="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce349(k.old,cls)+'</span>';};
+  _w349._v349=true;cePic=_w349;window.CEPIC=_w349;setTimeout(m349Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v349=function(){return {main:MAIN349,mainLoad:M349LOAD,has:function(c){return !!m349Img(c)}}}}catch(e){}
+var MAIN350='局昏仿企佑承委斥申奄彿祈疫疲疼疾症痕眩喉拳骨眠脅脈飢狼蚊豹隼豚柴栩椰榔菊菌逆逐途逸俯赴循挫捏授控掩握埋剔哨唷啞喘聆倖恐悉';
+var M350B=null,M350LOAD=0,M350KEY={};
+function m350Img(c,cls){var u=b326src(M350B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m350Load(){if(M350LOAD)return;M350LOAD=1;
+ try{fetch('main350.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M350LOAD=2;if(j&&typeof j==='object')M350B=j;
+   document.querySelectorAll('.m350[data-m350]').forEach(function(x){var h=m350Img(x.getAttribute('data-m350'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m350');if(h)x.innerHTML=h})}).catch(function(){M350LOAD=2})}catch(e){M350LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v350){
+  allD().forEach(function(d){var i=MAIN350.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE1194+i);M350KEY[k]={c:d.c,old:d.e};CEIDX[k]=2880+i;d.e=k;});
+  var _ce350=cePic;
+  var _w350=function(em,cls){var k=M350KEY[em];if(!k)return _ce350(em,cls);
+   var h=m350Img(k.c,cls);if(h)return h;
+   if(M350LOAD===2)return _ce350(k.old,cls);
+   m350Load();return '<span class="m350" data-m350="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce350(k.old,cls)+'</span>';};
+  _w350._v350=true;cePic=_w350;window.CEPIC=_w350;setTimeout(m350Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v350=function(){return {main:MAIN350,mainLoad:M350LOAD,has:function(c){return !!m350Img(c)}}}}catch(e){}
+var MAIN351='患慨娛婉婪羞欲框側峭崇崎寂寄帳閉扉哲唐偉尊傍務勞募責隊盈益售盎堪素弱烈博普浸涵淵減烤喪勝殺畢殘紋組琉符殼基效率復註評詠詮';
+var M351B=null,M351LOAD=0,M351KEY={};
+function m351Img(c,cls){var u=b326src(M351B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m351Load(){if(M351LOAD)return;M351LOAD=1;
+ try{fetch('main351.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M351LOAD=2;if(j&&typeof j==='object')M351B=j;
+   document.querySelectorAll('.m351[data-m351]').forEach(function(x){var h=m351Img(x.getAttribute('data-m351'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m351');if(h)x.innerHTML=h})}).catch(function(){M351LOAD=2})}catch(e){M351LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v351){
+  allD().forEach(function(d){var i=MAIN351.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE11D0+i);M351KEY[k]={c:d.c,old:d.e};CEIDX[k]=2940+i;d.e=k;});
+  var _ce351=cePic;
+  var _w351=function(em,cls){var k=M351KEY[em];if(!k)return _ce351(em,cls);
+   var h=m351Img(k.c,cls);if(h)return h;
+   if(M351LOAD===2)return _ce351(k.old,cls);
+   m351Load();return '<span class="m351" data-m351="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce351(k.old,cls)+'</span>';};
+  _w351._v351=true;cePic=_w351;window.CEPIC=_w351;setTimeout(m351Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v351=function(){return {main:MAIN351,mainLoad:M351LOAD,has:function(c){return !!m351Img(c)}}}}catch(e){}
+/* ===== v3.52 P12主圖60字（main352.json）。照例句情境圖，真格線裁切；CEIDX 3000+/E120C+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN352='誕誌誤談稿嗓嗚噴噬鳴渾湊湧滋源澄塵焰霆颱診痠痺瘧養暈葵葦蔓穀筏箭魂魅鳳搏摘撥播碰跺違遞遭衝踐駕慷憂憐懂雄德毅銷價補獎賦罩';
+var M352B=null,M352LOAD=0,M352KEY={};
+function m352Img(c,cls){var u=b326src(M352B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m352Load(){if(M352LOAD)return;M352LOAD=1;
+ try{fetch('main352.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M352LOAD=2;if(j&&typeof j==='object')M352B=j;
+   document.querySelectorAll('.m352[data-m352]').forEach(function(x){var h=m352Img(x.getAttribute('data-m352'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m352');if(h)x.innerHTML=h})}).catch(function(){M352LOAD=2})}catch(e){M352LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v352){
+  allD().forEach(function(d){var i=MAIN352.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE120C+i);M352KEY[k]={c:d.c,old:d.e};CEIDX[k]=3000+i;d.e=k;});
+  var _ce352=cePic;
+  var _w352=function(em,cls){var k=M352KEY[em];if(!k)return _ce352(em,cls);
+   var h=m352Img(k.c,cls);if(h)return h;
+   if(M352LOAD===2)return _ce352(k.old,cls);
+   m352Load();return '<span class="m352" data-m352="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce352(k.old,cls)+'</span>';};
+  _w352._v352=true;cePic=_w352;window.CEPIC=_w352;setTimeout(m352Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v352=function(){return {main:MAIN352,mainLoad:M352LOAD,has:function(c){return !!m352Img(c)}}}}catch(e){}
+/* ===== v3.53 P12剩42+P13頭18主圖60字（main353.json）。照例句情境圖，真格線裁切；CEIDX 3060+/E1248+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN353='鉤銅銳飾牌槌輛瑚璃赭塌廓嶇鄰寮罪置罷禍廢稀傻傾碌韌腐劇噸增餘集項屢暮確須維緒蒙閒睹閱撼撿擔據擊擱攝鍛鏟藏權戰犧競贏霸燃燒';
+var M353B=null,M353LOAD=0,M353KEY={};
+function m353Img(c,cls){var u=b326src(M353B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m353Load(){if(M353LOAD)return;M353LOAD=1;
+ try{fetch('main353.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M353LOAD=2;if(j&&typeof j==='object')M353B=j;
+   document.querySelectorAll('.m353[data-m353]').forEach(function(x){var h=m353Img(x.getAttribute('data-m353'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m353');if(h)x.innerHTML=h})}).catch(function(){M353LOAD=2})}catch(e){M353LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v353){
+  allD().forEach(function(d){var i=MAIN353.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE1248+i);M353KEY[k]={c:d.c,old:d.e};CEIDX[k]=3060+i;d.e=k;});
+  var _ce353=cePic;
+  var _w353=function(em,cls){var k=M353KEY[em];if(!k)return _ce353(em,cls);
+   var h=m353Img(k.c,cls);if(h)return h;
+   if(M353LOAD===2)return _ce353(k.old,cls);
+   m353Load();return '<span class="m353" data-m353="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce353(k.old,cls)+'</span>';};
+  _w353._v353=true;cePic=_w353;window.CEPIC=_w353;setTimeout(m353Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v353=function(){return {main:MAIN353,mainLoad:M353LOAD,has:function(c){return !!m353Img(c)}}}}catch(e){}
+/* ===== v3.54 P13頭60主圖60字（main354.json）。照例句情境圖，真格線裁切；CEIDX 3120+/E1284+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN354='燥燦螢澤激瀉瀑瀰蕩霧龍翼鯊獸鯨鵡樸藤穗膩膽臟嚨癌鬚諫謂譟譽嚎嚏禱勸錨鍊鏈鏽篩簽艙鞭罐營聳礁曠廬巒錄藝職歷蹟藉積儲獲贈穩嚴';
+var M354B=null,M354LOAD=0,M354KEY={};
+function m354Img(c,cls){var u=b326src(M354B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m354Load(){if(M354LOAD)return;M354LOAD=1;
+ try{fetch('main354.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M354LOAD=2;if(j&&typeof j==='object')M354B=j;
+   document.querySelectorAll('.m354[data-m354]').forEach(function(x){var h=m354Img(x.getAttribute('data-m354'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m354');if(h)x.innerHTML=h})}).catch(function(){M354LOAD=2})}catch(e){M354LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v354){
+  allD().forEach(function(d){var i=MAIN354.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE1284+i);M354KEY[k]={c:d.c,old:d.e};CEIDX[k]=3120+i;d.e=k;});
+  var _ce354=cePic;
+  var _w354=function(em,cls){var k=M354KEY[em];if(!k)return _ce354(em,cls);
+   var h=m354Img(k.c,cls);if(h)return h;
+   if(M354LOAD===2)return _ce354(k.old,cls);
+   m354Load();return '<span class="m354" data-m354="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce354(k.old,cls)+'</span>';};
+  _w354._v354=true;cePic=_w354;window.CEPIC=_w354;setTimeout(m354Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v354=function(){return {main:MAIN354,mainLoad:M354LOAD,has:function(c){return !!m354Img(c)}}}}catch(e){}
+/* ===== v3.55 P13剩24+P14頭36主圖60字（main355.json）。照例句情境圖，真格線裁切；CEIDX 3180+/E12C0+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN355='駭寵魔懼縱繃織續聯襯歸驟檢窺覷擅橫緻穎隱艱斷豐懸扭批抑抒拒拓括拱拴按振弄舀刮削剖汲沛沫沸泊浩炸晒烘柄株茁茅莓耕耘臥脂紡袖';
+var M355B=null,M355LOAD=0,M355KEY={};
+function m355Img(c,cls){var u=b326src(M355B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m355Load(){if(M355LOAD)return;M355LOAD=1;
+ try{fetch('main355.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M355LOAD=2;if(j&&typeof j==='object')M355B=j;
+   document.querySelectorAll('.m355[data-m355]').forEach(function(x){var h=m355Img(x.getAttribute('data-m355'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m355');if(h)x.innerHTML=h})}).catch(function(){M355LOAD=2})}catch(e){M355LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v355){
+  allD().forEach(function(d){var i=MAIN355.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE12C0+i);M355KEY[k]={c:d.c,old:d.e};CEIDX[k]=3180+i;d.e=k;});
+  var _ce355=cePic;
+  var _w355=function(em,cls){var k=M355KEY[em];if(!k)return _ce355(em,cls);
+   var h=m355Img(k.c,cls);if(h)return h;
+   if(M355LOAD===2)return _ce355(k.old,cls);
+   m355Load();return '<span class="m355" data-m355="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce355(k.old,cls)+'</span>';};
+  _w355._v355=true;cePic=_w355;window.CEPIC=_w355;setTimeout(m355Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v355=function(){return {main:MAIN355,mainLoad:M355LOAD,has:function(c){return !!m355Img(c)}}}}catch(e){}
+/* ===== v3.56 P14頭60主圖60字（main356.json）。照例句情境圖，真格線裁切；CEIDX 3240+/E12FC+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN356='倦恢恨恰恣悔孜衷仰巡迴逝逢征徉徑徒奔宇宙址坪垮府庭甸舍郊亭屏仲丞姓耶勺斤瓦帆缶砂砌乏俗宛拙亢玄卓屈狡冥凌祥秘末某係倘茲勿';
+var M356B=null,M356LOAD=0,M356KEY={};
+function m356Img(c,cls){var u=b326src(M356B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m356Load(){if(M356LOAD)return;M356LOAD=1;
+ try{fetch('main356.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M356LOAD=2;if(j&&typeof j==='object')M356B=j;
+   document.querySelectorAll('.m356[data-m356]').forEach(function(x){var h=m356Img(x.getAttribute('data-m356'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m356');if(h)x.innerHTML=h})}).catch(function(){M356LOAD=2})}catch(e){M356LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v356){
+  allD().forEach(function(d){var i=MAIN356.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE12FC+i);M356KEY[k]={c:d.c,old:d.e};CEIDX[k]=3240+i;d.e=k;});
+  var _ce356=cePic;
+  var _w356=function(em,cls){var k=M356KEY[em];if(!k)return _ce356(em,cls);
+   var h=m356Img(k.c,cls);if(h)return h;
+   if(M356LOAD===2)return _ce356(k.old,cls);
+   m356Load();return '<span class="m356" data-m356="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce356(k.old,cls)+'</span>';};
+  _w356._v356=true;cePic=_w356;window.CEPIC=_w356;setTimeout(m356Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v356=function(){return {main:MAIN356,mainLoad:M356LOAD,has:function(c){return !!m356Img(c)}}}}catch(e){}
+/* ===== v3.57 P14剩16+P15頭44主圖60字（main357.json）。照例句情境圖，真格線裁切；CEIDX 3300+/E1338+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN357='毋皆供乞欠呈私乒乓岌尬氛宴序旨勃僮紳莊郭媒嫁嗅眸脣覓啜啪嗤嗯窣誇悠惋惕悲惠愜愣愚慈慎傲厭掘掠揭搬紮鬥替裁徜趁遂馳奪陰涯淋';
+var M357B=null,M357LOAD=0,M357KEY={};
+function m357Img(c,cls){var u=b326src(M357B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m357Load(){if(M357LOAD)return;M357LOAD=1;
+ try{fetch('main357.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M357LOAD=2;if(j&&typeof j==='object')M357B=j;
+   document.querySelectorAll('.m357[data-m357]').forEach(function(x){var h=m357Img(x.getAttribute('data-m357'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m357');if(h)x.innerHTML=h})}).catch(function(){M357LOAD=2})}catch(e){M357LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v357){
+  allD().forEach(function(d){var i=MAIN357.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE1338+i);M357KEY[k]={c:d.c,old:d.e};CEIDX[k]=3300+i;d.e=k;});
+  var _ce357=cePic;
+  var _w357=function(em,cls){var k=M357KEY[em];if(!k)return _ce357(em,cls);
+   var h=m357Img(k.c,cls);if(h)return h;
+   if(M357LOAD===2)return _ce357(k.old,cls);
+   m357Load();return '<span class="m357" data-m357="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce357(k.old,cls)+'</span>';};
+  _w357._v357=true;cePic=_w357;window.CEPIC=_w357;setTimeout(m357Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v357=function(){return {main:MAIN357,mainLoad:M357LOAD,has:function(c){return !!m357Img(c)}}}}catch(e){}
+/* ===== v3.58 P15頭60主圖60字（main358.json）。照例句情境圖，真格線裁切；CEIDX 3360+/E1374+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN358='淌混添湃溝烹焦煥熄熬暉裊棘楓萊葛蓬培蚵筍粥稠猛猶猾凰隔隙梯棚窟埡崗斜距寓榜碗碧碳鈔鈴幣旗貧貫預匱絨綢慣偏偽窘異笨甦疏稍虛';
+var M358B=null,M358LOAD=0,M358KEY={};
+function m358Img(c,cls){var u=b326src(M358B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m358Load(){if(M358LOAD)return;M358LOAD=1;
+ try{fetch('main358.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M358LOAD=2;if(j&&typeof j==='object')M358B=j;
+   document.querySelectorAll('.m358[data-m358]').forEach(function(x){var h=m358Img(x.getAttribute('data-m358'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m358');if(h)x.innerHTML=h})}).catch(function(){M358LOAD=2})}catch(e){M358LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v358){
+  allD().forEach(function(d){var i=MAIN358.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE1374+i);M358KEY[k]={c:d.c,old:d.e};CEIDX[k]=3360+i;d.e=k;});
+  var _ce358=cePic;
+  var _w358=function(em,cls){var k=M358KEY[em];if(!k)return _ce358(em,cls);
+   var h=m358Img(k.c,cls);if(h)return h;
+   if(M358LOAD===2)return _ce358(k.old,cls);
+   m358Load();return '<span class="m358" data-m358="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce358(k.old,cls)+'</span>';};
+  _w358._v358=true;cePic=_w358;window.CEPIC=_w358;setTimeout(m358Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v358=function(){return {main:MAIN358,mainLoad:M358LOAD,has:function(c){return !!m358Img(c)}}}}catch(e){}
+/* ===== v3.59 P15剩7+P16頭53主圖60字（main359.json）。照例句情境圖，真格線裁切；CEIDX 3420+/E13B0+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN359='瑞肅嶄彰瑣唯庶歐輩魯繆蕭魏嬸舔踝頰瞻誘誦誼諒諸諷諺辨謊謹辭騙辯裹劈撒撤縛擠攏攤攪蔽駛輾竄蹤闖騎騰潑澈澎颳曙濛濺瀕瀚灌蔭蔬';
+var M359B=null,M359LOAD=0,M359KEY={};
+function m359Img(c,cls){var u=b326src(M359B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m359Load(){if(M359LOAD)return;M359LOAD=1;
+ try{fetch('main359.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M359LOAD=2;if(j&&typeof j==='object')M359B=j;
+   document.querySelectorAll('.m359[data-m359]').forEach(function(x){var h=m359Img(x.getAttribute('data-m359'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m359');if(h)x.innerHTML=h})}).catch(function(){M359LOAD=2})}catch(e){M359LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v359){
+  allD().forEach(function(d){var i=MAIN359.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE13B0+i);M359KEY[k]={c:d.c,old:d.e};CEIDX[k]=3420+i;d.e=k;});
+  var _ce359=cePic;
+  var _w359=function(em,cls){var k=M359KEY[em];if(!k)return _ce359(em,cls);
+   var h=m359Img(k.c,cls);if(h)return h;
+   if(M359LOAD===2)return _ce359(k.old,cls);
+   m359Load();return '<span class="m359" data-m359="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce359(k.old,cls)+'</span>';};
+  _w359._v359=true;cePic=_w359;window.CEPIC=_w359;setTimeout(m359Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v359=function(){return {main:MAIN359,mainLoad:M359LOAD,has:function(c){return !!m359Img(c)}}}}catch(e){}
+/* ===== v3.60 P16剩60主圖60字（main360.json）。照例句情境圖，真格線裁切；CEIDX 3480+/E13EC+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN360='薇薯薔薰醃醉羹饈饗釀鹽螞蟻鱗鷸鋁槳箱橇篷鋼櫛鍥籌欄閣廚廠樁嶼縣巔廳緬緯縷襬纏纖賺購瑩璀璨嬉摯憊尷懿驕戀幟豎儘窸霍默覆鬆爆';
+var M360B=null,M360LOAD=0,M360KEY={};
+function m360Img(c,cls){var u=b326src(M360B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m360Load(){if(M360LOAD)return;M360LOAD=1;
+ try{fetch('main360.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M360LOAD=2;if(j&&typeof j==='object')M360B=j;
+   document.querySelectorAll('.m360[data-m360]').forEach(function(x){var h=m360Img(x.getAttribute('data-m360'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m360');if(h)x.innerHTML=h})}).catch(function(){M360LOAD=2})}catch(e){M360LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v360){
+  allD().forEach(function(d){var i=MAIN360.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE13EC+i);M360KEY[k]={c:d.c,old:d.e};CEIDX[k]=3480+i;d.e=k;});
+  var _ce360=cePic;
+  var _w360=function(em,cls){var k=M360KEY[em];if(!k)return _ce360(em,cls);
+   var h=m360Img(k.c,cls);if(h)return h;
+   if(M360LOAD===2)return _ce360(k.old,cls);
+   m360Load();return '<span class="m360" data-m360="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce360(k.old,cls)+'</span>';};
+  _w360._v360=true;cePic=_w360;window.CEPIC=_w360;setTimeout(m360Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v360=function(){return {main:MAIN360,mainLoad:M360LOAD,has:function(c){return !!m360Img(c)}}}}catch(e){}
+/* ===== v3.61 SUP頭60主圖60字（main361.json）。照例句情境圖，真格線裁切；CEIDX 3540+/E1428+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN361='知賽什幹正紹記那重頁克劃受句它完楚省科篇績靠亂任創化升古另奇始屬極概況礎範落證需頓顯神精福清湖拿拔膝聞休息床套挺短犬蛙龜';
+var M361B=null,M361LOAD=0,M361KEY={};
+function m361Img(c,cls){var u=b326src(M361B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m361Load(){if(M361LOAD)return;M361LOAD=1;
+ try{fetch('main361.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M361LOAD=2;if(j&&typeof j==='object')M361B=j;
+   document.querySelectorAll('.m361[data-m361]').forEach(function(x){var h=m361Img(x.getAttribute('data-m361'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m361');if(h)x.innerHTML=h})}).catch(function(){M361LOAD=2})}catch(e){M361LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v361){
+  allD().forEach(function(d){var i=MAIN361.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE1428+i);M361KEY[k]={c:d.c,old:d.e};CEIDX[k]=3540+i;d.e=k;});
+  var _ce361=cePic;
+  var _w361=function(em,cls){var k=M361KEY[em];if(!k)return _ce361(em,cls);
+   var h=m361Img(k.c,cls);if(h)return h;
+   if(M361LOAD===2)return _ce361(k.old,cls);
+   m361Load();return '<span class="m361" data-m361="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce361(k.old,cls)+'</span>';};
+  _w361._v361=true;cePic=_w361;window.CEPIC=_w361;setTimeout(m361Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v361=function(){return {main:MAIN361,mainLoad:M361LOAD,has:function(c){return !!m361Img(c)}}}}catch(e){}
+/* ===== v3.62 SUP剩28主圖28字（main362.json）。照例句情境圖，真格線裁切；CEIDX 3600+/E1464+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN362='點辣漢油筷酒青餃啡啤蘋琴演劍牢刀舅您咱婚郵票加溫導訂農香';
+var M362B=null,M362LOAD=0,M362KEY={};
+function m362Img(c,cls){var u=b326src(M362B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m362Load(){if(M362LOAD)return;M362LOAD=1;
+ try{fetch('main362.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M362LOAD=2;if(j&&typeof j==='object')M362B=j;
+   document.querySelectorAll('.m362[data-m362]').forEach(function(x){var h=m362Img(x.getAttribute('data-m362'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m362');if(h)x.innerHTML=h})}).catch(function(){M362LOAD=2})}catch(e){M362LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v362){
+  allD().forEach(function(d){var i=MAIN362.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE1464+i);M362KEY[k]={c:d.c,old:d.e};CEIDX[k]=3600+i;d.e=k;});
+  var _ce362=cePic;
+  var _w362=function(em,cls){var k=M362KEY[em];if(!k)return _ce362(em,cls);
+   var h=m362Img(k.c,cls);if(h)return h;
+   if(M362LOAD===2)return _ce362(k.old,cls);
+   m362Load();return '<span class="m362" data-m362="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce362(k.old,cls)+'</span>';};
+  _w362._v362=true;cePic=_w362;window.CEPIC=_w362;setTimeout(m362Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v362=function(){return {main:MAIN362,mainLoad:M362LOAD,has:function(c){return !!m362Img(c)}}}}catch(e){}
 })();
