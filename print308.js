@@ -1261,4 +1261,25 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v344=function(){return {main:MAIN344,mainLoad:M344LOAD,has:function(c){return !!m344Img(c)}}}}catch(e){}
+/* ===== v3.45 P8主圖60字（main345.json）。照例句情境圖，真格線裁切；CEIDX 2580+/E1068+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN345='敲勒訊訓試喚喧喻嘖號逛遍達遙遨移旋登跡淚臭視趾膜偕翁陳眾嫦瑪租稱業富財配敏惡愧慚煩深淺測湯滑溜晴蒸菠華蓓粒麥梳盒匙缽艇箍';
+var M345B=null,M345LOAD=0,M345KEY={};
+function m345Img(c,cls){var u=b326src(M345B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m345Load(){if(M345LOAD)return;M345LOAD=1;
+ try{fetch('main345.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M345LOAD=2;if(j&&typeof j==='object')M345B=j;
+   document.querySelectorAll('.m345[data-m345]').forEach(function(x){var h=m345Img(x.getAttribute('data-m345'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m345');if(h)x.innerHTML=h})}).catch(function(){M345LOAD=2})}catch(e){M345LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v345){
+  allD().forEach(function(d){var i=MAIN345.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE1068+i);M345KEY[k]={c:d.c,old:d.e};CEIDX[k]=2580+i;d.e=k;});
+  var _ce345=cePic;
+  var _w345=function(em,cls){var k=M345KEY[em];if(!k)return _ce345(em,cls);
+   var h=m345Img(k.c,cls);if(h)return h;
+   if(M345LOAD===2)return _ce345(k.old,cls);
+   m345Load();return '<span class="m345" data-m345="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce345(k.old,cls)+'</span>';};
+  _w345._v345=true;cePic=_w345;window.CEPIC=_w345;setTimeout(m345Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v345=function(){return {main:MAIN345,mainLoad:M345LOAD,has:function(c){return !!m345Img(c)}}}}catch(e){}
 })();
