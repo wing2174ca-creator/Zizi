@@ -1029,4 +1029,26 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v333=function(){return {main:MAIN333,mainLoad:M333LOAD,has:function(c){return !!m333Img(c)}}}}catch(e){}
+/* ===== v3.34 P2主圖第一批60字（main334.json）。符號/箭咀/勾問號/孤立手/圖文不符優先，
+   照例句情境圖，目標橙紅圈，裁切按真格線；CEIDX 1800+/E0A00+ 唔撞之前批次，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN334='因忙接遠底如難嘴涼元以怪根渴座忘現傳胖季而累抓近角其討腿滿度所等發苦站假換趕灰餓然望指暗位動轉臂強量叫進淡洋飽待搖粗形伸';
+var M334B=null,M334LOAD=0,M334KEY={};
+function m334Img(c,cls){var u=b326src(M334B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m334Load(){if(M334LOAD)return;M334LOAD=1;
+ try{fetch('main334.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M334LOAD=2;if(j&&typeof j==='object')M334B=j;
+   document.querySelectorAll('.m334[data-m334]').forEach(function(x){var h=m334Img(x.getAttribute('data-m334'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m334');if(h)x.innerHTML=h})}).catch(function(){M334LOAD=2})}catch(e){M334LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v334){
+  allD().forEach(function(d){var i=MAIN334.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0A00+i);M334KEY[k]={c:d.c,old:d.e};CEIDX[k]=1800+i;d.e=k;});
+  var _ce334=cePic;
+  var _w334=function(em,cls){var k=M334KEY[em];if(!k)return _ce334(em,cls);
+   var h=m334Img(k.c,cls);if(h)return h;
+   if(M334LOAD===2)return _ce334(k.old,cls);
+   m334Load();return '<span class="m334" data-m334="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce334(k.old,cls)+'</span>';};
+  _w334._v334=true;cePic=_w334;window.CEPIC=_w334;setTimeout(m334Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v334=function(){return {main:MAIN334,mainLoad:M334LOAD,has:function(c){return !!m334Img(c)}}}}catch(e){}
 })();
