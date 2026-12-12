@@ -572,6 +572,9 @@ var C327B=null,C327LOAD=0;
 /* v3.28 第十三批50隻（comic328.json）：彎靈酷窮犯扯抖抗折抹拼挑咳奏哀怖怒怨恆牧伏止延迅返降盯凸勁幽坦昏仿委祈含吼疲疼眠逆循捏掩握埋喘恐羞寄；唔入清楚池，懶載入、失敗隱藏成行。 */
 var COMIC328='彎靈酷窮犯扯抖抗折抹拼挑咳奏哀怖怒怨恆牧伏止延迅返降盯凸勁幽坦昏仿委祈含吼疲疼眠逆循捏掩握埋喘恐羞寄';
 var C328B=null,C328LOAD=0;
+/* v3.29 第十四批50隻（comic329.json）：閉弱浸減烤勝畢復組寂勞募噴鳴湧塵養暈蔓摘撥播碰跺遞衝駕憂懂補獎銳塌廢腐增集閒傾傻撿擔擊攝藏競贏燃燒霧；唔入清楚池，懶載入、失敗隱藏成行。 */
+var COMIC329='閉弱浸減烤勝畢復組寂勞募噴鳴湧塵養暈蔓摘撥播碰跺遞衝駕憂懂補獎銳塌廢腐增集閒傾傻撿擔擊攝藏競贏燃燒霧';
+var C329B=null,C329LOAD=0;
 function c315Label(){var e=eb();
  if(e===2)return 'Look at the 3 pictures — what happened?';
  var z=cmn()?'看看三格圖，說說發生了什麼事！':'睇吓三格圖，講吓發生咩事！';
@@ -584,7 +587,7 @@ function c315Render(){
    box.style.cssText='display:none;margin:10px auto 2px;max-width:420px;text-align:center';
    evo.parentNode.insertBefore(box,evo.nextSibling);}
   var c=(typeof cur!=='undefined'&&cur)?cur.c:null;
-  var u=(c&&COMIC328.indexOf(c)>=0&&C328B)?C328B[c]:((c&&COMIC327.indexOf(c)>=0&&C327B)?C327B[c]:((c&&COMIC326.indexOf(c)>=0&&C326B)?C326B[c]:((c&&COMIC315.indexOf(c)>=0&&C315B)?C315B[c]:((c&&COMIC316.indexOf(c)>=0&&C316B)?C316B[c]:((c&&COMIC317.indexOf(c)>=0&&C317B)?C317B[c]:((c&&COMIC319.indexOf(c)>=0&&C319B)?C319B[c]:((c&&COMIC320.indexOf(c)>=0&&C320B)?C320B[c]:((c&&COMIC321.indexOf(c)>=0&&C321B)?C321B[c]:((c&&COMIC322.indexOf(c)>=0&&C322B)?C322B[c]:((c&&COMIC323.indexOf(c)>=0&&C323B)?C323B[c]:((c&&COMIC324.indexOf(c)>=0&&C324B)?C324B[c]:((c&&COMIC325.indexOf(c)>=0&&C325B)?C325B[c]:null))))))))))));
+  var u=(c&&COMIC329.indexOf(c)>=0&&C329B)?C329B[c]:((c&&COMIC328.indexOf(c)>=0&&C328B)?C328B[c]:((c&&COMIC327.indexOf(c)>=0&&C327B)?C327B[c]:((c&&COMIC326.indexOf(c)>=0&&C326B)?C326B[c]:((c&&COMIC315.indexOf(c)>=0&&C315B)?C315B[c]:((c&&COMIC316.indexOf(c)>=0&&C316B)?C316B[c]:((c&&COMIC317.indexOf(c)>=0&&C317B)?C317B[c]:((c&&COMIC319.indexOf(c)>=0&&C319B)?C319B[c]:((c&&COMIC320.indexOf(c)>=0&&C320B)?C320B[c]:((c&&COMIC321.indexOf(c)>=0&&C321B)?C321B[c]:((c&&COMIC322.indexOf(c)>=0&&C322B)?C322B[c]:((c&&COMIC323.indexOf(c)>=0&&C323B)?C323B[c]:((c&&COMIC324.indexOf(c)>=0&&C324B)?C324B[c]:((c&&COMIC325.indexOf(c)>=0&&C325B)?C325B[c]:null)))))))))))));
   if(c&&COMIC315.indexOf(c)>=0&&!C315LOAD)c315Load();
   if(c&&COMIC316.indexOf(c)>=0&&!C316LOAD)c316Load();
   if(c&&COMIC317.indexOf(c)>=0&&!C317LOAD)c317Load();
@@ -598,6 +601,7 @@ function c315Render(){
   if(c&&COMIC326.indexOf(c)>=0&&!C326LOAD)c326Load();
   if(c&&COMIC327.indexOf(c)>=0&&!C327LOAD)c327Load();
   if(c&&COMIC328.indexOf(c)>=0&&!C328LOAD)c328Load();
+  if(c&&COMIC329.indexOf(c)>=0&&!C329LOAD)c329Load();
   if(typeof u!=='string'||!/^[A-Za-z0-9+/=]+$/.test(u)){box.style.display='none';box.innerHTML='';return}
   box.innerHTML='<img src="data:image/webp;base64,'+u+'" alt="" draggable="false" '
    +'style="width:100%;height:auto;display:block;border-radius:12px">'
@@ -657,6 +661,10 @@ function c328Load(){if(C328LOAD)return;C328LOAD=1;
  try{fetch('comic328.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
   .then(function(j){C328LOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))C328B=j;c315Render()})
   .catch(function(){C328LOAD=2;C328B=null;c315Render()})}catch(e){C328LOAD=2}}
+function c329Load(){if(C329LOAD)return;C329LOAD=1;
+ try{fetch('comic329.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+  .then(function(j){C329LOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))C329B=j;c315Render()})
+  .catch(function(){C329LOAD=2;C329B=null;c315Render()})}catch(e){C329LOAD=2}}
 try{
  if(typeof open==='function'&&!open._v315){
   var _op315=open;
@@ -671,6 +679,7 @@ try{
    w._v315=true;window[name]=w;}
  }catch(e){}
 });
+try{if(window.P308)window.P308._comic329=function(){return {chars:COMIC329,load:C329LOAD,has:function(c){return !!(C329B&&C329B[c])}}}}catch(e){}
 try{if(window.P308)window.P308._comic328=function(){return {chars:COMIC328,load:C328LOAD,has:function(c){return !!(C328B&&C328B[c])}}}}catch(e){}
 try{if(window.P308)window.P308._comic327=function(){return {chars:COMIC327,load:C327LOAD,has:function(c){return !!(C327B&&C327B[c])}}}}catch(e){}
 try{if(window.P308)window.P308._comic326=function(){return {chars:COMIC326,load:C326LOAD,has:function(c){return !!(C326B&&C326B[c])}}}}catch(e){}
@@ -867,4 +876,38 @@ try{if(typeof window.RACE290_open==='function'&&!window.RACE290_open._v328b){var
  var _rw328b=function(){var x=_ro328b.apply(this,arguments);race328Fix();return x};
  _rw328b._v328b=true;window.RACE290_open=_rw328b;}}catch(e){}
 try{if(window.P308)window.P308._v328b=function(){return {fix:race328Fix,names:RACE328}}}catch(e){}
+
+/* ===== v3.29 A級主圖60字（main329.json）。情緒品格+量詞數字+季節天氣+想思考找幫助分讀說講，
+   情境圖代 emoji/符號；CEIDX 1300+／E0500+ 唔撞之前批次，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN329='快樂生氣傷害怕驚喜歡謝乖壞美麗漂亮聰勤力懶惰誠實勇敢禮貌隻條張本支枝塊片雙對群排百千萬春夏秋冬雪冷熱想思考找幫助分讀說講';
+var M329B=null,M329LOAD=0,M329KEY={};
+function m329Img(c,cls){var u=b326src(M329B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m329Load(){if(M329LOAD)return;M329LOAD=1;
+ try{fetch('main329.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M329LOAD=2;if(j&&typeof j==='object')M329B=j;
+   document.querySelectorAll('.m329[data-m329]').forEach(function(x){var h=m329Img(x.getAttribute('data-m329'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m329');if(h)x.innerHTML=h})}).catch(function(){M329LOAD=2})}catch(e){M329LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v329){
+  allD().forEach(function(d){var i=MAIN329.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0500+i);M329KEY[k]={c:d.c,old:d.e};CEIDX[k]=1300+i;d.e=k;});
+  var _ce329=cePic;
+  var _w329=function(em,cls){var k=M329KEY[em];if(!k)return _ce329(em,cls);
+   var h=m329Img(k.c,cls);if(h)return h;
+   if(M329LOAD===2)return _ce329(k.old,cls);
+   m329Load();return '<span class="m329" data-m329="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce329(k.old,cls)+'</span>';};
+  _w329._v329=true;cePic=_w329;window.CEPIC=_w329;setTimeout(m329Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v329=function(){return {main:MAIN329,mainLoad:M329LOAD,has:function(c){return !!m329Img(c)}}}}catch(e){}
+
+/* ===== v3.29 小修復 =====
+   ① 描線完成頁 EB2 中文：index 既有 PRE regex /^(.+)全部完成！$/ 要 PEN 有嗰個名先譯，
+      PEN 得「🖍️ 描線」冇「描線」，所以「描線全部完成！」原封不動；完成語音「好叻呀，
+      全部完成！」亦冇譯文。補兩條 PEN（描線其他出現位係「🖍️ 描線」成粒掣，唔受影響）。
+   ② 普通話賽跑「贏了了」：c2m 先 咗→了、再 啦（句尾）→了，「你贏咗啦！」變「你贏了了！」。
+      包 c2m 收尾：句尾標點前嘅「了了」摺返一個（唔掂「了解了」呢類中間字）。 */
+try{if(typeof PEN!=='undefined'){PEN['描線']='Trace lines';PEN['好叻呀，全部完成！']='Well done, all done!'}}catch(e){}
+try{if(typeof c2m==='function'&&!c2m._v329){var _c2m329=c2m;
+ var _cw329=function(t){var x=_c2m329(t);return typeof x==='string'?x.replace(/了了(?=[！。？；，、）】」』\s]|$)/g,'了'):x};
+ _cw329._v329=true;c2m=_cw329;window.c2m=_cw329;}}catch(e){}
 })();
