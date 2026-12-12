@@ -829,4 +829,42 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v328=function(){return {main:MAIN328,mainLoad:M328LOAD,has:function(c){return !!m328Img(c)}}}}catch(e){}
+
+/* ===== v3.28 補版：動物賽跑英文齊五隻（Wing 2026-12-11 平板截圖）=====
+   根因：賽跑（index 內 v2.90）本身有五隻英文名 AN[].en，但揀動物 nameOf()
+   喺 EB=1 只出中文；之後全域 MutationObserver 行 decP()，PEN 得「小狗」
+   一條（大小排序題譯文 puppy），貓貓／兔仔／小馬／龜龜冇條目，於是五隻
+   得小狗有 gloss。進行中賽道冇動物名文字（得圖＋「你」），開始／回饋／
+   衝刺／結果句子全部行賽跑自己嘅 T(zh,en)，五隻都齊；但 decP 會再俾
+   「第 N / 5 題」加一份 .pen 英文，同 T() 嗰份重複。
+   修法（唔加 PEN 全域條目，唔累其他頁）：只限賽跑範圍——decP 行完即拆走
+   賽跑區所有 .pen（賽跑英文一律由自己 T() 出一份），揀動物名按掣嘅
+   RACE290_pick(i) 編號重寫：EB=0 純中文、EB=1 中文＋英文（英文 span 放
+   喺 .race290-pickname 入面，decP 既有「已有英文」檢查認到，唔會再加
+   puppy）、EB=2 純英文。英文用賽跑 AN 原有 Kitty/Puppy/Bunny/Pony/Turtle。
+   國語：中文名先經 c2m（五隻名實測不變），唔同 c2m observer 打架；內容
+   一樣就唔掂 DOM，冇 observer 循環。包 RACE290_open 即時修，唔使等 150ms。 */
+var RACE328=[['貓貓','Kitty'],['小狗','Puppy'],['兔仔','Bunny'],['小馬','Pony'],['龜龜','Turtle']];
+function race328Fix(){
+ try{
+  var st=el('race290Stage');if(!st)return;
+  [st,el('race290Sub'),el('race290Ctl'),document.querySelector('.race290-bar')].forEach(function(x){
+   if(x)x.querySelectorAll('.pen').forEach(function(y){y.remove()})});
+  var e=eb();
+  st.querySelectorAll('.race290-pickbtn').forEach(function(b){
+   var m=(b.getAttribute('onclick')||'').match(/RACE290_pick\((\d+)\)/);if(!m)return;
+   var a=RACE328[+m[1]],n=b.querySelector('.race290-pickname');if(!a||!n)return;
+   var zh=a[0];if(cmn()&&typeof c2m==='function')zh=c2m(zh);
+   var h=e===2?a[1]:(e===1?zh+'<span class="race328en" style="display:block;color:var(--acc2);font-size:16px;font-weight:400;line-height:1.4">'+a[1]+'</span>':zh);
+   if(n.innerHTML!==h)n.innerHTML=h;
+  });
+ }catch(e2){}
+}
+try{if(typeof decP==='function'&&!decP._v328b){var _dp328b=decP;
+ var _dw328b=function(r){var x=_dp328b.apply(this,arguments);race328Fix();return x};
+ _dw328b._v328b=true;decP=_dw328b;}}catch(e){}
+try{if(typeof window.RACE290_open==='function'&&!window.RACE290_open._v328b){var _ro328b=window.RACE290_open;
+ var _rw328b=function(){var x=_ro328b.apply(this,arguments);race328Fix();return x};
+ _rw328b._v328b=true;window.RACE290_open=_rw328b;}}catch(e){}
+try{if(window.P308)window.P308._v328b=function(){return {fix:race328Fix,names:RACE328}}}catch(e){}
 })();
