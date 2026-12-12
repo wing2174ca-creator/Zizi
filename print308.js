@@ -1645,5 +1645,7 @@ try{if(window.P308)window.P308._v362=function(){return {main:MAIN362,mainLoad:M3
 })();
 
 /* v3.64：圖 bundle 唔再背景預載（刪 39 個 setTimeout Load）；cePic／字卡用到先 fetch，SW 載完快取，失敗照出舊圖。 */
+/* entry368 入口重設計：排 feat363 之前載（細檔先到，舊入口閃爍最短）；載唔到舊入口照用 */
+try{if(!window.ENTRY368){var _s368=document.createElement('script');_s368.src='entry368.js';document.body.appendChild(_s368)}}catch(e){}
 /* feat363 加拿大冒險地圖：index 近大小上限，外部模組喺呢度動態載入（唔郁 index） */
 try{if(!window.FEAT363){var _s363=document.createElement('script');_s363.src='feat363.js';document.body.appendChild(_s363)}}catch(e){}

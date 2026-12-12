@@ -3,14 +3,17 @@
    內容唔會原地改）保留照查，舊用家唔使重新下載；核心檔同無版本號 bundle 由舊快取剔走，
    免得舊 index／舊圖遮住新版（無版本號 bundle 用到先重新載一次）。
    斷網：導航出快取 index；未載過嘅 bundle 回 504，App 本身 fallback 舊圖／emoji／文字，唔白頁。 */
-var V='zzyg-v152',IMG='zzyg-img';
-var F=['./','./index.html','./manifest.webmanifest','./avatar297.js','./idiom304.js','./mission308.js','./print308.js','./idiom310.js','./feat363.js'];
-var F2=['./icon-192.png','./icon-512.png','./icon-maskable-512.png','./privacy.html','./ARPHICPL.TXT'];
-var KEEP=/(?:main3\d\d|comic3\d\d|feat363\w?-img|pic314|evo326|idiom-anim304|idiom-gt310|idioms365-img|feat366-img|feat367-img)\.json$/;
+var V='zzyg-v153',IMG='zzyg-img';
+var F=['./','./index.html','./manifest.webmanifest','./avatar297.js','./idiom304.js','./mission308.js','./print308.js','./idiom310.js','./feat363.js','./entry368.js'];
+var F2=['./icon-192.png','./icon-512.png','./icon-maskable-512.png','./privacy.html','./ARPHICPL.TXT','./entry368-img.json'];
+var KEEP=/(?:main3\d\d|comic3\d\d|feat363\w?-img|pic314|evo326|idiom-anim304|idiom-gt310|idioms365-img|feat366-img|feat367-img|entry368-img)\.json$/;
 self.addEventListener('install',function(e){
  e.waitUntil(caches.open(V).then(function(c){
   return c.addAll(F).then(function(){
-   /* 圖示／私隱／授權逐個入：任何一檔缺失都唔好令成個 SW 裝唔到 */
+   /* entry368-img（入口 hero＋家長圖，約 202KB）入 F2 預載：首次到訪 SW 未控制頁面，
+      頁面自己 fetch 唔入 SW 快取，唔預載第二次斷網開 app 入口就冇圖；代價係首次安裝
+      多下載約 202KB（相對按需載入慳返嘅百幾 MB 好細），而且 F2 逐檔 catch，缺檔唔礙安裝。
+      圖示／私隱／授權逐個入：任何一檔缺失都唔好令成個 SW 裝唔到 */
    return Promise.all(F2.map(function(u){return c.add(u).catch(function(){})}));
   });
  }).then(function(){return self.skipWaiting()}));
