@@ -1177,4 +1177,25 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v340=function(){return {main:MAIN340,mainLoad:M340LOAD,has:function(c){return !!m340Img(c)}}}}catch(e){}
+/* ===== v3.41 P5/P6主圖60字（main341.json）。照例句情境圖，真格線裁切；CEIDX 2340+/E0F78+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN341='染柔毒祕破技便保留娶頂腦膚婦族訝訣訪設詞論議護聊喊嘆嚼琅智惱愁慧慶憶懷措揉提揚損撲棄整敗敵暴欺割製築雕結絡統網綻綿編縫總';
+var M341B=null,M341LOAD=0,M341KEY={};
+function m341Img(c,cls){var u=b326src(M341B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m341Load(){if(M341LOAD)return;M341LOAD=1;
+ try{fetch('main341.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M341LOAD=2;if(j&&typeof j==='object')M341B=j;
+   document.querySelectorAll('.m341[data-m341]').forEach(function(x){var h=m341Img(x.getAttribute('data-m341'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m341');if(h)x.innerHTML=h})}).catch(function(){M341LOAD=2})}catch(e){M341LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v341){
+  allD().forEach(function(d){var i=MAIN341.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0F78+i);M341KEY[k]={c:d.c,old:d.e};CEIDX[k]=2340+i;d.e=k;});
+  var _ce341=cePic;
+  var _w341=function(em,cls){var k=M341KEY[em];if(!k)return _ce341(em,cls);
+   var h=m341Img(k.c,cls);if(h)return h;
+   if(M341LOAD===2)return _ce341(k.old,cls);
+   m341Load();return '<span class="m341" data-m341="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce341(k.old,cls)+'</span>';};
+  _w341._v341=true;cePic=_w341;window.CEPIC=_w341;setTimeout(m341Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v341=function(){return {main:MAIN341,mainLoad:M341LOAD,has:function(c){return !!m341Img(c)}}}}catch(e){}
 })();
