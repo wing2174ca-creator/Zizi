@@ -575,6 +575,9 @@ var C328B=null,C328LOAD=0;
 /* v3.29 第十四批50隻（comic329.json）：閉弱浸減烤勝畢復組寂勞募噴鳴湧塵養暈蔓摘撥播碰跺遞衝駕憂懂補獎銳塌廢腐增集閒傾傻撿擔擊攝藏競贏燃燒霧；唔入清楚池，懶載入、失敗隱藏成行。 */
 var COMIC329='閉弱浸減烤勝畢復組寂勞募噴鳴湧塵養暈蔓摘撥播碰跺遞衝駕憂懂補獎銳塌廢腐增集閒傾傻撿擔擊攝藏競贏燃燒霧';
 var C329B=null,C329LOAD=0;
+/* v3.30 第十五批50隻（comic330.json）：嚏鍊營積儲贈穩寵魔懼歸檢隱斷豐懸嚴扭拒按振弄舀刮削剖沸炸晒烘耕倦恢悔仰巡逢奔砌乏狡冥欠私宴序嗅覓誇悠；唔入清楚池，懶載入、失敗隱藏成行。 */
+var COMIC330='嚏鍊營積儲贈穩寵魔懼歸檢隱斷豐懸嚴扭拒按振弄舀刮削剖沸炸晒烘耕倦恢悔仰巡逢奔砌乏狡冥欠私宴序嗅覓誇悠';
+var C330B=null,C330LOAD=0;
 function c315Label(){var e=eb();
  if(e===2)return 'Look at the 3 pictures — what happened?';
  var z=cmn()?'看看三格圖，說說發生了什麼事！':'睇吓三格圖，講吓發生咩事！';
@@ -587,7 +590,7 @@ function c315Render(){
    box.style.cssText='display:none;margin:10px auto 2px;max-width:420px;text-align:center';
    evo.parentNode.insertBefore(box,evo.nextSibling);}
   var c=(typeof cur!=='undefined'&&cur)?cur.c:null;
-  var u=(c&&COMIC329.indexOf(c)>=0&&C329B)?C329B[c]:((c&&COMIC328.indexOf(c)>=0&&C328B)?C328B[c]:((c&&COMIC327.indexOf(c)>=0&&C327B)?C327B[c]:((c&&COMIC326.indexOf(c)>=0&&C326B)?C326B[c]:((c&&COMIC315.indexOf(c)>=0&&C315B)?C315B[c]:((c&&COMIC316.indexOf(c)>=0&&C316B)?C316B[c]:((c&&COMIC317.indexOf(c)>=0&&C317B)?C317B[c]:((c&&COMIC319.indexOf(c)>=0&&C319B)?C319B[c]:((c&&COMIC320.indexOf(c)>=0&&C320B)?C320B[c]:((c&&COMIC321.indexOf(c)>=0&&C321B)?C321B[c]:((c&&COMIC322.indexOf(c)>=0&&C322B)?C322B[c]:((c&&COMIC323.indexOf(c)>=0&&C323B)?C323B[c]:((c&&COMIC324.indexOf(c)>=0&&C324B)?C324B[c]:((c&&COMIC325.indexOf(c)>=0&&C325B)?C325B[c]:null)))))))))))));
+  var u=(c&&COMIC330.indexOf(c)>=0&&C330B)?C330B[c]:((c&&COMIC329.indexOf(c)>=0&&C329B)?C329B[c]:((c&&COMIC328.indexOf(c)>=0&&C328B)?C328B[c]:((c&&COMIC327.indexOf(c)>=0&&C327B)?C327B[c]:((c&&COMIC326.indexOf(c)>=0&&C326B)?C326B[c]:((c&&COMIC315.indexOf(c)>=0&&C315B)?C315B[c]:((c&&COMIC316.indexOf(c)>=0&&C316B)?C316B[c]:((c&&COMIC317.indexOf(c)>=0&&C317B)?C317B[c]:((c&&COMIC319.indexOf(c)>=0&&C319B)?C319B[c]:((c&&COMIC320.indexOf(c)>=0&&C320B)?C320B[c]:((c&&COMIC321.indexOf(c)>=0&&C321B)?C321B[c]:((c&&COMIC322.indexOf(c)>=0&&C322B)?C322B[c]:((c&&COMIC323.indexOf(c)>=0&&C323B)?C323B[c]:((c&&COMIC324.indexOf(c)>=0&&C324B)?C324B[c]:((c&&COMIC325.indexOf(c)>=0&&C325B)?C325B[c]:null))))))))))))));
   if(c&&COMIC315.indexOf(c)>=0&&!C315LOAD)c315Load();
   if(c&&COMIC316.indexOf(c)>=0&&!C316LOAD)c316Load();
   if(c&&COMIC317.indexOf(c)>=0&&!C317LOAD)c317Load();
@@ -602,6 +605,7 @@ function c315Render(){
   if(c&&COMIC327.indexOf(c)>=0&&!C327LOAD)c327Load();
   if(c&&COMIC328.indexOf(c)>=0&&!C328LOAD)c328Load();
   if(c&&COMIC329.indexOf(c)>=0&&!C329LOAD)c329Load();
+  if(c&&COMIC330.indexOf(c)>=0&&!C330LOAD)c330Load();
   if(typeof u!=='string'||!/^[A-Za-z0-9+/=]+$/.test(u)){box.style.display='none';box.innerHTML='';return}
   box.innerHTML='<img src="data:image/webp;base64,'+u+'" alt="" draggable="false" '
    +'style="width:100%;height:auto;display:block;border-radius:12px">'
@@ -665,6 +669,10 @@ function c329Load(){if(C329LOAD)return;C329LOAD=1;
  try{fetch('comic329.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
   .then(function(j){C329LOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))C329B=j;c315Render()})
   .catch(function(){C329LOAD=2;C329B=null;c315Render()})}catch(e){C329LOAD=2}}
+function c330Load(){if(C330LOAD)return;C330LOAD=1;
+ try{fetch('comic330.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+  .then(function(j){C330LOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))C330B=j;c315Render()})
+  .catch(function(){C330LOAD=2;C330B=null;c315Render()})}catch(e){C330LOAD=2}}
 try{
  if(typeof open==='function'&&!open._v315){
   var _op315=open;
@@ -679,6 +687,7 @@ try{
    w._v315=true;window[name]=w;}
  }catch(e){}
 });
+try{if(window.P308)window.P308._comic330=function(){return {chars:COMIC330,load:C330LOAD,has:function(c){return !!(C330B&&C330B[c])}}}}catch(e){}
 try{if(window.P308)window.P308._comic329=function(){return {chars:COMIC329,load:C329LOAD,has:function(c){return !!(C329B&&C329B[c])}}}}catch(e){}
 try{if(window.P308)window.P308._comic328=function(){return {chars:COMIC328,load:C328LOAD,has:function(c){return !!(C328B&&C328B[c])}}}}catch(e){}
 try{if(window.P308)window.P308._comic327=function(){return {chars:COMIC327,load:C327LOAD,has:function(c){return !!(C327B&&C327B[c])}}}}catch(e){}
@@ -910,4 +919,27 @@ try{if(typeof PEN!=='undefined'){PEN['描線']='Trace lines';PEN['好叻呀，�
 try{if(typeof c2m==='function'&&!c2m._v329){var _c2m329=c2m;
  var _cw329=function(t){var x=_c2m329(t);return typeof x==='string'?x.replace(/了了(?=[！。？；，、）】」』\s]|$)/g,'了'):x};
  _cw329._v329=true;c2m=_cw329;window.c2m=_cw329;}}catch(e){}
+
+/* ===== v3.30 A級主圖最後58字（main330.json）。學習動作+學校地點+交通衣物+親屬，
+   情境圖代 emoji/符號，裁切按真格線；CEIDX 1400+/E0600+ 唔撞之前批次，bundle 失敗 fallback 舊圖。A級做晒。 ===== */
+var MAIN330='填塗剪貼摺數算享守規矩班級課堂功操場公園醫院警察消防超市圖館巴士鐵衣鞋襪帽褲衫燈電字文兒童海河路街船飛機爺婆伯叔姑姨';
+var M330B=null,M330LOAD=0,M330KEY={};
+function m330Img(c,cls){var u=b326src(M330B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m330Load(){if(M330LOAD)return;M330LOAD=1;
+ try{fetch('main330.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M330LOAD=2;if(j&&typeof j==='object')M330B=j;
+   document.querySelectorAll('.m330[data-m330]').forEach(function(x){var h=m330Img(x.getAttribute('data-m330'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m330');if(h)x.innerHTML=h})}).catch(function(){M330LOAD=2})}catch(e){M330LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v330){
+  allD().forEach(function(d){var i=MAIN330.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0600+i);M330KEY[k]={c:d.c,old:d.e};CEIDX[k]=1400+i;d.e=k;});
+  var _ce330=cePic;
+  var _w330=function(em,cls){var k=M330KEY[em];if(!k)return _ce330(em,cls);
+   var h=m330Img(k.c,cls);if(h)return h;
+   if(M330LOAD===2)return _ce330(k.old,cls);
+   m330Load();return '<span class="m330" data-m330="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce330(k.old,cls)+'</span>';};
+  _w330._v330=true;cePic=_w330;window.CEPIC=_w330;setTimeout(m330Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v330=function(){return {main:MAIN330,mainLoad:M330LOAD,has:function(c){return !!m330Img(c)}}}}catch(e){}
 })();
