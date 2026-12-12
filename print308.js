@@ -578,6 +578,9 @@ var C329B=null,C329LOAD=0;
 /* v3.30 第十五批50隻（comic330.json）：嚏鍊營積儲贈穩寵魔懼歸檢隱斷豐懸嚴扭拒按振弄舀刮削剖沸炸晒烘耕倦恢悔仰巡逢奔砌乏狡冥欠私宴序嗅覓誇悠；唔入清楚池，懶載入、失敗隱藏成行。 */
 var COMIC330='嚏鍊營積儲贈穩寵魔懼歸檢隱斷豐懸嚴扭拒按振弄舀刮削剖沸炸晒烘耕倦恢悔仰巡逢奔砌乏狡冥欠私宴序嗅覓誇悠';
 var C330B=null,C330LOAD=0;
+/* v3.31 第十六批50隻（comic331.json）：悲慎傲厭掘揭搬紮裁馳奪陰淋混添熄培猛斜預慣笨甦虛肅舔諒謊騙裹劈撒撤擠攤攪蔽騎潑颳濺灌醃纏賺購嬉驕豎默；唔入清楚池，懶載入、失敗隱藏成行。 */
+var COMIC331='悲慎傲厭掘揭搬紮裁馳奪陰淋混添熄培猛斜預慣笨甦虛肅舔諒謊騙裹劈撒撤擠攤攪蔽騎潑颳濺灌醃纏賺購嬉驕豎默';
+var C331B=null,C331LOAD=0;
 function c315Label(){var e=eb();
  if(e===2)return 'Look at the 3 pictures — what happened?';
  var z=cmn()?'看看三格圖，說說發生了什麼事！':'睇吓三格圖，講吓發生咩事！';
@@ -590,7 +593,7 @@ function c315Render(){
    box.style.cssText='display:none;margin:10px auto 2px;max-width:420px;text-align:center';
    evo.parentNode.insertBefore(box,evo.nextSibling);}
   var c=(typeof cur!=='undefined'&&cur)?cur.c:null;
-  var u=(c&&COMIC330.indexOf(c)>=0&&C330B)?C330B[c]:((c&&COMIC329.indexOf(c)>=0&&C329B)?C329B[c]:((c&&COMIC328.indexOf(c)>=0&&C328B)?C328B[c]:((c&&COMIC327.indexOf(c)>=0&&C327B)?C327B[c]:((c&&COMIC326.indexOf(c)>=0&&C326B)?C326B[c]:((c&&COMIC315.indexOf(c)>=0&&C315B)?C315B[c]:((c&&COMIC316.indexOf(c)>=0&&C316B)?C316B[c]:((c&&COMIC317.indexOf(c)>=0&&C317B)?C317B[c]:((c&&COMIC319.indexOf(c)>=0&&C319B)?C319B[c]:((c&&COMIC320.indexOf(c)>=0&&C320B)?C320B[c]:((c&&COMIC321.indexOf(c)>=0&&C321B)?C321B[c]:((c&&COMIC322.indexOf(c)>=0&&C322B)?C322B[c]:((c&&COMIC323.indexOf(c)>=0&&C323B)?C323B[c]:((c&&COMIC324.indexOf(c)>=0&&C324B)?C324B[c]:((c&&COMIC325.indexOf(c)>=0&&C325B)?C325B[c]:null))))))))))))));
+  var u=(c&&COMIC331.indexOf(c)>=0&&C331B)?C331B[c]:((c&&COMIC330.indexOf(c)>=0&&C330B)?C330B[c]:((c&&COMIC329.indexOf(c)>=0&&C329B)?C329B[c]:((c&&COMIC328.indexOf(c)>=0&&C328B)?C328B[c]:((c&&COMIC327.indexOf(c)>=0&&C327B)?C327B[c]:((c&&COMIC326.indexOf(c)>=0&&C326B)?C326B[c]:((c&&COMIC315.indexOf(c)>=0&&C315B)?C315B[c]:((c&&COMIC316.indexOf(c)>=0&&C316B)?C316B[c]:((c&&COMIC317.indexOf(c)>=0&&C317B)?C317B[c]:((c&&COMIC319.indexOf(c)>=0&&C319B)?C319B[c]:((c&&COMIC320.indexOf(c)>=0&&C320B)?C320B[c]:((c&&COMIC321.indexOf(c)>=0&&C321B)?C321B[c]:((c&&COMIC322.indexOf(c)>=0&&C322B)?C322B[c]:((c&&COMIC323.indexOf(c)>=0&&C323B)?C323B[c]:((c&&COMIC324.indexOf(c)>=0&&C324B)?C324B[c]:((c&&COMIC325.indexOf(c)>=0&&C325B)?C325B[c]:null)))))))))))))));
   if(c&&COMIC315.indexOf(c)>=0&&!C315LOAD)c315Load();
   if(c&&COMIC316.indexOf(c)>=0&&!C316LOAD)c316Load();
   if(c&&COMIC317.indexOf(c)>=0&&!C317LOAD)c317Load();
@@ -606,6 +609,7 @@ function c315Render(){
   if(c&&COMIC328.indexOf(c)>=0&&!C328LOAD)c328Load();
   if(c&&COMIC329.indexOf(c)>=0&&!C329LOAD)c329Load();
   if(c&&COMIC330.indexOf(c)>=0&&!C330LOAD)c330Load();
+  if(c&&COMIC331.indexOf(c)>=0&&!C331LOAD)c331Load();
   if(typeof u!=='string'||!/^[A-Za-z0-9+/=]+$/.test(u)){box.style.display='none';box.innerHTML='';return}
   box.innerHTML='<img src="data:image/webp;base64,'+u+'" alt="" draggable="false" '
    +'style="width:100%;height:auto;display:block;border-radius:12px">'
@@ -673,6 +677,10 @@ function c330Load(){if(C330LOAD)return;C330LOAD=1;
  try{fetch('comic330.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
   .then(function(j){C330LOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))C330B=j;c315Render()})
   .catch(function(){C330LOAD=2;C330B=null;c315Render()})}catch(e){C330LOAD=2}}
+function c331Load(){if(C331LOAD)return;C331LOAD=1;
+ try{fetch('comic331.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+  .then(function(j){C331LOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))C331B=j;c315Render()})
+  .catch(function(){C331LOAD=2;C331B=null;c315Render()})}catch(e){C331LOAD=2}}
 try{
  if(typeof open==='function'&&!open._v315){
   var _op315=open;
@@ -687,6 +695,7 @@ try{
    w._v315=true;window[name]=w;}
  }catch(e){}
 });
+try{if(window.P308)window.P308._comic331=function(){return {chars:COMIC331,load:C331LOAD,has:function(c){return !!(C331B&&C331B[c])}}}}catch(e){}
 try{if(window.P308)window.P308._comic330=function(){return {chars:COMIC330,load:C330LOAD,has:function(c){return !!(C330B&&C330B[c])}}}}catch(e){}
 try{if(window.P308)window.P308._comic329=function(){return {chars:COMIC329,load:C329LOAD,has:function(c){return !!(C329B&&C329B[c])}}}}catch(e){}
 try{if(window.P308)window.P308._comic328=function(){return {chars:COMIC328,load:C328LOAD,has:function(c){return !!(C328B&&C328B[c])}}}}catch(e){}
@@ -942,4 +951,27 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v330=function(){return {main:MAIN330,mainLoad:M330LOAD,has:function(c){return !!m330Img(c)}}}}catch(e){}
+
+/* ===== v3.31 P1主圖第一批60字（main331.json）。符號/箭咀/勾問號/孤立手/圖文不符優先，
+   照例句情境圖，目標橙紅圈，裁切按真格線；CEIDX 1500+/E0700+ 唔撞之前批次，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN331='們牠寶己睛肚自交空首暖棉低作來做停工打拉捲推摸收用哪應聲見許該誰圓夢情直長久先兩再又只常方更期格每終線除事候像可怎於這麼';
+var M331B=null,M331LOAD=0,M331KEY={};
+function m331Img(c,cls){var u=b326src(M331B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m331Load(){if(M331LOAD)return;M331LOAD=1;
+ try{fetch('main331.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M331LOAD=2;if(j&&typeof j==='object')M331B=j;
+   document.querySelectorAll('.m331[data-m331]').forEach(function(x){var h=m331Img(x.getAttribute('data-m331'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m331');if(h)x.innerHTML=h})}).catch(function(){M331LOAD=2})}catch(e){M331LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v331){
+  allD().forEach(function(d){var i=MAIN331.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0700+i);M331KEY[k]={c:d.c,old:d.e};CEIDX[k]=1500+i;d.e=k;});
+  var _ce331=cePic;
+  var _w331=function(em,cls){var k=M331KEY[em];if(!k)return _ce331(em,cls);
+   var h=m331Img(k.c,cls);if(h)return h;
+   if(M331LOAD===2)return _ce331(k.old,cls);
+   m331Load();return '<span class="m331" data-m331="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce331(k.old,cls)+'</span>';};
+  _w331._v331=true;cePic=_w331;window.CEPIC=_w331;setTimeout(m331Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v331=function(){return {main:MAIN331,mainLoad:M331LOAD,has:function(c){return !!m331Img(c)}}}}catch(e){}
 })();
