@@ -128,17 +128,50 @@ function loadImg(cb){
 function flush(){var p=pending;pending=[];p.forEach(function(f){try{f()}catch(e){}})}
 function img(id){return (IMG&&typeof IMG[id]==='string')?IMG[id]:''}
 /* ---- 頭像＋寵物（現有系統；攞唔到就用屋企場景縮圖，唔用 emoji） ---- */
-function avatarHTML(px){
+function avatarInner(){
  try{
   var A=window.AV259&&AV259._297;
   if(A&&A.data&&A.worn&&A.stage){
    var d=A.data();
-   if(d)return '<div class="f363-av" style="width:'+px+'px">'+A.stage(A.worn(d),{})+'</div>';
+   if(d)return A.stage(A.worn(d),{});
   }
  }catch(e){}
  var u=img('home');
- return u?'<div class="f363-av" style="width:'+px+'px"><img src="'+u+'" alt=""></div>':'';
+ return u?'<img src="'+u+'" alt="">':'';
 }
+var _avInner365=null;
+function avatarHTML(px){
+ var h=avatarInner();_avInner365=h;
+ return h?'<div class="f363-av" data-f363av="1" style="width:'+px+'px">'+h+'</div>':'';
+}
+/* v3.65 Wing 真機：角落頭像青衫孖辮、地圖上面黃衫高馬尾，造型唔同步。
+   根因唔係用錯 profile／預設——地圖同角落都係 AV259._297.stage(worn(data()))，
+   新開頁一定啱；但造型頁係疊喺現有頁上面嘅 overlay，換衫／買嘢／轉男仔女仔
+   只會 avCornerUpd() 更新角落，底下已經畫好嘅地圖／站頁／故事書頭像係靜態
+   HTML，冇人叫佢重畫（男孩圖／頭像圖懶載入完都一樣，只換角落同造型頁）。
+   修法：睇住 #avcorner——造型系統每一次更新（換衫、買、性別、圖到、閂頁）
+   都會重寫角落，嗰陣將頁面所有 [data-f363av] 就地換做現時造型；內內容冇變
+   （例：淨係星星數變）就唔郁，唔閃。閂造型頁再同步多一次做保險。 */
+function refreshAvatars365(){
+ try{
+  var list=document.querySelectorAll('[data-f363av]');
+  if(!list.length)return;
+  var h=avatarInner();
+  if(!h||h===_avInner365)return;
+  _avInner365=h;
+  list.forEach(function(e){e.innerHTML=h});
+ }catch(e){}
+}
+try{
+ var _corner365=el('avcorner');
+ if(_corner365&&window.MutationObserver)
+  new MutationObserver(refreshAvatars365).observe(_corner365,{childList:true,subtree:true});
+ if(window.AV259&&typeof AV259.close==='function'&&!AV259.close._f365){
+  var _avClose365=AV259.close;
+  var _wClose365=function(){var r=_avClose365.apply(this,arguments);refreshAvatars365();return r};
+  _wClose365._f365=true;AV259.close=_wClose365;
+ }
+}catch(e){}
 function chosen(){
  var c=null;try{c=sessionStorage.getItem('v2chosen')}catch(e){}
  if(!c){try{c=localStorage.getItem('v2chosen')}catch(e){}}
@@ -1672,4 +1705,155 @@ function patchAll(){if(_busy364)return;_busy364=true;
 }
 try{new MutationObserver(function(){patchAll()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 patchAll();
+})();
+
+/* ===== v3.65 家長錄音字卡掣（外部模組，index 唔郁，唔掂成語） =====
+   現有 v2.71：家長區錄音存 IndexedDB「zizi-rec」（key＝隻字）、localStorage
+   「hzrec」輕量索引（全裝置共用）；播放係包住 say／spk／V26.sayMand 最外層——
+   朗讀文本啱啱好一隻字＋嗰隻字有錄音就播錄音，讀唔到／播唔到靜靜回落 TTS。
+   但正常字卡開卡同「🔊 聽一聽」讀嘅都係「字，詞語」，唔係單字，所以錄音
+   喺字卡永遠唔會觸發，小朋友根本冇掣聽返屋企人把聲。
+   呢度補一個明顯嘅掣：hzrec 有嗰隻字先顯示，撳就 say(隻字)——行返 v2.71
+   嗰條路（播錄音、blob 缺失自動 TTS fallback、停 TTS 唔撞聲），唔另開播放器。
+   現有行為全部保留：開卡／聽一聽照舊 TTS 讀「字，詞語」（唔自動播錄音，
+   免得詞語冇咗）；其他地方單字朗讀（遊戲等）照舊自動播錄音。 */
+(function(){
+'use strict';
+function el(id){return document.getElementById(id)}
+function eb(){try{return (typeof EB!=='undefined')?EB:0}catch(e){return 0}}
+function cmn(){try{return typeof VM!=='undefined'&&VM==='cmn'}catch(e){return false}}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+var U365=['聽屋企人讀','聽家人讀','Hear my family read it'];
+function label(){
+ var z=cmn()?U365[1]:U365[0],e=eb();
+ if(e===2)return esc(U365[2]);
+ if(e===1)return esc(z)+' <span style="font-size:13px;font-weight:400">· '+esc(U365[2])+'</span>';
+ return esc(z);
+}
+function curChar(){
+ try{if(window.cur&&typeof cur.c==='string'&&cur.c)return cur.c}catch(e){}
+ var d=el('dc'),t=d?(d.textContent||'').replace(/\s+/g,''):'';
+ return t.length===1?t:'';
+}
+function hasRec(c){
+ if(!c)return false;
+ try{
+  var o=JSON.parse(localStorage.getItem('hzrec')||'{}');
+  return !!(o&&typeof o==='object'&&!Array.isArray(o)&&o[c]);
+ }catch(e){return false}
+}
+function box(){
+ var b=el('rec365');if(b)return b;
+ var det=el('detail');if(!det)return null;
+ b=document.createElement('div');b.id='rec365';
+ b.style.cssText='text-align:center;margin:8px 0 2px';
+ var sayBtn=det.querySelector('button[onclick*="sayB"]');
+ if(sayBtn&&sayBtn.parentNode)sayBtn.parentNode.insertBefore(b,sayBtn.nextSibling);
+ else det.appendChild(b);
+ return b;
+}
+var _sig365=null;
+function refresh(){
+ var b=box();if(!b)return;
+ var c=curChar(),show=hasRec(c);
+ var sig=show?(c+'|'+eb()+'|'+(cmn()?1:0)):'';
+ if(sig===_sig365)return; /* 冇變唔重畫，防 observer 循環／閃 */
+ _sig365=sig;
+ b.innerHTML=show
+  ?'<button class="btn g" id="rec365btn" onclick="REC365.play()" '
+   +'style="font-size:20px;font-weight:800;padding:12px 22px;border-radius:16px">🎧 '+label()+'</button>'
+  :'';
+}
+window.REC365={
+ play:function(){
+  var c=curChar();
+  if(!c)return;
+  /* 單字 say＝v2.71 攔截播家長錄音；錄音唔見咗／播唔到就回落原本 TTS */
+  try{if(typeof say==='function')say(c)}catch(e){}
+ },
+ refresh:refresh,
+ _test:{U:U365,hasRec:hasRec}
+};
+/* 字卡點入都得：open() 之後補掣＋睇住 #dc 隻字變（nav／openChar 都經呢度）；
+   轉 EB／國語即刻換文案。 */
+try{
+ if(typeof window.open==='function'&&!window.open._rec365){
+  var _open365=window.open;
+  var _wOpen365=function(){var r=_open365.apply(this,arguments);refresh();return r};
+  _wOpen365._rec365=true;window.open=_wOpen365;
+ }
+ ['togEB','togVM'].forEach(function(k){
+  if(typeof window[k]==='function'&&!window[k]._rec365){
+   var f=window[k];
+   var w=function(){var r=f.apply(this,arguments);refresh();return r};
+   w._rec365=true;window[k]=w;
+  }
+ });
+ var dc=el('dc');
+ if(dc&&window.MutationObserver)
+  new MutationObserver(refresh).observe(dc,{childList:true,characterData:true,subtree:true});
+}catch(e){}
+refresh();
+})();
+
+/* v3.65 成語介紹插圖升級：66 張新繪本圖（idioms365-img.json，版本化 bundle，
+   入成語詳細頁先按需 fetch，SW 快取；唔原地覆寫 idioms-img.json）。
+   覆蓋 window.IDPIC（index 唔郁）；新圖載唔到→回落原本 IDPIC 舊圖，
+   舊圖都冇（斷網未載過）就淨文字，唔白頁。動畫故事（idiom304/310）唔經 IDPIC，冇郁。
+   .idiomimg 本身 width:min(430px,88vw);height:auto，近正方形新圖照原比例，
+   唔斬主體、唔拉伸，唔使改 CSS。 */
+(function(){
+'use strict';
+var M365={"七手八腳":"qi-shou-ba-jiao","一石二鳥":"yi-shi-er-niao","七上八下":"qi-shang-ba-xia","十年樹木":"shi-nian-shu-mu","百年樹人":"bai-nian-shu-ren","風和日麗":"feng-he-ri-li","九牛一毛":"jiu-niu-yi-mao","五光十色":"wu-guang-shi-se","心想事成":"xin-xiang-shi-cheng","春暖花開":"chun-nuan-hua-kai","花好月圓":"hua-hao-yue-yuan","一目了然":"yi-mu-liao-ran","三思而行":"san-si-er-xing","守口如瓶":"shou-kou-ru-ping","百發百中":"bai-fa-bai-zhong","一心一意":"yi-xin-yi-yi","三心二意":"san-xin-er-yi","十全十美":"shi-quan-shi-mei","萬事如意":"wan-shi-ru-yi","一馬當先":"yi-ma-dang-xian","指鹿為馬":"zhi-lu-wei-ma","一日千里":"yi-ri-qian-li","八仙過海":"ba-xian-guo-hai","狐假虎威":"hu-jia-hu-wei","六六大順":"liu-liu-da-shun","一言為定":"yi-yan-wei-ding","大吉大利":"da-ji-da-li","一帆風順":"yi-fan-feng-shun","守株待兔":"shou-zhu-dai-tu","愚公移山":"yu-gong-yi-shan","一知半解":"yi-zhi-ban-jie","六神無主":"liu-shen-wu-zhu","刻舟求劍":"ke-zhou-qiu-jian","十拿九穩":"shi-na-jiu-wen","對牛彈琴":"dui-niu-tan-qin","拔苗助長":"ba-miao-zhu-zhang","月明風清":"yue-ming-feng-qing","畫龍點睛":"hua-long-dian-jing","精衛填海":"jing-wei-tian-hai","胸有成竹":"xiong-you-cheng-zhu","雞犬不寧":"ji-quan-bu-ning","龍馬精神":"long-ma-jing-shen","五湖四海":"wu-hu-si-hai","水滴石穿":"shui-di-shi-chuan","程門立雪":"cheng-men-li-xue","坐井觀天":"zuo-jing-guan-tian","聚沙成塔":"ju-sha-cheng-ta","熟能生巧":"shu-neng-sheng-qiao","學無止境":"xue-wu-zhi-jing","紙上談兵":"zhi-shang-tan-bing","草船借箭":"cao-chuan-jie-jian","一鳴驚人":"yi-ming-jing-ren","葉公好龍":"ye-gong-hao-long","班門弄斧":"ban-men-nong-fu","三顧茅廬":"san-gu-mao-lu","負荊請罪":"fu-jing-qing-zui","勤能補拙":"qin-neng-bu-zhuo","畫蛇添足":"hua-she-tian-zu","掩耳盜鈴":"yan-er-dao-ling","笨鳥先飛":"ben-niao-xian-fei","聞雞起舞":"wen-ji-qi-wu","全神貫注":"quan-shen-guan-zhu","知錯能改":"zhi-cuo-neng-gai","亡羊補牢":"wang-yang-bu-lao","井底之蛙":"jing-di-zhi-wa","龜兔賽跑":"gui-tu-sai-pao"};
+var _old365=typeof window.IDPIC==='function'?window.IDPIC:null;
+var B365=null,S365=0; /* 0未載 1載緊 2載完 3失敗 */
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function img365(slug,alt){
+ var im=document.createElement('img');im.className='idiomimg';
+ im.src='data:image/webp;base64,'+B365[slug];im.alt=alt||'';return im;
+}
+function swap365(){
+ if(!B365)return;
+ document.querySelectorAll('.idiompic365[data-idiom365]').forEach(function(e){
+  var f=e.getAttribute('data-idiom365');
+  if(B365[f])e.replaceWith(img365(f,e.getAttribute('data-alt')||''));
+ });
+ /* feat363 動態載入之前已開咗成語頁：舊佔位／舊圖都換新圖 */
+ document.querySelectorAll('.idiompic[data-idiom]').forEach(function(e){
+  var f=e.getAttribute('data-idiom');
+  if(B365[f])e.replaceWith(img365(f,e.getAttribute('data-alt')||''));
+ });
+ document.querySelectorAll('img.idiomimg').forEach(function(e){
+  var f=M365[e.alt];
+  if(f&&B365[f]&&e.src.indexOf(B365[f].slice(0,64))<0)e.src='data:image/webp;base64,'+B365[f];
+ });
+}
+function fail365(){
+ S365=3;
+ document.querySelectorAll('.idiompic365[data-idiom365]').forEach(function(e){
+  var alt=e.getAttribute('data-alt')||'',h='';
+  try{if(_old365)h=_old365({idiom:alt})||''}catch(err){}
+  if(h){var t=document.createElement('span');t.innerHTML=h;
+   if(t.firstChild){e.replaceWith(t.firstChild);return}}
+  e.remove();
+ });
+}
+function load365(){
+ if(S365)return;S365=1;
+ fetch('idioms365-img.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+  .then(function(j){
+   if(!j||typeof j!=='object'||!Object.keys(j).length)throw new Error('empty');
+   B365=j;S365=2;swap365();
+  }).catch(fail365);
+}
+window.IDPIC=function(it){
+ var name=it&&it.idiom,f=name&&M365[name];
+ if(!f)return _old365?_old365(it):'';
+ if(B365&&B365[f])return '<img class="idiomimg" src="data:image/webp;base64,'+B365[f]+'" alt="'+esc(name)+'">';
+ if(S365===3||S365===2)return _old365?_old365(it):''; /* 失敗／bundle 缺呢張→舊圖 */
+ load365();
+ return '<span class="idiompic365" data-idiom365="'+f+'" data-alt="'+esc(name)+'"></span>';
+};
+window.ID365={_test:{map:M365,state:function(){return S365},loaded:function(){return B365?Object.keys(B365).length:0}}};
+try{if(document.querySelector('.idiompic[data-idiom],img.idiomimg'))load365()}catch(e){}
 })();
