@@ -105,7 +105,7 @@ var ACT={
  balloon:function(){if(typeof gBalloon!=='function')return false;gBalloon();return true},
  blocks:function(){if(typeof gBlocks!=='function')return false;gBlocks();return true},
  missions:function(){loadImgB(function(){missionsPage()});if(IMGBLOAD!==2)missionsPage();return true},
- storybook:function(){shelfPage();loadStory366(function(){if(storyView366==='shelf')shelfPage()});return true},
+ storybook:function(){shelfPage();loadStory366();return true},
  detective:function(){loadImgD(function(){detectivePage()});if(IMGDLOAD!==2)detectivePage();return true},
  food:function(){return nw('food')},season:function(){return nw('season')},
  plant:function(){return nw('plant')},weather:function(){return nw('weather')},
@@ -113,17 +113,31 @@ var ACT={
 };
 function nw(k){if(!window.NW||!NW.go)return false;NW.go(k);return true}
 /* ---- 圖 bundle（懶載入；失敗照用文字掣） ---- */
+/* feat367 載入修復（Wing 真機：feat366 成個 bundle 冇圖，4 新主角同其他新圖全空白）：
+   遠端檔／路徑／JSON／SW KEEP 全部核實冇事，SW 亦只快取 200（504／404 唔會入快取）；
+   個鑊係舊 loader 一失敗（新版啱啱推、Pages 未傳播齊回 404，或者手機網絡一下斷
+   經 SW 回 504）就 LOAD=2 成個 session 永久鎖死，唔重試、唔刷新，要重開 App 先有。
+   而家失敗自動重試 3 次（1.2／3.5／8 秒，pending 回調保留），重試晒都唔得就
+   LOAD 歸 0，下次入頁再試，永遠唔鎖死；圖到咗自動重畫仲睇緊嗰頁（見 storyRefresh367）。 */
+var bundleTry367={};
+function fetchBundle367(key,url,ok,fail){
+ fetch(url).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+ .then(function(j){
+  if(!j||typeof j!=='object'||Array.isArray(j))throw new Error('bad bundle');
+  bundleTry367[key]=0;ok(j)})
+ .catch(function(){
+  var n=bundleTry367[key]||0;bundleTry367[key]=n+1;
+  if(n<3)setTimeout(function(){fetchBundle367(key,url,ok,fail)},[1200,3500,8000][n]);
+  else{bundleTry367[key]=0;fail()} /* 文字卡照用；LOAD 歸 0，下次入頁再試 */});
+}
 var IMG=null,IMGLOAD=0,pending=[];
 function loadImg(cb){
  if(cb)pending.push(cb);
  if(IMGLOAD===2){flush();return}
  if(IMGLOAD===1)return;
  IMGLOAD=1;
- try{
-  fetch('feat363-img.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
-  .then(function(j){IMGLOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))IMG=j;flush()})
-  .catch(function(){IMGLOAD=2;flush()}); /* 斷網／404：IMG 留 null，文字版照行，唔重試轟炸 */
- }catch(e){IMGLOAD=2;flush()}
+ try{fetchBundle367('map','feat363-img.json',function(j){IMGLOAD=2;IMG=j;flush()},
+  function(){IMGLOAD=0;flush()})}catch(e){IMGLOAD=0;flush()}
 }
 function flush(){var p=pending;pending=[];p.forEach(function(f){try{f()}catch(e){}})}
 function img(id){return (IMG&&typeof IMG[id]==='string')?IMG[id]:''}
@@ -495,11 +509,8 @@ function loadImgC(cb){
  if(IMGCLOAD===2){flushC();return}
  if(IMGCLOAD===1)return;
  IMGCLOAD=1;
- try{
-  fetch('feat363c-img.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
-  .then(function(j){IMGCLOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))IMGC=j;flushC()})
-  .catch(function(){IMGCLOAD=2;flushC()});
- }catch(e){IMGCLOAD=2;flushC()}
+ try{fetchBundle367('c','feat363c-img.json',function(j){IMGCLOAD=2;IMGC=j;flushC()},
+  function(){IMGCLOAD=0;flushC()})}catch(e){IMGCLOAD=0;flushC()}
 }
 function flushC(){var p=pendingC;pendingC=[];p.forEach(function(f){try{f()}catch(e){}})}
 function imgC(id){return (IMGC&&typeof IMGC[id]==='string')?IMGC[id]:''}
@@ -510,17 +521,40 @@ function loadImgC2(cb){
  if(IMGC2LOAD===2){flushC2();return}
  if(IMGC2LOAD===1)return;
  IMGC2LOAD=1;
- try{
-  fetch('feat366-img.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
-  .then(function(j){IMGC2LOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))IMGC2=j;flushC2()})
-  .catch(function(){IMGC2LOAD=2;flushC2()}); /* 斷網／404：文字卡照用，唔重試轟炸 */
- }catch(e){IMGC2LOAD=2;flushC2()}
+ try{fetchBundle367('c2','feat366-img.json',function(j){IMGC2LOAD=2;IMGC2=j;flushC2()},
+  function(){IMGC2LOAD=0;flushC2()})}catch(e){IMGC2LOAD=0;flushC2()}
 }
 function flushC2(){var p=pendingC2;pendingC2=[];p.forEach(function(f){try{f()}catch(e){}})}
 function imgC2(id){return (IMGC2&&typeof IMGC2[id]==='string')?IMGC2[id]:''}
-function imgS(id){return imgC2(id)||imgC(id)} /* 故事書圖：新舊 key 唔撞，兩邊都查 */
-function loadStory366(cb){loadImg(cb);loadImgC(cb);loadImgC2(cb)} /* 地圖站圖＋C＋366 並行，邊個到先重畫邊個 */
-var storyView366=''; /* bundle 遲到只重畫仲睇緊嗰頁，唔好搶走小朋友已經去咗嘅頁 */
+/* feat367 圖層修復：8 事件＋8 結局舊圖自帶場景／季節／室內背景，疊場景會衝突
+   （Wing 真機：雪山＋秋天圍巾圖）。feat367-img.json 16 張同名中性奶油底貼紙
+   優先級最高覆蓋舊圖；入故事書先按需載，載唔到就 fallback 舊圖，唔白頁。
+   書只存 id，所以舊書自動出新圖。 */
+var IMG367=null,IMG367LOAD=0,pending367=[];
+function loadImg367(cb){
+ if(cb)pending367.push(cb);
+ if(IMG367LOAD===2){flush367();return}
+ if(IMG367LOAD===1)return;
+ IMG367LOAD=1;
+ try{fetchBundle367('f367','feat367-img.json',function(j){IMG367LOAD=2;IMG367=j;flush367()},
+  function(){IMG367LOAD=0;flush367()})}catch(e){IMG367LOAD=0;flush367()}
+}
+function flush367(){var p=pending367;pending367=[];p.forEach(function(f){try{f()}catch(e){}})}
+function img367(id){return (IMG367&&typeof IMG367[id]==='string')?IMG367[id]:''}
+function imgS(id){return img367(id)||imgC2(id)||imgC(id)} /* 故事書圖：367 貼紙優先，其餘新舊 key 唔撞 */
+var storyView366='',storyMsg367=''; /* bundle 遲到只重畫仲睇緊嗰頁，唔好搶走小朋友已經去咗嘅頁 */
+/* 圖遲到／重試成功：自動補返仲睇緊嗰頁（書架／選擇卡／閱讀頁都得，舊版閱讀頁
+   根本冇回調、快手揀完入咗閱讀頁就永遠唔補），唔使重開；改名／刪書確認唔重畫，
+   免食咗小朋友打緊嘅字；保留捲動位置，唔跳返頂。 */
+function storyRefresh367(){
+ var y=0;try{y=window.scrollY||0}catch(e){}
+ if(storyView366==='shelf')shelfPage(storyMsg367);
+ else if(storyView366==='step'&&SB&&SB.step!=null)stepPage();
+ else if(storyView366==='reader'&&SB&&SB.b)readerPage();
+ else return;
+ try{if(y)window.scrollTo(0,y)}catch(e){}
+}
+function loadStory366(cb){var f=cb||storyRefresh367;loadImg(f);loadImgC(f);loadImgC2(f);loadImg367(f)} /* 地圖站圖＋C＋366＋367 並行，邊個到先補邊個 */
 var U3={
  title:['我嘅故事書','我的故事書','My Storybook'],
  sub:['揀主角、地方同朋友，砌一本屬於你嘅故事書！','選主角、地方和朋友，做出一本屬於你的故事書！','Pick a hero, a place and a friend — make a storybook that is all yours!'],
@@ -801,7 +835,7 @@ function pageArt(b,art,big){
 }
 var SB=null; /* 砌緊／睇緊：{b:書, page, saved, draft, step} */
 function shelfPage(msg){
- storyView366='shelf';
+ storyView366='shelf';storyMsg367=msg||'';
  var p=prof();if(!p)return;
  var books=booksOf(p);
  var h='<div class="bar"><button class="btn l" onclick="show(\'home\')">← '+T(UI.home)+'</button>'
@@ -847,10 +881,38 @@ function stepPage(){
    }).join('')+'</div>';
  showPage(h);
 }
+/* 作者頁隻字（feat367 修：Wing 砌 2 本都係「肩」——舊版永遠攞 todayList()[0]）。
+   而家每本輪換：優先今日到期 → 最近初學（fd 新至舊）→ 合級別字（D 順序）；
+   避開已存書用過＋今次 session 用過（逐個小朋友計），字池夠就唔重複；
+   全池用晒先退而求其次避 session、再唔得先重用。揀咗即刻寫死入 b.ch，
+   存書跟書走，重讀唔會變；舊書本來就存 b.ch，照舊相容。 */
+var chUsed367={};
 function todayChar(){
- try{var l=window.V272&&V272.todayList&&V272.todayList();
-  if(l&&l.length&&l[0]&&typeof l[0].c==='string')return l[0].c}catch(e){}
- return '';
+ try{
+  var p=prof(),pid=p?p.id:'_',sess=chUsed367[pid]||(chUsed367[pid]=[]),used={};
+  sess.forEach(function(c){used[c]=1});
+  if(p)booksOf(p).forEach(function(b){if(b.ch)used[b.ch]=1});
+  var pool=[],have={};
+  function add(c){if(typeof c==='string'&&c&&c.length<=2&&!have[c]){have[c]=1;pool.push(c)}}
+  try{var l=window.V272&&V272.todayList&&V272.todayList();
+   if(l)l.forEach(function(d){if(d)add(d.c)})}catch(e){}
+  if(typeof D!=='undefined'&&typeof P!=='undefined'){
+   var fdN=function(c){var f=P[c]&&P[c].fd;if(!f)return 0;
+    var a=String(f).split('-');return (+a[0]||0)*10000+(+a[1]||0)*100+(+a[2]||0)};
+   D.filter(function(d){return P[d.c]&&P[d.c].seen>0})
+    .sort(function(a,b){return fdN(b.c)-fdN(a.c)})
+    .forEach(function(d){add(d.c)});
+   var lv=p&&p.level;
+   if(lv)D.forEach(function(d){if(d.L===lv)add(d.c)});
+  }
+  if(!pool.length)return '';
+  var pick=null,i;
+  for(i=0;i<pool.length;i++)if(!used[pool[i]]){pick=pool[i];break}
+  if(!pick)for(i=0;i<pool.length;i++)if(sess.indexOf(pool[i])<0){pick=pool[i];break}
+  if(!pick)pick=pool[0];
+  sess.push(pick);
+  return pick;
+ }catch(e){return ''}
 }
 function readerPage(){
  storyView366='reader';
@@ -1245,10 +1307,10 @@ window.FEAT363={
  missions:function(){loadImgB(function(){missionsPage()});if(IMGBLOAD!==2)missionsPage()},
  mission:function(k,mode){loadImgB(function(){startMission(k,mode)})},
  pick:pickItem,next:nextStep,sayTask:sayTask,
- storybook:function(){shelfPage();loadStory366(function(){if(storyView366==='shelf')shelfPage()})},
+ storybook:function(){shelfPage();loadStory366()},
  detective:function(){loadImgD(function(){detectivePage()});if(IMGDLOAD!==2)detectivePage()},
  makeBook:function(){if(!prof())return;SB={step:0,b:{open:Math.floor(Math.random()*OPENINGS.length),date:todayStr(),ch:todayChar()},page:0,draft:1,msg:''};
-  stepPage();loadStory366(function(){if(SB&&SB.step!=null&&storyView366==='step')stepPage()})},
+  stepPage();loadStory366()},
  pickCard:function(id){if(!SB||SB.step==null)return;
   SB.b[STEPS[SB.step][0]]=id;
   try{if(typeof sfx==='function')sfx('ok')}catch(e){}
@@ -1258,7 +1320,7 @@ window.FEAT363={
   try{if(typeof sfx==='function')sfx('win')}catch(e){}
   readerPage()},
  readBook:function(i){var p=prof();if(!p)return;var b=booksOf(p)[i];if(!b)return;
-  SB={b:b,page:0,draft:0,step:null,msg:'',idx:i};readerPage()},
+  SB={b:b,page:0,draft:0,step:null,msg:'',idx:i};readerPage();loadStory366()},
  turnPage:function(n){if(!SB)return;SB.page+=n;SB.msg='';readerPage()},
  sayPage:function(){if(!SB)return;sayText(bookPages(SB.b)[SB.page].t)},
  sayBook:function(){if(!SB)return;var ps=bookPages(SB.b);
@@ -1268,7 +1330,7 @@ window.FEAT363={
   if(books.length>=30){SB.msg=T(U3.full);readerPage();return}
   books.unshift(SB.b);store(p).books=books;store(p).did.library=1;store(p).vis.library=1;save();
   SB.draft=0;SB.msg=T(U3.saved);readerPage()},
- delBook:function(i){var p=prof();if(!p)return;var b=booksOf(p)[i];if(!b)return;
+ delBook:function(i){var p=prof();if(!p)return;var b=booksOf(p)[i];if(!b)return;storyView366='del';
   showPage('<div class="bar"><button class="btn l" onclick="FEAT363.storybook()">\u2190 '+T(U3.back)+'</button></div>'
    +'<h2 class="f363-h">'+titleHTML(b)+'</h2>'+pageArt(b,'cover',1)
    +'<p class="f363c-text">'+T(U3.delq)+'</p><div class="f363c-nav">'
@@ -1292,7 +1354,7 @@ window.FEAT363={
  detectiveStart:function(l){loadImgD(function(){startDetective(l?1:0)})},
  detectivePick:pickDetective,detectiveNext:nextDetective,detectiveSay:detectiveSay,
  render:renderTile,
- _test:{ST:ST,UI:UI,ACT:ACT,img:img,loadImg:loadImg,store:store,U2:U2,MISSIONS:MISSIONS,imgB:imgB,loadImgB:loadImgB,game:function(){return G},taskText:taskText,U3:U3,HEROES:HEROES,PLACES:PLACES,FRIENDS:FRIENDS,OPENINGS:OPENINGS,EVENTS:EVENTS,ENDINGS:ENDINGS,bookPages:bookPages,bookTitle:bookTitle,booksOf:booksOf,imgC:imgC,loadImgC:loadImgC,imgC2:imgC2,loadImgC2:loadImgC2,imgS:imgS,placeImg:placeImg,cardImg:cardImg,pageArt:pageArt,defaultTitle:defaultTitle,customTitle:customTitle,titleHTML:titleHTML,sb:function(){return SB},U4:U4,PAIRS363:PAIRS363,imgD:imgD,loadImgD:loadImgD,dg:function(){return DG}}
+ _test:{ST:ST,UI:UI,ACT:ACT,img:img,loadImg:loadImg,store:store,U2:U2,MISSIONS:MISSIONS,imgB:imgB,loadImgB:loadImgB,game:function(){return G},taskText:taskText,U3:U3,HEROES:HEROES,PLACES:PLACES,FRIENDS:FRIENDS,OPENINGS:OPENINGS,EVENTS:EVENTS,ENDINGS:ENDINGS,bookPages:bookPages,bookTitle:bookTitle,booksOf:booksOf,imgC:imgC,loadImgC:loadImgC,imgC2:imgC2,loadImgC2:loadImgC2,img367:img367,loadImg367:loadImg367,todayChar:todayChar,imgS:imgS,placeImg:placeImg,cardImg:cardImg,pageArt:pageArt,defaultTitle:defaultTitle,customTitle:customTitle,titleHTML:titleHTML,sb:function(){return SB},U4:U4,PAIRS363:PAIRS363,imgD:imgD,loadImgD:loadImgD,dg:function(){return DG}}
 };
 /* ---- 主頁入口（地圖縮圖，唔係 emoji 圖） ---- */
 function tileHTML(){
