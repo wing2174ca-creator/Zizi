@@ -1051,4 +1051,25 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v334=function(){return {main:MAIN334,mainLoad:M334LOAD,has:function(c){return !!m334Img(c)}}}}catch(e){}
+/* ===== v3.35 P2剩45+P3頭15主圖60字（main335.json）。照例句情境圖，真格線裁切；CEIDX 1900+/E0B00+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN335='臉髮皮教買照抱吐掛採運病服甜冰寒錢瓶籃牆屋室袋貨針鼓竹鍋餅裙銀村鄉島桃梨蕉熊猴鼠洞波森棵夜舌膀汗體顏軍皇居甲司者帝娘告訴';
+var M335B=null,M335LOAD=0,M335KEY={};
+function m335Img(c,cls){var u=b326src(M335B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m335Load(){if(M335LOAD)return;M335LOAD=1;
+ try{fetch('main335.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M335LOAD=2;if(j&&typeof j==='object')M335B=j;
+   document.querySelectorAll('.m335[data-m335]').forEach(function(x){var h=m335Img(x.getAttribute('data-m335'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m335');if(h)x.innerHTML=h})}).catch(function(){M335LOAD=2})}catch(e){M335LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v335){
+  allD().forEach(function(d){var i=MAIN335.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0B00+i);M335KEY[k]={c:d.c,old:d.e};CEIDX[k]=1900+i;d.e=k;});
+  var _ce335=cePic;
+  var _w335=function(em,cls){var k=M335KEY[em];if(!k)return _ce335(em,cls);
+   var h=m335Img(k.c,cls);if(h)return h;
+   if(M335LOAD===2)return _ce335(k.old,cls);
+   m335Load();return '<span class="m335" data-m335="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce335(k.old,cls)+'</span>';};
+  _w335._v335=true;cePic=_w335;window.CEPIC=_w335;setTimeout(m335Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v335=function(){return {main:MAIN335,mainLoad:M335LOAD,has:function(c){return !!m335Img(c)}}}}catch(e){}
 })();
