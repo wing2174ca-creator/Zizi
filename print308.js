@@ -1240,4 +1240,25 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v343=function(){return {main:MAIN343,mainLoad:M343LOAD,has:function(c){return !!m343Img(c)}}}}catch(e){}
+/* ===== v3.44 P7P8主圖60字（main344.json）。照例句情境圖，真格線裁切；CEIDX 2520+/E102C+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN344='爭厚吉咒咖哩言朗砰查映示究研命社京奉版則介依內阻迫仍代何未否至尚既甚易幻巧困耐狹修秀宣勾弧扁扇烙泰陀埃捨掀掉掏插揮搓搭搗';
+var M344B=null,M344LOAD=0,M344KEY={};
+function m344Img(c,cls){var u=b326src(M344B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m344Load(){if(M344LOAD)return;M344LOAD=1;
+ try{fetch('main344.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M344LOAD=2;if(j&&typeof j==='object')M344B=j;
+   document.querySelectorAll('.m344[data-m344]').forEach(function(x){var h=m344Img(x.getAttribute('data-m344'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m344');if(h)x.innerHTML=h})}).catch(function(){M344LOAD=2})}catch(e){M344LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v344){
+  allD().forEach(function(d){var i=MAIN344.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE102C+i);M344KEY[k]={c:d.c,old:d.e};CEIDX[k]=2520+i;d.e=k;});
+  var _ce344=cePic;
+  var _w344=function(em,cls){var k=M344KEY[em];if(!k)return _ce344(em,cls);
+   var h=m344Img(k.c,cls);if(h)return h;
+   if(M344LOAD===2)return _ce344(k.old,cls);
+   m344Load();return '<span class="m344" data-m344="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce344(k.old,cls)+'</span>';};
+  _w344._v344=true;cePic=_w344;window.CEPIC=_w344;setTimeout(m344Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v344=function(){return {main:MAIN344,mainLoad:M344LOAD,has:function(c){return !!m344Img(c)}}}}catch(e){}
 })();
