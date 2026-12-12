@@ -1219,4 +1219,25 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v342=function(){return {main:MAIN342,mainLoad:M342LOAD,has:function(c){return !!m342Img(c)}}}}catch(e){}
+/* ===== v3.43 P6P7主圖60字（main343.json）。照例句情境圖，真格線裁切；CEIDX 2460+/E0FF0+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN343='準愈竟佛吳妻姆娥尼母健肢眨背倍束丈寸串均秒津旱川災谷峰峽氧汁治沾泣注泳浮投拋拌招拭捐引甩封艾芝芬芳苔荒材玉郁革昂姿孤彼忽';
+var M343B=null,M343LOAD=0,M343KEY={};
+function m343Img(c,cls){var u=b326src(M343B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m343Load(){if(M343LOAD)return;M343LOAD=1;
+ try{fetch('main343.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M343LOAD=2;if(j&&typeof j==='object')M343B=j;
+   document.querySelectorAll('.m343[data-m343]').forEach(function(x){var h=m343Img(x.getAttribute('data-m343'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m343');if(h)x.innerHTML=h})}).catch(function(){M343LOAD=2})}catch(e){M343LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v343){
+  allD().forEach(function(d){var i=MAIN343.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0FF0+i);M343KEY[k]={c:d.c,old:d.e};CEIDX[k]=2460+i;d.e=k;});
+  var _ce343=cePic;
+  var _w343=function(em,cls){var k=M343KEY[em];if(!k)return _ce343(em,cls);
+   var h=m343Img(k.c,cls);if(h)return h;
+   if(M343LOAD===2)return _ce343(k.old,cls);
+   m343Load();return '<span class="m343" data-m343="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce343(k.old,cls)+'</span>';};
+  _w343._v343=true;cePic=_w343;window.CEPIC=_w343;setTimeout(m343Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v343=function(){return {main:MAIN343,mainLoad:M343LOAD,has:function(c){return !!m343Img(c)}}}}catch(e){}
 })();
