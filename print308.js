@@ -1308,4 +1308,25 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v346=function(){return {main:MAIN346,mainLoad:M346LOAD,has:function(c){return !!m346Img(c)}}}}catch(e){}
+/* ===== v3.47 P9主圖60字（main347.json）。照例句情境圖，真格線裁切；CEIDX 2700+/E10E0+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN347='橘熟稻糧鹹蕾薄藥蘆蘿灘震霜嶺叢廟廣樓橋壁磚錶鍵鎚鎖鐘鑰艘皺療瞧瞬癢饑髒調謎讚響慮憑憾獨優勵豪領穆羅繁繼齊億暫曉臨舊賣輸獻';
+var M347B=null,M347LOAD=0,M347KEY={};
+function m347Img(c,cls){var u=b326src(M347B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m347Load(){if(M347LOAD)return;M347LOAD=1;
+ try{fetch('main347.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M347LOAD=2;if(j&&typeof j==='object')M347B=j;
+   document.querySelectorAll('.m347[data-m347]').forEach(function(x){var h=m347Img(x.getAttribute('data-m347'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m347');if(h)x.innerHTML=h})}).catch(function(){M347LOAD=2})}catch(e){M347LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v347){
+  allD().forEach(function(d){var i=MAIN347.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE10E0+i);M347KEY[k]={c:d.c,old:d.e};CEIDX[k]=2700+i;d.e=k;});
+  var _ce347=cePic;
+  var _w347=function(em,cls){var k=M347KEY[em];if(!k)return _ce347(em,cls);
+   var h=m347Img(k.c,cls);if(h)return h;
+   if(M347LOAD===2)return _ce347(k.old,cls);
+   m347Load();return '<span class="m347" data-m347="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce347(k.old,cls)+'</span>';};
+  _w347._v347=true;cePic=_w347;window.CEPIC=_w347;setTimeout(m347Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v347=function(){return {main:MAIN347,mainLoad:M347LOAD,has:function(c){return !!m347Img(c)}}}}catch(e){}
 })();
