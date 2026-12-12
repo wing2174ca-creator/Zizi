@@ -1198,4 +1198,25 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v341=function(){return {main:MAIN341,mainLoad:M341LOAD,has:function(c){return !!m341Img(c)}}}}catch(e){}
+/* ===== v3.42 P6主圖60字（main342.json）。照例句情境圖，真格線裁切；CEIDX 2400+/E0FB4+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN342='繞翔隨遇載蹈液溼漠漫漸潤灑灣梢麻蒼瓣穫槍模標鋒鑽毫貴費資質產習類專理章術程解疑瞭觀善密盛嫩複糟黏爛晨隆障鎮幅幕寬層耀順態';
+var M342B=null,M342LOAD=0,M342KEY={};
+function m342Img(c,cls){var u=b326src(M342B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m342Load(){if(M342LOAD)return;M342LOAD=1;
+ try{fetch('main342.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M342LOAD=2;if(j&&typeof j==='object')M342B=j;
+   document.querySelectorAll('.m342[data-m342]').forEach(function(x){var h=m342Img(x.getAttribute('data-m342'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m342');if(h)x.innerHTML=h})}).catch(function(){M342LOAD=2})}catch(e){M342LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v342){
+  allD().forEach(function(d){var i=MAIN342.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0FB4+i);M342KEY[k]={c:d.c,old:d.e};CEIDX[k]=2400+i;d.e=k;});
+  var _ce342=cePic;
+  var _w342=function(em,cls){var k=M342KEY[em];if(!k)return _ce342(em,cls);
+   var h=m342Img(k.c,cls);if(h)return h;
+   if(M342LOAD===2)return _ce342(k.old,cls);
+   m342Load();return '<span class="m342" data-m342="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce342(k.old,cls)+'</span>';};
+  _w342._v342=true;cePic=_w342;window.CEPIC=_w342;setTimeout(m342Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v342=function(){return {main:MAIN342,mainLoad:M342LOAD,has:function(c){return !!m342Img(c)}}}}catch(e){}
 })();
