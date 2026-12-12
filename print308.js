@@ -1114,4 +1114,25 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v337=function(){return {main:MAIN337,mainLoad:M337LOAD,has:function(c){return !!m337Img(c)}}}}catch(e){}
+/* ===== v3.38 P4主圖60字（main338.json）。照例句情境圖，真格線裁切；CEIDX 2160+/E0E00+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN338='描拜拖鋪乾悄惜沉透簡舒軟硬壯酸痛味鮮傘椅盆布具餐糕豆煙鏡景店報區塑戶舟虎蛇鹿狐鴉苗柳岸露植夕菇世界各約永已經當歲興互反雖';
+var M338B=null,M338LOAD=0,M338KEY={};
+function m338Img(c,cls){var u=b326src(M338B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m338Load(){if(M338LOAD)return;M338LOAD=1;
+ try{fetch('main338.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M338LOAD=2;if(j&&typeof j==='object')M338B=j;
+   document.querySelectorAll('.m338[data-m338]').forEach(function(x){var h=m338Img(x.getAttribute('data-m338'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m338');if(h)x.innerHTML=h})}).catch(function(){M338LOAD=2})}catch(e){M338LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v338){
+  allD().forEach(function(d){var i=MAIN338.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0E00+i);M338KEY[k]={c:d.c,old:d.e};CEIDX[k]=2160+i;d.e=k;});
+  var _ce338=cePic;
+  var _w338=function(em,cls){var k=M338KEY[em];if(!k)return _ce338(em,cls);
+   var h=m338Img(k.c,cls);if(h)return h;
+   if(M338LOAD===2)return _ce338(k.old,cls);
+   m338Load();return '<span class="m338" data-m338="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce338(k.old,cls)+'</span>';};
+  _w338._v338=true;cePic=_w338;window.CEPIC=_w338;setTimeout(m338Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v338=function(){return {main:MAIN338,mainLoad:M338LOAD,has:function(c){return !!m338Img(c)}}}}catch(e){}
 })();
