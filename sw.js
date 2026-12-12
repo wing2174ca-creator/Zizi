@@ -3,10 +3,10 @@
    內容唔會原地改）保留照查，舊用家唔使重新下載；核心檔同無版本號 bundle 由舊快取剔走，
    免得舊 index／舊圖遮住新版（無版本號 bundle 用到先重新載一次）。
    斷網：導航出快取 index；未載過嘅 bundle 回 504，App 本身 fallback 舊圖／emoji／文字，唔白頁。 */
-var V='zzyg-v150',IMG='zzyg-img';
+var V='zzyg-v151',IMG='zzyg-img';
 var F=['./','./index.html','./manifest.webmanifest','./avatar297.js','./idiom304.js','./mission308.js','./print308.js','./idiom310.js','./feat363.js'];
 var F2=['./icon-192.png','./icon-512.png','./icon-maskable-512.png','./privacy.html','./ARPHICPL.TXT'];
-var KEEP=/(?:main3\d\d|comic3\d\d|feat363\w?-img|pic314|evo326|idiom-anim304|idiom-gt310|idioms365-img)\.json$/;
+var KEEP=/(?:main3\d\d|comic3\d\d|feat363\w?-img|pic314|evo326|idiom-anim304|idiom-gt310|idioms365-img|feat366-img)\.json$/;
 self.addEventListener('install',function(e){
  e.waitUntil(caches.open(V).then(function(c){
   return c.addAll(F).then(function(){

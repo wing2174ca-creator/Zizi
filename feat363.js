@@ -105,7 +105,7 @@ var ACT={
  balloon:function(){if(typeof gBalloon!=='function')return false;gBalloon();return true},
  blocks:function(){if(typeof gBlocks!=='function')return false;gBlocks();return true},
  missions:function(){loadImgB(function(){missionsPage()});if(IMGBLOAD!==2)missionsPage();return true},
- storybook:function(){loadImgC(function(){shelfPage()});if(IMGCLOAD!==2)shelfPage();return true},
+ storybook:function(){shelfPage();loadStory366(function(){if(storyView366==='shelf')shelfPage()});return true},
  detective:function(){loadImgD(function(){detectivePage()});if(IMGDLOAD!==2)detectivePage();return true},
  food:function(){return nw('food')},season:function(){return nw('season')},
  plant:function(){return nw('plant')},weather:function(){return nw('weather')},
@@ -483,7 +483,12 @@ function finishMission(){
    創作唔派星（唔係答題，派星只會變刷星；星星照舊由學習活動中央入賬）。
    書存本地 profile p.feat363.books（最多 12 本，入備份，零雲端零上傳）。
    圖：feat363c-img.json（3 主角＋4 朋友＋4 事件＋4 結局＋湖邊＋故事書），
-   地方另外 5 個重用已審計嘅地圖站圖；斷網／bundle 失敗文字卡照砌照讀。 */
+   地方另外 5 個重用已審計嘅地圖站圖；斷網／bundle 失敗文字卡照砌照讀。
+   feat366 擴充：主角 8／地方 13（加屋企重用地圖站圖）／朋友 8／事件 8／
+   結局 8／開頭 8（舊開頭 0-3 原封不動）；新圖 feat366-img.json 入故事書
+   先按需載入（同 C 並行，主頁唔載）；每本書可自訂書名（b.title，入
+   profile 備份）；書架上限 12→30（書只存 id 唔存圖，實測見 verify366）。
+   新事件／結局唔提天氣同室內外，任何組合都通順。 */
 var IMGC=null,IMGCLOAD=0,pendingC=[];
 function loadImgC(cb){
  if(cb)pendingC.push(cb);
@@ -498,6 +503,24 @@ function loadImgC(cb){
 }
 function flushC(){var p=pendingC;pendingC=[];p.forEach(function(f){try{f()}catch(e){}})}
 function imgC(id){return (IMGC&&typeof IMGC[id]==='string')?IMGC[id]:''}
+/* feat366 新圖 bundle：入故事書先載，同 C 並行；主頁縮圖唔觸發佢 */
+var IMGC2=null,IMGC2LOAD=0,pendingC2=[];
+function loadImgC2(cb){
+ if(cb)pendingC2.push(cb);
+ if(IMGC2LOAD===2){flushC2();return}
+ if(IMGC2LOAD===1)return;
+ IMGC2LOAD=1;
+ try{
+  fetch('feat366-img.json').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+  .then(function(j){IMGC2LOAD=2;if(j&&typeof j==='object'&&!Array.isArray(j))IMGC2=j;flushC2()})
+  .catch(function(){IMGC2LOAD=2;flushC2()}); /* 斷網／404：文字卡照用，唔重試轟炸 */
+ }catch(e){IMGC2LOAD=2;flushC2()}
+}
+function flushC2(){var p=pendingC2;pendingC2=[];p.forEach(function(f){try{f()}catch(e){}})}
+function imgC2(id){return (IMGC2&&typeof IMGC2[id]==='string')?IMGC2[id]:''}
+function imgS(id){return imgC2(id)||imgC(id)} /* 故事書圖：新舊 key 唔撞，兩邊都查 */
+function loadStory366(cb){loadImg(cb);loadImgC(cb);loadImgC2(cb)} /* 地圖站圖＋C＋366 並行，邊個到先重畫邊個 */
+var storyView366=''; /* bundle 遲到只重畫仲睇緊嗰頁，唔好搶走小朋友已經去咗嘅頁 */
 var U3={
  title:['我嘅故事書','我的故事書','My Storybook'],
  sub:['揀主角、地方同朋友，砌一本屬於你嘅故事書！','選主角、地方和朋友，做出一本屬於你的故事書！','Pick a hero, a place and a friend — make a storybook that is all yours!'],
@@ -511,7 +534,7 @@ var U3={
  readall:['讀晒成本','讀完整本','Read the whole book'],
  save:['存入書架','存入書架','Save to my shelf'],
  saved:['已經存入書架喇！','已經存入書架了！','Saved to your shelf!'],
- full:['書架滿喇（12 本）。刪走一本舊書，先可以存新書。','書架滿了（12 本）。刪掉一本舊書，才可以存新書。','Your shelf is full (12 books). Delete an old book to save a new one.'],
+ full:['書架滿喇（30 本）。刪走一本舊書，先可以存新書。','書架滿了（30 本）。刪掉一本舊書，才可以存新書。','Your shelf is full (30 books). Delete an old book to save a new one.'],
  again:['再砌一本','再做一本','Make another'],
  print:['列印呢本書','列印這本書','Print this book'],
  del:['刪書','刪書','Delete'],
@@ -522,6 +545,15 @@ var U3={
  cover:['封面','封面','Cover'],
  author:['作者嘅話','作者的話','From the author'],
  nostar:['砌書係創作，唔派星星；星星留返俾學習活動。','做書是創作，不派星星；星星留給學習活動。','Making books is for fun — stars come from learning activities.'],
+ rename:['改書名','改書名','Rename'],
+ renameq:['俾呢本書一個新名啦！','給這本書一個新名字吧！','Give this book a new name!'],
+ renamehint:['最多 20 個字，唔可以係空嘅。','最多 20 個字，不可以是空的。','Up to 20 characters, and it cannot be empty.'],
+ confirm:['確定','確定','Done'],
+ cancel:['取消','取消','Cancel'],
+ defname:['回復預設名','恢復預設名字','Use the default name'],
+ emptyname:['書名唔可以係空嘅，寫個名啦！','書名不可以是空的，寫個名字吧！','The name cannot be empty — please write a name!'],
+ toolong:['書名最多 20 個字，寫短少少啦！','書名最多 20 個字，寫短一點吧！','Names can be up to 20 characters — please make it a little shorter!'],
+ renamed:['書名改好喇！','書名改好了！','Name saved!'],
  step:['第','第','Step '],
  q_hero:['邊個做主角？','誰做主角？','Who is the hero?'],
  q_place:['故事喺邊度發生？','故事在哪裡發生？','Where does the story happen?'],
@@ -538,6 +570,14 @@ var HEROES=[
  {id:'beaver',img:'h_beaver',label:['海狸木木','海狸木木','Mumu the beaver'],name:['木木','木木','Mumu'],
   w:['佢哋','他們','They'],u:['佢哋','他們','them']},
  {id:'squirrel',img:'h_squirrel',label:['松鼠跳跳','松鼠跳跳','Tiu Tiu the squirrel'],name:['跳跳','跳跳','Tiu Tiu'],
+  w:['佢哋','他們','They'],u:['佢哋','他們','them']},
+ {id:'rabbit',img:'h_rabbit',label:['小兔蹦蹦','小兔蹦蹦','Bengbeng the bunny'],name:['蹦蹦','蹦蹦','Bengbeng'],
+  w:['佢哋','他們','They'],u:['佢哋','他們','them']},
+ {id:'penguin',img:'h_penguin',label:['小企鵝冰冰','小企鵝冰冰','Bingbing the penguin'],name:['冰冰','冰冰','Bingbing'],
+  w:['佢哋','他們','They'],u:['佢哋','他們','them']},
+ {id:'fox',img:'h_fox',label:['小狐狸橙橙','小狐狸橙橙','Chengcheng the fox'],name:['橙橙','橙橙','Chengcheng'],
+  w:['佢哋','他們','They'],u:['佢哋','他們','them']},
+ {id:'turtle',img:'h_turtle',label:['小烏龜慢慢','小烏龜慢慢','Manman the turtle'],name:['慢慢','慢慢','Manman'],
   w:['佢哋','他們','They'],u:['佢哋','他們','them']}
 ];
 /* 地方：lake 喺 C bundle，其餘重用地圖站圖；loc 入句，det 地方專屬景物句 */
@@ -553,7 +593,21 @@ var PLACES=[
  {id:'lake',src:'c',label:['湖邊','湖邊','The Lake'],loc:['閃閃發光嘅湖邊','閃閃發光的湖邊','the sparkling lake'],
   det:['湖水閃閃發光，紅色小船喺碼頭旁邊輕輕搖。','湖水閃閃發光，紅色小船在碼頭旁邊輕輕搖。','The water sparkled, and a little red canoe rocked gently by the dock.']},
  {id:'school',src:'map',label:['學校','學校','School'],loc:['充滿笑聲嘅學校','充滿笑聲的學校','the happy school'],
-  det:['黃色校巴停喺門口，遊樂場傳嚟小朋友嘅笑聲。','黃色校車停在門口，遊樂場傳來小朋友的笑聲。','The yellow school bus waited at the door, and laughter floated over from the playground.']}
+  det:['黃色校巴停喺門口，遊樂場傳嚟小朋友嘅笑聲。','黃色校車停在門口，遊樂場傳來小朋友的笑聲。','The yellow school bus waited at the door, and laughter floated over from the playground.']},
+ {id:'home',src:'map',label:['屋企','家裡','Home'],loc:['暖笠笠嘅屋企','溫暖的家','the warm home'],
+  det:['廚房暖笠笠，枱上面有一碟熱辣辣嘅餃子，香噴噴。','廚房暖暖的，桌子上有一盤熱呼呼的餃子，香噴噴的。','The kitchen was warm, and a plate of hot dumplings on the table smelled wonderful.']},
+ {id:'farm',src:'c2',img:'p_farm',label:['農場','農場','The Farm'],loc:['青青草地旁邊嘅農場','青青草地旁邊的農場','the farm by the green fields'],
+  det:['草地青青，柵欄一排排，遠處傳嚟小動物嘅叫聲。','草地青青，柵欄一排排，遠處傳來小動物的叫聲。','The fields were green, the fences stood in rows, and little animal sounds drifted over from far away.']},
+ {id:'festival',src:'c2',img:'p_festival',label:['節日市集','節日市集','Festival Market'],loc:['熱鬧又多彩嘅節日市集','熱鬧又多彩的節日市集','the bright and busy festival market'],
+  det:['小攤檔一檔接一檔，周圍有笑聲，空氣入面有小食嘅香味。','小攤位一個接一個，四周有笑聲，空氣裡有小吃的香味。','Little stalls stood side by side, laughter was all around, and the air smelled of tasty snacks.']},
+ {id:'forest',src:'c2',img:'p_forest',label:['森林小路','森林小路','Forest Path'],loc:['高高大樹之間嘅森林小路','高高大樹之間的森林小路','the forest path among the tall trees'],
+  det:['大樹高高，葉仔沙沙響，小路慢慢伸向前。','大樹高高，葉子沙沙響，小路慢慢伸向前。','The trees stood tall, the leaves rustled softly, and the little path stretched on ahead.']},
+ {id:'train',src:'c2',img:'p_train',label:['火車站','火車站','Train Station'],loc:['有長長路軌嘅火車站','有長長鐵軌的火車站','the train station with the long tracks'],
+  det:['路軌伸到好遠，火車靜靜咁等緊，車站入面有輕輕嘅人聲。','鐵軌伸到好遠，火車靜靜地等著，車站裡有輕輕的人聲。','The tracks stretched far away, a train waited quietly, and soft voices filled the station.']},
+ {id:'rink',src:'c2',img:'p_rink',label:['溜冰場','溜冰場','Skating Rink'],loc:['平平滑滑嘅溜冰場','平平滑滑的溜冰場','the smooth skating rink'],
+  det:['冰面平平滑滑，閃住輕輕嘅光，溜冰鞋劃出一條條彎彎嘅線。','冰面平平滑滑，閃著輕輕的光，溜冰鞋劃出一條條彎彎的線。','The ice was smooth and shining softly, and skates had drawn curving lines all over it.']},
+ {id:'bakery',src:'c2',img:'p_bakery',label:['麵包店','麵包店','The Bakery'],loc:['香噴噴嘅麵包店','香噴噴的麵包店','the sweet-smelling bakery'],
+  det:['架上面排滿麵包同小蛋糕，成間店都係暖暖嘅香味。','架子上排滿麵包和小蛋糕，整間店都是暖暖的香味。','Bread and little cakes filled the shelves, and the whole shop smelled warm and sweet.']}
 ];
 var FRIENDS=[
  {id:'grandma',img:'f_grandma',label:['嫲嫲','奶奶','Grandma'],name:['嫲嫲','奶奶','Grandma'],
@@ -563,14 +617,26 @@ var FRIENDS=[
  {id:'goose',img:'f_goose',label:['野雁飛飛','野雁飛飛','Feifei the goose'],name:['飛飛','飛飛','Feifei'],
   intro:['飛飛拍住翼，輕輕咁降落喺旁邊。','飛飛拍著翅膀，輕輕地降落在旁邊。','Feifei flapped down and landed softly nearby.']},
  {id:'owl',img:'f_owl',label:['貓頭鷹老師','貓頭鷹老師','Teacher Owl'],name:['貓頭鷹老師','貓頭鷹老師','Teacher Owl'],
-  intro:['貓頭鷹老師推一推眼鏡，笑住點頭。','貓頭鷹老師推一推眼鏡，笑著點頭。','Teacher Owl pushed up those round glasses and nodded with a smile.']}
+  intro:['貓頭鷹老師推一推眼鏡，笑住點頭。','貓頭鷹老師推一推眼鏡，笑著點頭。','Teacher Owl pushed up those round glasses and nodded with a smile.']},
+ {id:'grandpa',img:'f_grandpa',label:['爺爺','爺爺','Grandpa'],name:['爺爺','爺爺','Grandpa'],
+  intro:['爺爺笑住揮手，眼睛彎彎：「見到你真開心！」','爺爺笑著揮手，眼睛彎彎：「見到你真開心！」','Grandpa waved with a smile. “I am so happy to see you!”']},
+ {id:'deer',img:'f_deer',label:['小鹿花花','小鹿花花','Huahua the little deer'],name:['花花','花花','Huahua'],
+  intro:['花花輕輕行近，耳朵郁一郁，好奇咁眨眨眼。','花花輕輕走近，耳朵動一動，好奇地眨眨眼。','Huahua stepped closer, ears twitching, and blinked with curiosity.']},
+ {id:'panda',img:'f_panda',label:['熊貓團團','熊貓團團','Tuantuan the panda'],name:['團團','團團','Tuantuan'],
+  intro:['團團抱住圓圓嘅肚，笑到眼睛彎彎。','團團抱著圓圓的肚子，笑得眼睛彎彎。','Tuantuan hugged that round tummy and smiled with happy eyes.']},
+ {id:'robot',img:'f_robot',label:['小機械人叮叮','小機器人叮叮','Dingding the little robot'],name:['叮叮','叮叮','Dingding'],
+  intro:['叮叮眨下閃閃嘅眼睛，開心咁講：「叮！一齊玩啦！」','叮叮眨眨閃閃的眼睛，開心地說：「叮！一起玩吧！」','Dingding blinked bright eyes. “Ding! Let us play together!”']}
 ];
-/* 4 個開頭模板 {H}主角 {L}地方；之後接地方景物句 */
+/* 8 個開頭模板（0-3 係舊嘅，原封不動，舊書唔變）{H}主角 {L}地方；之後接地方景物句 */
 var OPENINGS=[
  ['有一日，{H}去到{L}。','有一天，{H}來到{L}。','One day, {H} went to {L}.'],
  ['太陽啱啱升起，{H}已經嚟到{L}喇。','太陽剛剛升起，{H}已經來到{L}了。','The sun had just come up, and {H} was already at {L}.'],
  ['{H}最鍾意去{L}，今日又嚟玩喇。','{H}最喜歡去{L}，今天又來玩了。','{H} loved {L} best of all, and today was a perfect day to visit.'],
- ['今日天氣好好，{H}決定去{L}探險。','今天天氣很好，{H}決定去{L}探險。','The weather was lovely, so {H} decided to explore {L}.']
+ ['今日天氣好好，{H}決定去{L}探險。','今天天氣很好，{H}決定去{L}探險。','The weather was lovely, so {H} decided to explore {L}.'],
+ ['{H}帶住大大嘅微笑，嚟到{L}。','{H}帶著大大的微笑，來到{L}。','{H} arrived at {L} with a great big smile.'],
+ ['今日係特別嘅一日，{H}去{L}玩。','今天是特別的一天，{H}去{L}玩。','Today was a special day, and {H} went to {L}.'],
+ ['{H}行呀行，終於嚟到{L}喇。','{H}走呀走，終於來到{L}了。','{H} walked and walked, and at last reached {L}.'],
+ ['故事開始喇！{H}喺{L}周圍望，準備迎接新奇事。','故事開始了！{H}在{L}四周看，準備迎接新奇的事。','The story had begun! {H} looked around {L}, ready for something new.']
 ];
 /* 4 個事件：逐個專屬兩頁，邊個主角／朋友／地方都成立（唔提天氣、室內外） */
 var EVENTS=[
@@ -601,7 +667,35 @@ var EVENTS=[
    'Suddenly, lovely music drifted over from far away. {F} swayed gently, and {H} just had to dance.'],
   ['{W}跳呀跳，笑呀笑，連風都好似跟住一齊唱歌。',
    '{W}跳呀跳，笑呀笑，連風都好像跟著一起唱歌。',
-   '{W} danced and laughed, and even the wind seemed to sing along.']]}
+   '{W} danced and laughed, and even the wind seemed to sing along.']]},
+ {id:'key',img:'a_key',label:['彩色鑰匙','彩色鑰匙','The colourful key'],pages:[
+  ['{H}發現一個小盒，旁邊有一條彩色鑰匙，閃住紅、黃、藍嘅光。{F}細細聲講：「呢條鑰匙會開咩呢？」',
+   '{H}發現一個小盒子，旁邊有一把彩色鑰匙，閃著紅、黃、藍的光。{F}小聲說：「這把鑰匙會打開什麼？」',
+   '{H} found a little box with a colourful key beside it, shining red, yellow and blue. {F} whispered, “What will this key open?”'],
+  ['{W}用鑰匙輕輕一扭，小盒打開喇，入面有好多閃閃嘅貼紙！',
+   '{W}用鑰匙輕輕一轉，小盒子打開了，裡面有好多閃閃的貼紙！',
+   '{W} turned the key gently, and the little box opened — inside were lots of sparkly stickers!']]},
+ {id:'plane',img:'a_plane',label:['紙飛機','紙飛機','The paper plane'],pages:[
+  ['{F}摺咗一隻紙飛機。{H}輕輕拎住，笑住講：「準備好喇！」',
+   '{F}摺了一架紙飛機。{H}輕輕拿著，笑著說：「準備好了！」',
+   '{F} folded a paper plane. {H} held it gently and smiled. “Ready!”'],
+  ['紙飛機輕輕飛起，轉咗一個大圈，又慢慢落返嚟。{W}拍手笑起嚟。',
+   '紙飛機輕輕飛起來，轉了一個大圈，又慢慢落下來。{W}拍手笑起來。',
+   'The paper plane flew up gently, made a big circle, and floated slowly down. {W} clapped and laughed.']]},
+ {id:'lantern',img:'a_lantern',label:['小燈籠','小燈籠','The little lantern'],pages:[
+  ['{F}拎出一盞小燈籠，燈籠上面畫住小花。{H}好奇咁望住。',
+   '{F}拿出一盞小燈籠，燈籠上面畫著小花。{H}好奇地看著。',
+   '{F} brought out a little lantern painted with small flowers. {H} looked on with curiosity.'],
+  ['燈籠亮起暖暖嘅光，照住{u}嘅笑臉。{W}覺得心入面都暖笠笠。',
+   '燈籠亮起暖暖的光，照著{u}的笑臉。{W}覺得心裡也暖暖的。',
+   'The lantern shone warm light around {u}. {W} felt warm and happy inside.']]},
+ {id:'bubbles',img:'a_bubbles',label:['彩虹泡泡','彩虹泡泡','Rainbow bubbles'],pages:[
+  ['{H}輕輕一吹，好多彩虹泡泡飛起嚟，每個都閃住唔同嘅顏色。',
+   '{H}輕輕一吹，好多彩虹泡泡飛起來，每一個都閃著不同的顏色。',
+   '{H} blew gently, and lots of rainbow bubbles rose up, each shining with different colours.'],
+  ['{F}輕輕掂一掂一個泡泡，「卜」一聲，泡泡變成閃閃嘅小光點。{W}笑到停唔到。',
+   '{F}輕輕碰一碰一個泡泡，「卜」一聲，泡泡變成閃閃的小光點。{W}笑個不停。',
+   '{F} touched one bubble ever so gently. Pop! It turned into tiny sparkles. {W} could not stop laughing.']]}
 ];
 var ENDINGS=[
  {id:'picnic',img:'e_picnic',label:['分享小食','分享小吃','Share a snack'],
@@ -619,7 +713,23 @@ var ENDINGS=[
  {id:'gohome',img:'e_home',label:['笑住返屋企','笑著回家','Home with a smile'],
   t:['天色慢慢暗落嚟，{H}帶住大大嘅微笑返屋企。今日真係開心嘅一日！',
      '天色慢慢暗下來，{H}帶著大大的微笑回家。今天真是開心的一天！',
-     'Slowly the sky grew dark, and {H} went home with a great big smile. What a happy day!']}
+     'Slowly the sky grew dark, and {H} went home with a great big smile. What a happy day!']},
+ {id:'dance',img:'e_dance',label:['一齊跳舞','一起跳舞','Dance together'],
+  t:['最後，{W}跟住輕輕嘅拍子一齊跳舞，轉呀轉，笑呀笑。呢個係最開心嘅結尾！',
+     '最後，{W}跟著輕輕的拍子一起跳舞，轉呀轉，笑呀笑。這是最開心的結尾！',
+     '{W} danced together to a gentle beat, turning and laughing. It was the happiest ending!']},
+ {id:'gift',img:'e_gift',label:['小禮物','小禮物','A little gift'],
+  t:['{F}攞出一份小禮物，{H}輕輕打開，入面有一張畫住心心嘅小卡。{H}笑住講：「多謝你！」',
+     '{F}拿出一份小禮物，{H}輕輕打開，裡面有一張畫著愛心的小卡。{H}笑著說：「謝謝你！」',
+     '{F} brought out a little gift. {H} opened it gently and found a card with a heart on it. {H} smiled. “Thank you!”']},
+ {id:'stars',img:'e_stars',label:['睇星星','看星星','Watch the stars'],
+  t:['{W}靜靜咁一齊睇閃閃嘅星星。{H}輕輕講：「星星好靚呀。」',
+     '{W}靜靜地一起看閃閃的星星。{H}輕輕說：「星星好美呀。」',
+     '{W} watched the twinkling stars together, ever so quietly. {H} whispered, “The stars are so pretty.”']},
+ {id:'story',img:'e_story',label:['溫暖故事','溫暖故事','A warm story'],
+  t:['{F}講咗一個溫暖嘅故事，{H}聽到心入面暖笠笠。故事完喇，{W}仲笑緊。',
+     '{F}說了一個溫暖的故事，{H}聽得心裡暖暖的。故事說完了，{W}還在笑。',
+     '{F} told a warm story, and {H} listened with a happy heart. {W} were still smiling when the story ended.']}
 ];
 function pickBy(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return a[0]}
 function fillT(t,b){ /* t=[粵,國,EN] 模板 → 填好嘅 [粵,國,EN] */
@@ -629,14 +739,25 @@ function fillT(t,b){ /* t=[粵,國,EN] 模板 → 填好嘅 [粵,國,EN] */
           .split('{F}').join(F.name[i]).split('{W}').join(H.w[i]).split('{u}').join(H.u[i]);
  });
 }
-function bookTitle(b){
+function defaultTitle(b){
  var H=pickBy(HEROES,b.hero),F=pickBy(FRIENDS,b.friend);
  return [H.name[0]+'同'+F.name[0]+'嘅一日',H.name[1]+'和'+F.name[1]+'的一天','A Happy Day with '+F.name[2]];
+}
+function customTitle(b){ /* 自訂名：trim、空當冇、上限 20 字（舊書冇 title 照預設） */
+ if(!b||typeof b.title!=='string')return '';
+ var t=b.title.trim();
+ return t?t.slice(0,20):'';
+}
+function bookTitle(b){var t=customTitle(b);return t?[t,t,t]:defaultTitle(b)}
+function titleHTML(b){ /* 自訂名係小朋友自己寫嘅：跳脫後原樣出一次，EB1 唔重複顯示 */
+ var t=customTitle(b);
+ return t?esc(t):T(defaultTitle(b));
 }
 function bookPages(b){ /* → [{art:'cover'|'place'|'meet'|'act'|'act2'|'end'|'author', t:[粵,國,EN]}] */
  var P=pickBy(PLACES,b.place),F=pickBy(FRIENDS,b.friend),
      A=pickBy(EVENTS,b.act),E=pickBy(ENDINGS,b.end);
- var o=fillT(OPENINGS[((b.open%4)+4)%4],b);
+ var oi=(typeof b.open==='number'&&isFinite(b.open))?Math.floor(b.open):0;
+ var o=fillT(OPENINGS[((oi%OPENINGS.length)+OPENINGS.length)%OPENINGS.length],b);
  var pages=[
   {art:'cover',t:bookTitle(b)},
   {art:'place',t:[o[0]+P.det[0],o[1]+P.det[1],o[2]+' '+P.det[2]]},
@@ -653,19 +774,19 @@ function bookPages(b){ /* → [{art:'cover'|'place'|'meet'|'act'|'act2'|'end'|'a
 }
 function booksOf(p){var s=store(p);
  if(!Array.isArray(s.books))s.books=[];
- s.books=s.books.filter(function(b){return b&&typeof b==='object'&&b.hero&&b.place&&b.friend&&b.act&&b.end}).slice(0,12);
+ s.books=s.books.filter(function(b){return b&&typeof b==='object'&&b.hero&&b.place&&b.friend&&b.act&&b.end}).slice(0,30);
  return s.books}
-function placeImg(id){var P=pickBy(PLACES,id);return P.src==='c'?imgC(id):img(id)}
+function placeImg(id){var P=pickBy(PLACES,id);return P.src==='c2'?imgC2(P.img||id):(P.src==='c'?imgC(id):img(id))}
 function heroHTML(b,px){
  if(b.hero==='me')return avatarHTML(px);
- var u=imgC(pickBy(HEROES,b.hero).img);
+ var u=imgS(pickBy(HEROES,b.hero).img);
  return u?'<div class="f363c-stk" style="width:'+px+'px"><img src="'+u+'" alt=""></div>':'';
 }
 function stkHTML(u,px){return u?'<div class="f363c-stk" style="width:'+px+'px"><img src="'+u+'" alt=""></div>':''}
 /* 每頁大圖：場景做底＋角色貼紙組合；斷網冇圖就出文字卡，唔白頁 */
 function pageArt(b,art,big){
- var scene=placeImg(b.place),F=imgC(pickBy(FRIENDS,b.friend).img),
-     A=imgC(pickBy(EVENTS,b.act).img),E=imgC(pickBy(ENDINGS,b.end).img),main='',over='';
+ var scene=placeImg(b.place),F=imgS(pickBy(FRIENDS,b.friend).img),
+     A=imgS(pickBy(EVENTS,b.act).img),E=imgS(pickBy(ENDINGS,b.end).img),main='',over='';
  if(art==='cover'){main=scene;over='<div class="f363c-o1">'+heroHTML(b,big?150:118)+'</div><div class="f363c-o2">'+stkHTML(F,big?150:118)+'</div>'}
  else if(art==='place'){main=scene;over='<div class="f363c-o1">'+heroHTML(b,128)+'</div>'}
  else if(art==='meet'){main=scene;over='<div class="f363c-o1">'+heroHTML(b,128)+'</div><div class="f363c-o2">'+stkHTML(F,128)+'</div>'}
@@ -680,6 +801,7 @@ function pageArt(b,art,big){
 }
 var SB=null; /* 砌緊／睇緊：{b:書, page, saved, draft, step} */
 function shelfPage(msg){
+ storyView366='shelf';
  var p=prof();if(!p)return;
  var books=booksOf(p);
  var h='<div class="bar"><button class="btn l" onclick="show(\'home\')">← '+T(UI.home)+'</button>'
@@ -687,14 +809,15 @@ function shelfPage(msg){
   +'<h2 class="f363-h">'+T(U3.title)+'</h2><p class="sub">'+T(U3.sub)+'</p>'
   +(msg?'<p class="f363c-msg">'+msg+'</p>':'')
   +'<p><button class="btn g f363c-big" onclick="FEAT363.makeBook()">📖 '+T(U3.make)+'</button></p>'
-  +'<h3>'+T(U3.shelf)+'（'+books.length+' / 12）</h3>';
+  +'<h3>'+T(U3.shelf)+'（'+books.length+' / 30）</h3>';
  if(!books.length)h+='<p class="sub">'+T(U3.empty)+'</p>';
  h+='<div class="f363c-shelf">'+books.map(function(b,i){
    var u=placeImg(b.place);
    return '<div class="f363c-book"><button class="f363c-cover" onclick="FEAT363.readBook('+i+')">'
     +(u?'<img src="'+u+'" alt="">':'<span class="f363c-noart2">📖</span>')
-    +'<b>'+T(bookTitle(b))+'</b><small>'+esc(b.date||'')+'</small></button>'
+    +'<b>'+titleHTML(b)+'</b><small>'+esc(b.date||'')+'</small></button>'
     +'<span class="f363c-row"><button class="btn" onclick="FEAT363.readBook('+i+')">'+T(U3.open)+'</button>'
+    +'<button class="btn l" data-f363c-rename="'+i+'" onclick="FEAT363.renameShelf('+i+')">✏️ '+T(U3.rename)+'</button>'
     +'<button class="btn l" onclick="FEAT363.delBook('+i+')">'+T(U3.del)+'</button></span></div>';
   }).join('')+'</div><p class="sub">'+T(U3.nostar)+'</p>';
  showPage(h);
@@ -705,9 +828,10 @@ var STEPS=[['hero',function(){return HEROES},'q_hero'],['place',function(){retur
 function cardImg(key,o){
  if(key==='place')return placeImg(o.id);
  if(key==='hero'&&o.id==='me')return '';
- return imgC(o.img);
+ return imgS(o.img);
 }
 function stepPage(){
+ storyView366='step';
  var st=STEPS[SB.step],key=st[0],opts=st[1]();
  var h='<div class="bar"><button class="btn l" onclick="FEAT363.storybook()">← '+T(U3.back)+'</button></div>'
   +'<h2 class="f363-h">'+T(U3.title)+' <span class="f363b-dots">'
@@ -729,11 +853,12 @@ function todayChar(){
  return '';
 }
 function readerPage(){
+ storyView366='reader';
  var b=SB.b,pages=bookPages(b);
  SB.page=Math.max(0,Math.min(SB.page,pages.length-1));
  var pg=pages[SB.page],last=SB.page===pages.length-1;
  var h='<div class="bar"><button class="btn l" onclick="FEAT363.storybook()">← '+T(U3.back)+'</button></div>'
-  +'<h2 class="f363-h">'+T(bookTitle(b))+'</h2>'
+  +'<h2 class="f363-h">'+titleHTML(b)+'</h2>'
   +'<p class="sub">'+(SB.page===0?T(U3.cover):(pg.art==='author'?T(U3.author):(SB.page+' / '+(pages.length-1))))+'</p>'
   +pageArt(b,pg.art,1)
   +(SB.page===0?'':'<p class="f363c-text" id="f363ctext">'+T(pg.t)+'</p>')
@@ -744,11 +869,41 @@ function readerPage(){
   +'<button class="btn g" '+(last?'disabled ':'')+'onclick="FEAT363.turnPage(1)">'+T(U3.nextp)+' →</button></div>'
   +'<div class="f363c-nav f363c-nav2">'
   +(SB.draft?'<button class="btn g f363c-big" id="f363csave" onclick="FEAT363.saveBook()">💾 '+T(U3.save)+'</button>':'')
+  +'<button class="btn l" id="f363crename" onclick="FEAT363.renameBook()">✏️ '+T(U3.rename)+'</button>'
   +'<button class="btn" onclick="FEAT363.printBook()">🖨️ '+T(U3.print)+'</button>'
   +'<button class="btn l" onclick="FEAT363.makeBook()">'+T(U3.again)+'</button>'
   +'<button class="btn l" onclick="FEAT363.storybook()">'+T(U3.shelf)+'</button></div>'
   +(SB.msg?'<p class="f363c-msg" id="f363cmsg">'+SB.msg+'</p>':'');
  showPage(h);
+}
+/* ---- 改書名（feat366）：reader（draft／已存都得）同書架都有入口；
+   大輸入框預填現名、確定／取消／回復預設名；上限 20 字、trim、空名唔收；
+   自訂名存 b.title（profile 入面，跟備份），顯示一律經 titleHTML 跳脫 ---- */
+var RN=null; /* {b:書, back:'reader'|'shelf'} */
+function renamePage(msg,val){
+ if(!RN||!RN.b)return;
+ storyView366='rename';
+ var cur=customTitle(RN.b)||(eb()===2?defaultTitle(RN.b)[2]:zh(defaultTitle(RN.b)));
+ var h='<div class="bar"><button class="btn l" onclick="FEAT363.renameCancel()">← '+T(U3.cancel)+'</button></div>'
+  +'<h2 class="f363-h">✏️ '+T(U3.rename)+'</h2>'
+  +'<p class="f363c-text">'+T(U3.renameq)+'</p>'
+  +'<p class="sub">'+T(U3.renamehint)+'</p>'
+  +'<p><input class="f363c-titlein" id="f363ctitle" type="text" maxlength="20" autocomplete="off" value="'+esc(val==null?cur:val)+'"></p>'
+  +(msg?'<p class="f363c-msg" id="f363crnmsg">'+msg+'</p>':'')
+  +'<div class="f363c-nav f363c-nav2">'
+  +'<button class="btn g f363c-big" id="f363crnyes" onclick="FEAT363.renameYes()">'+T(U3.confirm)+'</button>'
+  +'<button class="btn l" id="f363crncancel" onclick="FEAT363.renameCancel()">'+T(U3.cancel)+'</button>'
+  +'<button class="btn l" id="f363crndef" onclick="FEAT363.renameDefault()">'+T(U3.defname)+'</button></div>';
+ showPage(h);
+ try{var i=el('f363ctitle');if(i&&i.focus)i.focus()}catch(e){}
+}
+function renamePersist(){ /* 已存嘅書先即刻存 profile；draft 跟存書嗰陣一齊入 */
+ if(RN&&(RN.back==='shelf'||(SB&&!SB.draft&&RN.b===SB.b)))save();
+}
+function renameDone(msg){
+ var back=RN?RN.back:'shelf';RN=null;
+ if(back==='reader'&&SB){if(msg)SB.msg=msg;readerPage()}
+ else shelfPage(msg||'');
 }
 function sayText(t){ /* t=[粵,國,EN]；EB2 英文（剔走中文字元，例：今日字），其餘中央 say */
  try{
@@ -762,7 +917,7 @@ function printBook(){
  if(!pr)return;
  /* 跟 print308 做法：紙放 #v2print（@media print 只出佢），暫時 @page 唔逼紙度，
     A4／Letter 都得；封面＋每頁圖加文字，逐頁唔切開 */
- pr.innerHTML='<div class="f363c-print"><h1>'+T(bookTitle(b))+'</h1>'
+ pr.innerHTML='<div class="f363c-print"><h1>'+titleHTML(b)+'</h1>'
   +'<p class="f363c-pdate">'+T(U3.title)+' · '+esc(b.date||todayStr())+'</p>'
   +pages.map(function(pg,i){
     return '<div class="f363c-ppage">'+pageArt(b,pg.art,1)
@@ -1090,10 +1245,10 @@ window.FEAT363={
  missions:function(){loadImgB(function(){missionsPage()});if(IMGBLOAD!==2)missionsPage()},
  mission:function(k,mode){loadImgB(function(){startMission(k,mode)})},
  pick:pickItem,next:nextStep,sayTask:sayTask,
- storybook:function(){loadImgC(function(){shelfPage()});if(IMGCLOAD!==2)shelfPage()},
+ storybook:function(){shelfPage();loadStory366(function(){if(storyView366==='shelf')shelfPage()})},
  detective:function(){loadImgD(function(){detectivePage()});if(IMGDLOAD!==2)detectivePage()},
- makeBook:function(){if(!prof())return;SB={step:0,b:{open:Math.floor(Math.random()*4),date:todayStr(),ch:todayChar()},page:0,draft:1,msg:''};
-  loadImgC(function(){if(SB&&SB.step!=null)stepPage()});if(IMGCLOAD!==2)stepPage()},
+ makeBook:function(){if(!prof())return;SB={step:0,b:{open:Math.floor(Math.random()*OPENINGS.length),date:todayStr(),ch:todayChar()},page:0,draft:1,msg:''};
+  stepPage();loadStory366(function(){if(SB&&SB.step!=null&&storyView366==='step')stepPage()})},
  pickCard:function(id){if(!SB||SB.step==null)return;
   SB.b[STEPS[SB.step][0]]=id;
   try{if(typeof sfx==='function')sfx('ok')}catch(e){}
@@ -1110,22 +1265,34 @@ window.FEAT363={
   sayText([0,1,2].map(function(i){return ps.map(function(p){return p.t[i]}).join(i===2?' ':'')}))},
  saveBook:function(){var p=prof();if(!p||!SB||!SB.draft)return;
   var books=booksOf(p);
-  if(books.length>=12){SB.msg=T(U3.full);readerPage();return}
+  if(books.length>=30){SB.msg=T(U3.full);readerPage();return}
   books.unshift(SB.b);store(p).books=books;store(p).did.library=1;store(p).vis.library=1;save();
   SB.draft=0;SB.msg=T(U3.saved);readerPage()},
  delBook:function(i){var p=prof();if(!p)return;var b=booksOf(p)[i];if(!b)return;
   showPage('<div class="bar"><button class="btn l" onclick="FEAT363.storybook()">\u2190 '+T(U3.back)+'</button></div>'
-   +'<h2 class="f363-h">'+T(bookTitle(b))+'</h2>'+pageArt(b,'cover',1)
+   +'<h2 class="f363-h">'+titleHTML(b)+'</h2>'+pageArt(b,'cover',1)
    +'<p class="f363c-text">'+T(U3.delq)+'</p><div class="f363c-nav">'
    +'<button class="btn" id="f363cdelyes" onclick="FEAT363.delBookYes('+i+')">'+T(U3.yes)+'</button>'
    +'<button class="btn g" onclick="FEAT363.storybook()">'+T(U3.no)+'</button></div>')},
  delBookYes:function(i){var p=prof();if(!p)return;var books=booksOf(p);
   if(i>=0&&i<books.length)books.splice(i,1);store(p).books=books;save();shelfPage()},
+ renameBook:function(){if(!SB||!SB.b||SB.step!=null)return;RN={b:SB.b,back:'reader'};renamePage()},
+ renameShelf:function(i){var p=prof();if(!p)return;var b=booksOf(p)[i];if(!b)return;
+  RN={b:b,back:'shelf'};renamePage()},
+ renameYes:function(){if(!RN||!RN.b)return;
+  var i=el('f363ctitle'),v=i?String(i.value||'').trim():'';
+  if(!v){renamePage(T(U3.emptyname),'');return}
+  if(v.length>20){renamePage(T(U3.toolong),v);return}
+  /* 寫返預設名（任何語言）就當冇自訂，轉語言照跟預設走 */
+  if(defaultTitle(RN.b).indexOf(v)>=0)delete RN.b.title;else RN.b.title=v;
+  renamePersist();renameDone(T(U3.renamed))},
+ renameDefault:function(){if(!RN||!RN.b)return;delete RN.b.title;renamePersist();renameDone(T(U3.renamed))},
+ renameCancel:function(){renameDone('')},
  printBook:printBook,
  detectiveStart:function(l){loadImgD(function(){startDetective(l?1:0)})},
  detectivePick:pickDetective,detectiveNext:nextDetective,detectiveSay:detectiveSay,
  render:renderTile,
- _test:{ST:ST,UI:UI,ACT:ACT,img:img,loadImg:loadImg,store:store,U2:U2,MISSIONS:MISSIONS,imgB:imgB,loadImgB:loadImgB,game:function(){return G},taskText:taskText,U3:U3,HEROES:HEROES,PLACES:PLACES,FRIENDS:FRIENDS,OPENINGS:OPENINGS,EVENTS:EVENTS,ENDINGS:ENDINGS,bookPages:bookPages,bookTitle:bookTitle,booksOf:booksOf,imgC:imgC,loadImgC:loadImgC,sb:function(){return SB},U4:U4,PAIRS363:PAIRS363,imgD:imgD,loadImgD:loadImgD,dg:function(){return DG}}
+ _test:{ST:ST,UI:UI,ACT:ACT,img:img,loadImg:loadImg,store:store,U2:U2,MISSIONS:MISSIONS,imgB:imgB,loadImgB:loadImgB,game:function(){return G},taskText:taskText,U3:U3,HEROES:HEROES,PLACES:PLACES,FRIENDS:FRIENDS,OPENINGS:OPENINGS,EVENTS:EVENTS,ENDINGS:ENDINGS,bookPages:bookPages,bookTitle:bookTitle,booksOf:booksOf,imgC:imgC,loadImgC:loadImgC,imgC2:imgC2,loadImgC2:loadImgC2,imgS:imgS,placeImg:placeImg,cardImg:cardImg,pageArt:pageArt,defaultTitle:defaultTitle,customTitle:customTitle,titleHTML:titleHTML,sb:function(){return SB},U4:U4,PAIRS363:PAIRS363,imgD:imgD,loadImgD:loadImgD,dg:function(){return DG}}
 };
 /* ---- 主頁入口（地圖縮圖，唔係 emoji 圖） ---- */
 function tileHTML(){
@@ -1294,6 +1461,7 @@ try{
  +'.f363c-nav2{margin-bottom:84px}'
  +'.f363c-big{font-size:19px;padding:13px 20px}'
  +'.f363c-msg{font-size:18px;font-weight:800;color:#2e7d32}'
+ +'.f363c-titlein{width:100%;box-sizing:border-box;font:inherit;font-size:25px;font-weight:800;padding:14px 16px;border:3px solid #9b8cd9;border-radius:16px;background:#fffdf4}'
  +'.f363c-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin:10px 0 20px}'
  +'.f363c-book{background:#fff8ec;border:2px solid #d9c8f0;border-radius:18px;padding:9px;display:flex;flex-direction:column;gap:7px}'
  +'.f363c-cover{background:none;border:0;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:5px;text-align:left;padding:0}'
