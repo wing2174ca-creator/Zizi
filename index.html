@@ -2299,7 +2299,7 @@ function waitPrintPics(done){
 function buildPrintCards(){
   var el=$('v2print');if(!el)return;
   var cur=curProfile();
-  var h='<div class="v2print-head"><h2>字字有故事 · 雙語詞卡</h2><p>加拿大幼稚園 · 剪出嚟，貼喺屋企或者放喺書包 · '+esc(cur?cur.name:'')+' · '+todayKey()+'</p></div>';
+  var h='<div class="v2print-head"><h2>字字有故事 · 雙語詞卡</h2><p>加拿大華人家庭的繁體中文啟蒙 · 剪出嚟，貼喺屋企或者放喺書包 · '+esc(cur?cur.name:'')+' · '+todayKey()+'</p></div>';
   PRINT_CARDS.forEach(function(sec){
     if(!printOn(sec.g))return;
     h+='<h3 class="v2print-sec">'+esc(sec.g)+'</h3><div class="v2print-grid">';
@@ -2309,7 +2309,7 @@ function buildPrintCards(){
     });
     h+='</div>';
   });
-  h+='<p class="v2print-foot">字字有故事 · 學正體字＋加拿大幼稚園 · 家長可以剪開每張卡，貼喺雪櫃、門口或者書包。</p>';
+  h+='<p class="v2print-foot">字字有故事 · 加拿大華人家庭的繁體中文啟蒙 · 家長可以剪開每張卡，貼喺雪櫃、門口或者書包。</p>';
   el.innerHTML=h;
 }
 function printCards(){buildPrintCards();waitPrintPics(function(){window.print()})}
@@ -2586,7 +2586,7 @@ function buildGate(){
   var old=$('v2start'); if(old) old.remove();
   var en2=(typeof EB!=='undefined'&&EB===2);
   var div=document.createElement('div'); div.id='v2start';
-  div.innerHTML='<div class="v2start-card"><button class="btn l" id="v2langbtn" style="position:absolute;top:12px;right:12px" onclick="V2.cycleLang()">'+['🌐 \u4e2d\u6587','🌐 \u4e2d\uff0bEN','🌐 EN'][typeof EB!=='undefined'?EB:0]+'</button><h1>\u5b57\u5b57\u6709\u6545\u4e8b</h1><p class="sub">'+(en2?'Learn Traditional Chinese \u00b7 Canadian Kindergarten':'\u5b78\u6b63\u9ad4\u5b57 \u00b7 \u52a0\u62ff\u5927\u5e7c\u7a1a\u5712')+'</p>'
+  div.innerHTML='<div class="v2start-card"><button class="btn l" id="v2langbtn" style="position:absolute;top:12px;right:12px" onclick="V2.cycleLang()">'+['🌐 \u4e2d\u6587','🌐 \u4e2d\uff0bEN','🌐 EN'][typeof EB!=='undefined'?EB:0]+'</button><h1>\u5b57\u5b57\u6709\u6545\u4e8b</h1><p class="sub">'+(en2?'Traditional Chinese for Chinese families in Canada':'加拿大華人家庭的繁體中文啟蒙')+'</p>'
     +'<h3 class="sec">'+(en2?'Who is playing?':'\u908a\u500b\u5c0f\u670b\u53cb\u73a9\u7dca\uff1f')+'</h3><p class="sub">'+(en2?'Please choose before playing.':'\u4e00\u5b9a\u8981\u63c0\u5497\u5148\u5165\u5f97\u53bb\u73a9\u3002')+'</p><div id="v2start-list"></div>'
     +'<div class="v2prof-add"><input id="v2sname" placeholder="'+(en2?'New child name':'\u65b0\u5c0f\u670b\u53cb\u500b\u540d')+'" maxlength="12" style="width:130px"><select id="v2slevel">'+(en2?'<option value="N">Nursery N</option><option value="K">K1 (lower class)</option><option value="K2">K2 (middle class)</option><option value="K3">K3 (upper class)</option>':'<option value="N">\u7259\u7259\u73ed N</option><option value="K">\u4f4e\u73ed K1</option><option value="K2">\u4e2d\u73ed K2</option><option value="K3">\u9ad8\u73ed K3</option>')+'</select><select id="v2semoji"><option>🧒</option><option>👧</option><option>👦</option><option>🦊</option><option>🐰</option><option>🐻</option></select><button class="btn" onclick="V2.addProfileFromStart()">'+(en2?'+ Add child and enter':'\uff0b \u52a0\u5c0f\u670b\u53cb\u4e26\u5165\u53bb')+'</button></div>'
     +'<p><button class="btn l" onclick="V2.parentFromGate()">👪 '+(en2?'Parent':'\u5bb6\u9577')+'</button> <span class="sub">'+(en2?'Parent page needs a maths check.':'\u5bb6\u9577\u9801\u8981\u8a08\u6578\u9a57\u8b49\u3002')+'</span></p></div>';
@@ -16866,7 +16866,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp
 function dOf(c){for(var i=0;i<D.length;i++)if(D[i].c===c)return D[i];return null;}
 
 /* ---------- 1. 第一頁（揀小朋友）語言切換 ---------- */
-var SM={'學正體字 · 加拿大幼稚園':'Learn Traditional Chinese · Canadian Kindergarten','邊個小朋友玩緊？':'Who is playing?','一定要揀咗先入得去玩。':'Please choose before playing.','家長頁要計數驗證。':'The parent page needs a quick math check.'};
+var SM={'加拿大華人家庭的繁體中文啟蒙':'Traditional Chinese for Chinese families in Canada','邊個小朋友玩緊？':'Who is playing?','一定要揀咗先入得去玩。':'Please choose before playing.','家長頁要計數驗證。':'The parent page needs a quick math check.'};
 var SB={'＋ 加小朋友並入去':'+ Add child and enter','👪 家長':'👪 Parent'};
 var fbusy=false,ftm=0,fobs=null;
 function fixStart(){
