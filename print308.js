@@ -1093,4 +1093,25 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v336=function(){return {main:MAIN336,mainLoad:M336LOAD,has:function(c){return !!m336Img(c)}}}}catch(e){}
+/* ===== v3.37 P3剩28+P4頭32主圖60字（main337.json）。照例句情境圖，真格線裁切；CEIDX 2100+/E0D00+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN337='朝些幾共剛刻暑節全單將能信合定意法活物相團此之及且希突紀肩掌親阿祖兄名漁煎踮跨沿飄忍輪切裝踢踩跌抬拆撞釣澡蓋野覺關練離救';
+var M337B=null,M337LOAD=0,M337KEY={};
+function m337Img(c,cls){var u=b326src(M337B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m337Load(){if(M337LOAD)return;M337LOAD=1;
+ try{fetch('main337.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M337LOAD=2;if(j&&typeof j==='object')M337B=j;
+   document.querySelectorAll('.m337[data-m337]').forEach(function(x){var h=m337Img(x.getAttribute('data-m337'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m337');if(h)x.innerHTML=h})}).catch(function(){M337LOAD=2})}catch(e){M337LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v337){
+  allD().forEach(function(d){var i=MAIN337.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0D00+i);M337KEY[k]={c:d.c,old:d.e};CEIDX[k]=2100+i;d.e=k;});
+  var _ce337=cePic;
+  var _w337=function(em,cls){var k=M337KEY[em];if(!k)return _ce337(em,cls);
+   var h=m337Img(k.c,cls);if(h)return h;
+   if(M337LOAD===2)return _ce337(k.old,cls);
+   m337Load();return '<span class="m337" data-m337="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce337(k.old,cls)+'</span>';};
+  _w337._v337=true;cePic=_w337;window.CEPIC=_w337;setTimeout(m337Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v337=function(){return {main:MAIN337,mainLoad:M337LOAD,has:function(c){return !!m337Img(c)}}}}catch(e){}
 })();
