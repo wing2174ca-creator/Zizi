@@ -1072,4 +1072,25 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v335=function(){return {main:MAIN335,mainLoad:M335LOAD,has:function(c){return !!m335Img(c)}}}}catch(e){}
+/* ===== v3.36 P3主圖60字（main336.json）。照例句情境圖，真格線裁切；CEIDX 2000+/E0C00+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN336='識猜探捧捕牽嚇借划沖往夾睜啄呼醒聚步賞表散並協參冒充固差急妙尖巨棒特幸險緊貪欣良愉微辛無容堅桶鉛塘圍品裳臺翅烏窩茄番芒粉';
+var M336B=null,M336LOAD=0,M336KEY={};
+function m336Img(c,cls){var u=b326src(M336B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m336Load(){if(M336LOAD)return;M336LOAD=1;
+ try{fetch('main336.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M336LOAD=2;if(j&&typeof j==='object')M336B=j;
+   document.querySelectorAll('.m336[data-m336]').forEach(function(x){var h=m336Img(x.getAttribute('data-m336'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m336');if(h)x.innerHTML=h})}).catch(function(){M336LOAD=2})}catch(e){M336LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v336){
+  allD().forEach(function(d){var i=MAIN336.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0C00+i);M336KEY[k]={c:d.c,old:d.e};CEIDX[k]=2000+i;d.e=k;});
+  var _ce336=cePic;
+  var _w336=function(em,cls){var k=M336KEY[em];if(!k)return _ce336(em,cls);
+   var h=m336Img(k.c,cls);if(h)return h;
+   if(M336LOAD===2)return _ce336(k.old,cls);
+   m336Load();return '<span class="m336" data-m336="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce336(k.old,cls)+'</span>';};
+  _w336._v336=true;cePic=_w336;window.CEPIC=_w336;setTimeout(m336Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v336=function(){return {main:MAIN336,mainLoad:M336LOAD,has:function(c){return !!m336Img(c)}}}}catch(e){}
 })();
