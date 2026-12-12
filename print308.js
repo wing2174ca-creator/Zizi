@@ -1006,4 +1006,27 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v332=function(){return {main:MAIN332,mainLoad:M332LOAD,has:function(c){return !!m332Img(c)}}}}catch(e){}
+
+/* ===== v3.33 P1主圖最後59字（main333.json，P1做晒）。符號/箭咀/勾問號/孤立手/圖文不符優先，
+   照例句情境圖，目標橙紅圈，裁切按真格線；CEIDX 1700+/E0900+ 唔撞之前批次，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN333='丫奶娃子孩王袍住城堡巷房光彩斑晶朵林沙泡浪滴羽葉虹蜂蜜蝴蝶蟲貝閃陽雀雷鵝刷回掃洗游炒煮爬舞行起躺念堆杯顆故毛箏糖茶原道';
+var M333B=null,M333LOAD=0,M333KEY={};
+function m333Img(c,cls){var u=b326src(M333B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m333Load(){if(M333LOAD)return;M333LOAD=1;
+ try{fetch('main333.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M333LOAD=2;if(j&&typeof j==='object')M333B=j;
+   document.querySelectorAll('.m333[data-m333]').forEach(function(x){var h=m333Img(x.getAttribute('data-m333'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m333');if(h)x.innerHTML=h})}).catch(function(){M333LOAD=2})}catch(e){M333LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v333){
+  allD().forEach(function(d){var i=MAIN333.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0900+i);M333KEY[k]={c:d.c,old:d.e};CEIDX[k]=1700+i;d.e=k;});
+  var _ce333=cePic;
+  var _w333=function(em,cls){var k=M333KEY[em];if(!k)return _ce333(em,cls);
+   var h=m333Img(k.c,cls);if(h)return h;
+   if(M333LOAD===2)return _ce333(k.old,cls);
+   m333Load();return '<span class="m333" data-m333="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce333(k.old,cls)+'</span>';};
+  _w333._v333=true;cePic=_w333;window.CEPIC=_w333;setTimeout(m333Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v333=function(){return {main:MAIN333,mainLoad:M333LOAD,has:function(c){return !!m333Img(c)}}}}catch(e){}
 })();
