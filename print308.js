@@ -1135,4 +1135,25 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v338=function(){return {main:MAIN338,mainLoad:M338LOAD,has:function(c){return !!m338Img(c)}}}}catch(e){}
+/* ===== v3.39 P4剩14+P5頭46主圖60字（main339.json）。照例句情境圖，真格線裁切；CEIDX 2220+/E0F00+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN339='題辦處越流部顧讓必非別語感謠女夫仔仙史民匠臣兵男鬼員副李杜倫徐令免求決使律派准妒忌志狂恍盼恩悅悟虔吞吵咪唉伐努扶改刺取披';
+var M339B=null,M339LOAD=0,M339KEY={};
+function m339Img(c,cls){var u=b326src(M339B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m339Load(){if(M339LOAD)return;M339LOAD=1;
+ try{fetch('main339.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M339LOAD=2;if(j&&typeof j==='object')M339B=j;
+   document.querySelectorAll('.m339[data-m339]').forEach(function(x){var h=m339Img(x.getAttribute('data-m339'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m339');if(h)x.innerHTML=h})}).catch(function(){M339LOAD=2})}catch(e){M339LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v339){
+  allD().forEach(function(d){var i=MAIN339.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0F00+i);M339KEY[k]={c:d.c,old:d.e};CEIDX[k]=2220+i;d.e=k;});
+  var _ce339=cePic;
+  var _w339=function(em,cls){var k=M339KEY[em];if(!k)return _ce339(em,cls);
+   var h=m339Img(k.c,cls);if(h)return h;
+   if(M339LOAD===2)return _ce339(k.old,cls);
+   m339Load();return '<span class="m339" data-m339="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce339(k.old,cls)+'</span>';};
+  _w339._v339=true;cePic=_w339;window.CEPIC=_w339;setTimeout(m339Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v339=function(){return {main:MAIN339,mainLoad:M339LOAD,has:function(c){return !!m339Img(c)}}}}catch(e){}
 })();
