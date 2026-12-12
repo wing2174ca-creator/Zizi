@@ -1156,4 +1156,25 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v339=function(){return {main:MAIN339,mainLoad:M339LOAD,has:function(c){return !!m339Img(c)}}}}catch(e){}
+/* ===== v3.40 P5主圖60字（main340.json）。照例句情境圖，真格線裁切；CEIDX 2280+/E0F3C+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN340='拾持挖砍射入失趴迷退逃展通速陷式例建型料案造付利券負值商夠尺斧糾紗紛里附坡垂岩岬陡宮桐陸股育肺央由似列初周或卻段平危威枯';
+var M340B=null,M340LOAD=0,M340KEY={};
+function m340Img(c,cls){var u=b326src(M340B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m340Load(){if(M340LOAD)return;M340LOAD=1;
+ try{fetch('main340.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M340LOAD=2;if(j&&typeof j==='object')M340B=j;
+   document.querySelectorAll('.m340[data-m340]').forEach(function(x){var h=m340Img(x.getAttribute('data-m340'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m340');if(h)x.innerHTML=h})}).catch(function(){M340LOAD=2})}catch(e){M340LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v340){
+  allD().forEach(function(d){var i=MAIN340.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE0F3C+i);M340KEY[k]={c:d.c,old:d.e};CEIDX[k]=2280+i;d.e=k;});
+  var _ce340=cePic;
+  var _w340=function(em,cls){var k=M340KEY[em];if(!k)return _ce340(em,cls);
+   var h=m340Img(k.c,cls);if(h)return h;
+   if(M340LOAD===2)return _ce340(k.old,cls);
+   m340Load();return '<span class="m340" data-m340="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce340(k.old,cls)+'</span>';};
+  _w340._v340=true;cePic=_w340;window.CEPIC=_w340;setTimeout(m340Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v340=function(){return {main:MAIN340,mainLoad:M340LOAD,has:function(c){return !!m340Img(c)}}}}catch(e){}
 })();
