@@ -1287,4 +1287,25 @@ try{var _s345b=document.createElement('style');_s345b.textContent=
  '#sc .stage .a-hop{animation:none!important}'+
  '#sc .stage .it:has(.v326big),#sc .stage .it:has(.v326big) .mid,#sc .stage .it:has(.v326big) .in{animation:none!important;opacity:1!important}';
  document.head.appendChild(_s345b)}catch(e){}
+/* ===== v3.46 P8剩36+P9頭24主圖60字（main346.json）。照例句情境圖，真格線裁切；CEIDX 2640+/E10A4+，bundle 失敗 fallback 舊圖。 ===== */
+var MAIN346='宿塔境署窪窄缺皎暢瘦致般勢禁義聖榮寧康凱壽偷盜盡耗絆絕備催構啟僅嘗斯曾際駝駱蹼蝸螺鷹適遷遲遺邀邁攀蹦躍漿潔潛潮濃濟酵醋醬';
+var M346B=null,M346LOAD=0,M346KEY={};
+function m346Img(c,cls){var u=b326src(M346B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
+function m346Load(){if(M346LOAD)return;M346LOAD=1;
+ try{fetch('main346.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(j){M346LOAD=2;if(j&&typeof j==='object')M346B=j;
+   document.querySelectorAll('.m346[data-m346]').forEach(function(x){var h=m346Img(x.getAttribute('data-m346'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m346');if(h)x.innerHTML=h})}).catch(function(){M346LOAD=2})}catch(e){M346LOAD=2}}
+try{
+ if(typeof cePic==='function'&&typeof CEIDX!=='undefined'&&!cePic._v346){
+  allD().forEach(function(d){var i=MAIN346.indexOf(d.c);if(i<0)return;
+   var k=d.e+String.fromCodePoint(0xE10A4+i);M346KEY[k]={c:d.c,old:d.e};CEIDX[k]=2640+i;d.e=k;});
+  var _ce346=cePic;
+  var _w346=function(em,cls){var k=M346KEY[em];if(!k)return _ce346(em,cls);
+   var h=m346Img(k.c,cls);if(h)return h;
+   if(M346LOAD===2)return _ce346(k.old,cls);
+   m346Load();return '<span class="m346" data-m346="'+k.c+'" data-cls="'+(cls||'ceimg')+'">'+_ce346(k.old,cls)+'</span>';};
+  _w346._v346=true;cePic=_w346;window.CEPIC=_w346;setTimeout(m346Load,500);
+ }
+}catch(e){}
+try{if(window.P308)window.P308._v346=function(){return {main:MAIN346,mainLoad:M346LOAD,has:function(c){return !!m346Img(c)}}}}catch(e){}
 })();
