@@ -1282,4 +1282,9 @@ try{
  }
 }catch(e){}
 try{if(window.P308)window.P308._v345=function(){return {main:MAIN345,mainLoad:M345LOAD,has:function(c){return !!m345Img(c)}}}}catch(e){}
+/* ===== v3.45補版：字卡主圖靜止（Wing 截圖「國」）。只停 #sc 字卡場景嘅上下彈 a-hop 同單張主圖動畫；慶祝彩帶 .bp、數字 pop 等其他動畫唔郁。 ===== */
+try{var _s345b=document.createElement('style');_s345b.textContent=
+ '#sc .stage .a-hop{animation:none!important}'+
+ '#sc .stage .it:has(.v326big),#sc .stage .it:has(.v326big) .mid,#sc .stage .it:has(.v326big) .in{animation:none!important;opacity:1!important}';
+ document.head.appendChild(_s345b)}catch(e){}
 })();
