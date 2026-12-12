@@ -1,4 +1,59 @@
-var V='zzyg-v144',F=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./olx.json','./sx.json','./jobs-img.json','./topics-img.json','./idioms-img.json','./tiles-img.json','./avatar297.js','./idiom304.js','./mission308.js','./print308.js','./idiom310.js'],B=['./chars-img-1.json','./chars-img-2.json','./chars-img-3.json','./chars-img-4.json','./chars-img-5.json','./chars-img-6.json','./inside-img.json','./avatar-img.json','./avatar-boy.json','./body-img.json','./idiom-anim304.json','./pic314.json','./comic315.json','./comic316.json','./comic317.json','./comic319.json','./comic320.json','./comic321.json','./comic322.json','./comic323.json','./comic324.json','./comic325.json','./comic326.json','./evo326.json','./main326.json','./comic327.json','./main327.json','./comic328.json','./main328.json','./comic329.json','./main329.json','./comic330.json','./main330.json','./comic331.json','./main331.json','./comic332.json','./main332.json','./main333.json','./main334.json','./main335.json','./main336.json','./main337.json','./main338.json','./main339.json','./main340.json','./main341.json','./main342.json','./main343.json','./main344.json','./main345.json','./main346.json','./main347.json','./main348.json','./main349.json','./main350.json','./main351.json','./main352.json','./main353.json','./main354.json','./main355.json','./main356.json','./main357.json','./main358.json','./main359.json','./main360.json','./main361.json','./main362.json'];
-self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(F).then(function(){return Promise.all(B.map(function(u){return c.add(u).catch(function(){})}))})}).then(function(){return self.skipWaiting()}))});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
-self.addEventListener('fetch',function(e){if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(function(r){if(r)return r;return fetch(e.request).then(function(resp){if(resp&&resp.status===200){var cl=resp.clone();caches.open(V).then(function(c){c.put(e.request,cl)})}return resp}).catch(function(){if(e.request.mode==='navigate')return caches.match('./index.html');return new Response('',{status:504})})}))});
+/* v3.64 按需載入：首次只預載核心細檔；大圖 bundle 用到先 fetch，載完入快取，
+   唔背景下載百幾 MB。舊版快取唔清晒：有版本號嘅圖 bundle（main3xx/comic3xx/feat363 等，
+   內容唔會原地改）保留照查，舊用家唔使重新下載；核心檔同無版本號 bundle 由舊快取剔走，
+   免得舊 index／舊圖遮住新版（無版本號 bundle 用到先重新載一次）。
+   斷網：導航出快取 index；未載過嘅 bundle 回 504，App 本身 fallback 舊圖／emoji／文字，唔白頁。 */
+var V='zzyg-v149',IMG='zzyg-img';
+var F=['./','./index.html','./manifest.webmanifest','./avatar297.js','./idiom304.js','./mission308.js','./print308.js','./idiom310.js','./feat363.js'];
+var F2=['./icon-192.png','./icon-512.png','./icon-maskable-512.png','./privacy.html','./ARPHICPL.TXT'];
+var KEEP=/(?:main3\d\d|comic3\d\d|feat363\w?-img|pic314|evo326|idiom-anim304|idiom-gt310)\.json$/;
+self.addEventListener('install',function(e){
+ e.waitUntil(caches.open(V).then(function(c){
+  return c.addAll(F).then(function(){
+   /* 圖示／私隱／授權逐個入：任何一檔缺失都唔好令成個 SW 裝唔到 */
+   return Promise.all(F2.map(function(u){return c.add(u).catch(function(){})}));
+  });
+ }).then(function(){return self.skipWaiting()}));
+});
+self.addEventListener('activate',function(e){
+ e.waitUntil(caches.keys().then(function(keys){
+  return Promise.all(keys.filter(function(x){return x!==V&&x!==IMG}).map(function(name){
+   return caches.open(name).then(function(c){
+    return c.keys().then(function(reqs){
+     return Promise.all(reqs.filter(function(r){return !KEEP.test(new URL(r.url).pathname)})
+      .map(function(r){return c.delete(r)}));
+    }).then(function(){return c.keys()}).then(function(left){
+     if(!left.length)return caches.delete(name);
+    });
+   }).catch(function(){});
+  }));
+ }).then(function(){return self.clients.claim()}));
+});
+self.addEventListener('fetch',function(e){
+ if(e.request.method!=='GET')return;
+ var url;
+ try{url=new URL(e.request.url)}catch(err){return}
+ if(url.origin!==self.location.origin)return;
+ var core=/\.(?:html|js|webmanifest|txt)$/i.test(url.pathname)||url.pathname.endsWith('/');
+ e.respondWith(
+  caches.open(V).then(function(c){return c.match(e.request)}).then(function(r){
+   if(r)return r;
+   return caches.open(IMG).then(function(c){return c.match(e.request)});
+  }).then(function(r){
+   if(r)return r;
+   return caches.match(e.request); /* 舊快取保留落嚟嘅版本化圖 bundle */
+  }).then(function(r){
+   if(r)return r;
+   return fetch(e.request).then(function(resp){
+    if(resp&&resp.status===200){
+     var cl=resp.clone();
+     caches.open(core?V:IMG).then(function(c){return c.put(e.request,cl)}).catch(function(){});
+    }
+    return resp;
+   }).catch(function(){
+    if(e.request.mode==='navigate')return caches.match('./index.html');
+    return new Response('',{status:504});
+   });
+  })
+ );
+});
