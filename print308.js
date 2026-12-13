@@ -1649,3 +1649,5 @@ try{if(window.P308)window.P308._v362=function(){return {main:MAIN362,mainLoad:M3
 try{if(!window.ENTRY368){var _s368=document.createElement('script');_s368.src='entry368.js';document.body.appendChild(_s368)}}catch(e){}
 /* feat363 加拿大冒險地圖：index 近大小上限，外部模組喺呢度動態載入（唔郁 index） */
 try{if(!window.FEAT363){var _s363=document.createElement('script');_s363.src='feat363.js';document.body.appendChild(_s363)}}catch(e){}
+/* science369 生活點解 18 篇：index 近大小上限，外部模組喺呢度動態載入（圖按需，唔預載） */
+try{if(!window.SCI369){var _s369=document.createElement('script');_s369.src='science369.js';document.body.appendChild(_s369)}}catch(e){}
