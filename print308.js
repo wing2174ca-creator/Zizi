@@ -1651,3 +1651,5 @@ try{if(!window.ENTRY368){var _s368=document.createElement('script');_s368.src='e
 try{if(!window.FEAT363){var _s363=document.createElement('script');_s363.src='feat363.js';document.body.appendChild(_s363)}}catch(e){}
 /* science369 生活點解 18 篇：index 近大小上限，外部模組喺呢度動態載入（圖按需，唔預載） */
 try{if(!window.SCI369){var _s369=document.createElement('script');_s369.src='science369.js';document.body.appendChild(_s369)}}catch(e){}
+/* back370 返回手勢：瀏覽器歷史記 App 內畫面，邊緣手勢／返回掣逐層返 */
+try{if(!window.BACK370){var _s370=document.createElement('script');_s370.src='back370.js';document.body.appendChild(_s370)}}catch(e){}
