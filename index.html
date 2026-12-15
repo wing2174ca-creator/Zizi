@@ -452,7 +452,7 @@ function drawP(){var h='';[['N','牙牙班 N'],['K','低班 K1'],['K2','中班 K
  h+='<div class="story"><b>'+l[1]+'</b>　睇過 '+sn+' / '+ds.length+'　熟晒 '+m+'<div class="pbar"><i style="width:'+(sn/ds.length*100)+'%"></i></div></div>'});
  var du=(window.V272&&V272.todayList)?V272.todayList():dueList(),wl=D.filter(function(d){var p=P[d.c];return p&&p.bad>p.ok});
  var qn=(window.V272&&V272.queueCount)?V272.queueCount():0;
- h+='<h3 class="sec">今日要溫習（'+du.length+'）'+(qn?'・仲有 '+qn+' 隻排緊隊':'')+'</h3>'+chips(du.slice(0,60))+(du.length>60?'<p class="sub">共 '+du.length+' 隻</p>':'')+(du.length?'<p class="sub">以上係全部級別合計嘅今日複習字。</p><p><button class="btn" onclick="if(window.V266&&V266.startReview)V266.startReview();else startQuiz(dueList())">開始溫習</button></p>':'');
+ h+='<h3 class="sec">今日要溫習（'+du.length+'）'+(qn?'・仲有 '+qn+' 隻排緊隊':'')+'</h3>'+chips(du.slice(0,60))+(du.length>60?'<p class="sub">共 '+du.length+' 隻</p>':'')+(du.length?'<p class="sub">'+((typeof EB!=='undefined'&&EB===2)?'These are today\'s review characters across all levels.':'以上係全部級別合計嘅今日複習字。')+'</p><p><button class="btn" onclick="if(window.V266&&V266.startReview)V266.startReview();else startQuiz(dueList())">開始溫習</button></p>':'');
  h+='<h3 class="sec">較弱嘅字（'+wl.length+'）</h3>'+chips(wl)+'<h3 class="sec">已完成描紅</h3>'+chips(D.filter(function(d){return P[d.c]&&P[d.c].tr}));
  h+='<p class="sub">溫習間隔：1、3、7、14、30 日。答啱就拉長，答錯即日再溫。提醒只會喺打開網頁時顯示，網頁做唔到背景推送通知。</p><p><button class="btn l" onclick="rs(this)">清除紀錄</button></p>';$('pg').innerHTML=h}
 draw();
@@ -2037,8 +2037,10 @@ function addProfileFromForm(){
 }
 function deleteCurrent(){
   var cur=curProfile();if(!cur)return;
-  if(V2.profiles.profiles.length<=1){alert('最少要留一個小朋友。');return}
-  if(!confirm('刪除「'+cur.name+'」？佢嘅星星同進度會一齊刪除，唔可以還原。'))return;
+  var _e371=0,_c371=false;try{_e371=EB;_c371=(VM==='cmn')}catch(e){}
+  function _t371(yue,cmn,en){var zh=_c371?cmn:yue;return _e371===2?en:(_e371===1?zh+'\n'+en:zh)}
+  if(V2.profiles.profiles.length<=1){alert(_t371('最少要留一個小朋友。','最少要留一個小朋友。','Keep at least one child profile.'));return}
+  if(!confirm(_t371('刪除「'+cur.name+'」？佢嘅星星同進度會一齊刪除，唔可以還原。','刪除「'+cur.name+'」？他的星星和進度會一併刪除，不可以還原。','Delete "'+cur.name+'"? Their stars and progress will be deleted too. This cannot be undone.')))return;
   V2.profiles.profiles=V2.profiles.profiles.filter(function(x){return x.id!==cur.id});
   var next=V2.profiles.profiles[0];
   V2.profiles.current=next.id;saveProfiles();
@@ -2399,41 +2401,49 @@ function exportBackup(){
     var v=window.V271,idxN=0;
     try{var o=JSON.parse(localStorage.getItem('hzrec')||'{}');if(o&&typeof o==='object')idxN=Object.keys(o).length}catch(e){}
     if(idxN&&!(v&&v.exportRecs293))throw new Error('recorder unavailable');
-    return (v&&v.exportRecs293)?v.exportRecs293():{recordings:[],missing:0,totalBytes:0};
-  }).then(function(rec){
+    var idx371N=0;
+    try{var o371=JSON.parse(localStorage.getItem('hzrec371')||'{}');if(o371&&typeof o371==='object')idx371N=Object.keys(o371).length}catch(e){}
+    if(idx371N&&!(window.ZZ371_REC&&ZZ371_REC.exportRecs371))throw new Error('idiom recorder unavailable');
+    return Promise.all([
+      (v&&v.exportRecs293)?v.exportRecs293():{recordings:[],missing:0,totalBytes:0},
+      (window.ZZ371_REC&&ZZ371_REC.exportRecs371)?ZZ371_REC.exportRecs371():{idiomRecordings:[],missing:0,totalBytes:0}
+    ]);
+  }).then(function(rs293){ var rec=rs293[0],irec=rs293[1]||{};
     var recordings=(rec&&rec.recordings)||[];
-    if(rec&&rec.over){
+    var idiomRecordings=irec.idiomRecordings||[];var missing293=((rec&&rec.missing)||0)+(irec.missing||0);
+    if((rec&&rec.over)||irec.over||(((rec&&rec.totalBytes)||0)+(irec.totalBytes||0))>RECLIM293.total){
       /* 超限：唔產出匯入唔返嘅檔，講明上限，俾揀只匯出進度 */
       if(!confirm(bkT293(
         '家長錄音太多或者太大，入唔到備份（上限：每段 '+bkMB293(RECLIM293.one)+' MB、錄音總共 '+bkMB293(RECLIM293.total)+' MB）。\n撳「確定」只匯出進度（唔包錄音）；撳「取消」就唔匯出。',
         'The parent recordings are too many or too large for a backup (limits: '+bkMB293(RECLIM293.one)+' MB per recording, '+bkMB293(RECLIM293.total)+' MB of recordings in total).\nTap OK to export progress only (without recordings), or Cancel to stop.')))return;
-      recordings=[];
-    }else if(rec&&rec.missing){
+      recordings=[];idiomRecordings=[];
+    }else if(missing293){
       if(!confirm(bkT293(
-        '有 '+rec.missing+' 段錄音讀唔到或者用唔到，唔會入到備份；其餘 '+recordings.length+' 段會照包。繼續匯出？',
-        rec.missing+' recording(s) could not be read or used and will be left out; the other '+recordings.length+' will be included. Export anyway?')))return;
+        '有 '+missing293+' 段錄音讀唔到或者用唔到，唔會入到備份；其餘 '+(recordings.length+idiomRecordings.length)+' 段會照包。繼續匯出？',
+        missing293+' recording(s) could not be read or used and will be left out; the other '+(recordings.length+idiomRecordings.length)+' will be included. Export anyway?')))return;
     }
     var d=new Date();
-    function make293(recs){
+    function make293(recs,irecs){
       var data={app:'字字有故事',version:2,exportedAt:d.toISOString(),profiles:V2.profiles,settings:{hzm:lsGet('hzm'),hzs:lsGet('hzs'),hze:lsGet('hze'),hzphon:phonMode},local292:backupLocal292(),childLocal292:backupChildLocal292()};
       if(recs&&recs.length)data.recordings=recs; /* 冇錄音唔出鍵；version 保持 2，舊 App 照讀到進度 */
+      if(irecs&&irecs.length)data.idiomRecordings=irecs; /* v3.71 可選欄位，version 保持 2 */
       var text=JSON.stringify(data);
       var blob=new Blob([text],{type:'application/json'});
       return {blob:blob,size:(blob.size!=null?blob.size:text.length)};
     }
-    var out=make293(recordings);
-    if(recordings.length&&out.size>RECLIM293.file){
+    var out=make293(recordings,idiomRecordings);
+    if((recordings.length||idiomRecordings.length)&&out.size>RECLIM293.file){
       if(!confirm(bkT293(
         '連錄音嘅備份檔太大（上限 '+bkMB293(RECLIM293.file)+' MB），匯入唔返。\n撳「確定」只匯出進度（唔包錄音）；撳「取消」就唔匯出。',
         'The backup file with recordings is too large (limit '+bkMB293(RECLIM293.file)+' MB) and could not be imported back.\nTap OK to export progress only (without recordings), or Cancel to stop.')))return;
-      recordings=[];out=make293(recordings);
+      recordings=[];idiomRecordings=[];out=make293(recordings,idiomRecordings);
     }
     var a=document.createElement('a');
     var fn='字字有故事-備份-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.json';
     a.href=URL.createObjectURL(out.blob);a.download=fn;document.body.appendChild(a);a.click();
     setTimeout(function(){try{URL.revokeObjectURL(a.href)}catch(e){}a.remove()},60000); /* 大檔下載慢，延遲 60 秒先 revoke */
-    bkMsg(bkT293('已匯出 '+fn+'（'+recordings.length+' 段錄音，約 '+bkMB293(out.size)+' MB）',
-                 'Exported '+fn+' ('+recordings.length+' recordings, about '+bkMB293(out.size)+' MB)'));
+    bkMsg(bkT293('已匯出 '+fn+'（'+(recordings.length+idiomRecordings.length)+' 段錄音，約 '+bkMB293(out.size)+' MB）',
+                 'Exported '+fn+' ('+(recordings.length+idiomRecordings.length)+' recordings, about '+bkMB293(out.size)+' MB)'));
   }).catch(function(e){
     /* IDB 開唔到等任何失敗：中止、唔下載半截檔 */
     var m=bkT293('匯出唔到：讀唔到家長錄音或者儲存有問題，冇產出備份檔。請再試一次。',
@@ -2457,6 +2467,7 @@ function importBackup(){
     var r=new FileReader();
     r.onload=function(){
       var obj,valid=[],skipped=0,hasRecKey=false;
+      var validI=[],skippedI=0,hasIKey=false,totalRec293=0;
       try{
         var raw=JSON.parse(r.result);
         obj=cleanBackup292(raw); /* profiles/settings 嚴格檢查，損壞成檔拒絕（confirm／寫入之前） */
@@ -2465,8 +2476,16 @@ function importBackup(){
         if(nonEmpty&&!(window.V271&&V271.prepareRecs293&&V271.applyRecs293))throw new Error('recorder unavailable');
         if(hasRecKey&&window.V271&&V271.prepareRecs293){
           var pr=V271.prepareRecs293(raw.recordings); /* 同步零寫入；結構問題 throw，逐段壞計 skipped */
-          valid=pr.valid;skipped=pr.skipped;
+          valid=pr.valid;skipped=pr.skipped;totalRec293+=pr.totalBytes||0;
         }
+        hasIKey=!!(raw&&typeof raw==='object'&&raw.idiomRecordings!==undefined);
+        var nonEmptyI=hasIKey&&(!Array.isArray(raw.idiomRecordings)||raw.idiomRecordings.length>0);
+        if(nonEmptyI&&!(window.ZZ371_REC&&ZZ371_REC.prepareRecs371&&ZZ371_REC.applyRecs371))throw new Error('idiom recorder unavailable');
+        if(hasIKey&&window.ZZ371_REC&&ZZ371_REC.prepareRecs371){
+          var pi=ZZ371_REC.prepareRecs371(raw.idiomRecordings); /* 結構問題 throw，逐段壞計 skipped */
+          validI=pi.valid;skippedI=pi.skipped;totalRec293+=pi.totalBytes||0;
+        }
+        if(totalRec293>RECLIM293.total)throw new Error('all recordings too large');
       }catch(e){
         _bkBusy293=false;
         bkMsg(bkT293('備份檔唔啱格式，冇改到任何資料。請揀返由呢個 App 匯出嘅 .json 檔。',
@@ -2475,17 +2494,19 @@ function importBackup(){
         return;
       }
       var zh='匯入會覆蓋而家所有小朋友嘅進度同設定。',en='Importing will overwrite all children\u2019s progress and settings on this device.';
-      if(hasRecKey){
-        zh+='\n備份入面有 '+valid.length+' 段有效家長錄音：同字嘅舊錄音會被取代，其他錄音保留。';
-        en+='\nThe backup has '+valid.length+' valid parent recording(s): an existing recording for the same character will be replaced, other recordings are kept.';
-        if(skipped){zh+='\n另有 '+skipped+' 段錄音唔啱格式或者用唔到，會跳過。';en+='\n'+skipped+' recording(s) are not usable and will be skipped.'}
+      if(hasRecKey||hasIKey){
+        zh+='\n備份入面有 '+valid.length+' 段有效字卡錄音同 '+validI.length+' 段有效成語故事錄音：同字／同句嘅舊錄音會被取代，其他錄音保留。';
+        en+='\nThe backup has '+valid.length+' valid character recording(s) and '+validI.length+' valid idiom story recording(s): an existing recording for the same character or idiom will be replaced, other recordings are kept.';
+        if(skipped+skippedI){zh+='\n另有 '+(skipped+skippedI)+' 段錄音唔啱格式或者用唔到，會跳過。';en+='\n'+(skipped+skippedI)+' recording(s) are not usable and will be skipped.'}
       }else{
         zh+='\n呢個備份冇錄音，現有錄音會保留。';en+='\nThis backup has no recordings; existing recordings are kept.';
       }
       if(!confirm(bkT293(zh+'\n確定？',en+'\nContinue?'))){_bkBusy293=false;return} /* 取消＝零改動 */
       /* 寫入次序：錄音先（失敗就進度唔郁）、進度後 */
       var stage293='rec';
-      Promise.resolve(valid.length?V271.applyRecs293(valid):null).then(function(){stage293='progress';
+      Promise.resolve(valid.length?V271.applyRecs293(valid):null)
+       .then(function(){return validI.length?ZZ371_REC.applyRecs371(validI):null})
+       .then(function(){stage293='progress';
         V2.profiles=obj.profiles;saveProfiles();
         if(obj.settings.hzm!=null)lsSet('hzm',obj.settings.hzm);
         if(obj.settings.hzs!=null)lsSet('hzs',obj.settings.hzs);
@@ -2496,8 +2517,8 @@ function importBackup(){
         var cur=curProfile();V2.current=V2.profiles.current||cur.id;V2.log=(cur&&cur.log)||{};
         writeProfileToLegacy(cur);saveProfiles();
         _bkBusy293=false;
-        alert(bkT293('匯入完成'+(hasRecKey?'（'+valid.length+' 段錄音'+(skipped?'，跳過 '+skipped+' 段':'')+'）':'')+'。',
-                     'Import complete'+(hasRecKey?' ('+valid.length+' recordings'+(skipped?', '+skipped+' skipped':'')+')':'')+'.'));
+        alert(bkT293('匯入完成'+((hasRecKey||hasIKey)?'（'+(valid.length+validI.length)+' 段錄音'+((skipped+skippedI)?'，跳過 '+(skipped+skippedI)+' 段':'')+'）':'')+'。',
+                     'Import complete'+((hasRecKey||hasIKey)?' ('+(valid.length+validI.length)+' recordings'+((skipped+skippedI)?', '+(skipped+skippedI)+' skipped':'')+')':'')+'.'));
         location.reload();
       }).catch(function(e){
         _bkBusy293=false;
@@ -20882,7 +20903,7 @@ function prepareRecs293(raw){
   if(!mime){skipped++;return;}
   valid.push({c:e.c,mime:mime,dur:dur293(e.dur),u:u293(e.u),s:x.size,blob:new Blob([b],{type:mime})});
  });
- return {valid:valid,skipped:skipped};
+ return {valid:valid,skipped:skipped,totalBytes:total};
 }
 function applyRecs293(valid){
  if(!valid||!valid.length)return Promise.resolve();
