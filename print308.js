@@ -1645,11 +1645,12 @@ try{if(window.P308)window.P308._v362=function(){return {main:MAIN362,mainLoad:M3
 })();
 
 /* v3.64：圖 bundle 唔再背景預載（刪 39 個 setTimeout Load）；cePic／字卡用到先 fetch，SW 載完快取，失敗照出舊圖。 */
-/* entry368 入口重設計：排 feat363 之前載（細檔先到，舊入口閃爍最短）；載唔到舊入口照用 */
-try{if(!window.ENTRY368){var _s368=document.createElement('script');_s368.src='entry368.js';document.body.appendChild(_s368)}}catch(e){}
-/* feat363 加拿大冒險地圖：index 近大小上限，外部模組喺呢度動態載入（唔郁 index） */
-try{if(!window.FEAT363){var _s363=document.createElement('script');_s363.src='feat363.js';document.body.appendChild(_s363)}}catch(e){}
-/* science369 生活點解 18 篇：index 近大小上限，外部模組喺呢度動態載入（圖按需，唔預載） */
-try{if(!window.SCI369){var _s369=document.createElement('script');_s369.src='science369.js';document.body.appendChild(_s369)}}catch(e){}
-/* back370 返回手勢：瀏覽器歷史記 App 內畫面，邊緣手勢／返回掣逐層返 */
-try{if(!window.BACK370){var _s370=document.createElement('script');_s370.src='back370.js';document.body.appendChild(_s370)}}catch(e){}
+/* v3.71 loader：async=false 保證動態插入次序（動態 script 預設 async，唔寫就邊個到先行先）。
+   entry368→feat363→science369→img371→sports371→story371→rec371（rec 喺 story 後；
+   unify 家長掣畫殼嗰陣查 ZZ371_REC，所以 rec 喺 unify 前）→unify371→back370（最後包 show）。
+   任何一檔載唔到，其餘照行、舊功能 fallback，唔白頁。 */
+[['ENTRY368','entry368.js'],['FEAT363','feat363.js'],['SCI369','science369.js'],
+ ['ZZ371_IMG','img371.js'],['ZZ371_SPORTS','sports371.js'],['ZZ371_STORY','story371.js'],
+ ['ZZ371_REC','rec371.js'],['ZZ371','unify371.js'],['BACK370','back370.js']].forEach(function(m){
+ try{if(!window[m[0]]){var _s371=document.createElement('script');_s371.src=m[1];_s371.async=false;document.body.appendChild(_s371)}}catch(e){}
+});
