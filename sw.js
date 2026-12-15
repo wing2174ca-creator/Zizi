@@ -3,10 +3,11 @@
    內容唔會原地改）保留照查，舊用家唔使重新下載；核心檔同無版本號 bundle 由舊快取剔走，
    免得舊 index／舊圖遮住新版（無版本號 bundle 用到先重新載一次）。
    斷網：導航出快取 index；未載過嘅 bundle 回 504，App 本身 fallback 舊圖／emoji／文字，唔白頁。 */
-var V='zzyg-v155',IMG='zzyg-img';
-var F=['./','./index.html','./manifest.webmanifest','./avatar297.js','./idiom304.js','./mission308.js','./print308.js','./idiom310.js','./feat363.js','./entry368.js','./science369.js','./back370.js'];
+/* v3.71：五個 371 JS 入核心；unify371-*-img.json 圖 bundle 唔預載，fetch handler 用到先入 IMG 快取（非核心檔），KEEP 令升級時舊快取嗰啲唔清。 */
+var V='zzyg-v156',IMG='zzyg-img';
+var F=['./','./index.html','./manifest.webmanifest','./avatar297.js','./idiom304.js','./mission308.js','./print308.js','./idiom310.js','./feat363.js','./entry368.js','./science369.js','./img371.js','./sports371.js','./story371.js','./rec371.js','./unify371.js','./back370.js'];
 var F2=['./icon-192.png','./icon-512.png','./icon-maskable-512.png','./privacy.html','./ARPHICPL.TXT','./entry368-img.json'];
-var KEEP=/(?:main3\d\d|comic3\d\d|feat363\w?-img|pic314|evo326|idiom-anim304|idiom-gt310|idioms365-img|feat366-img|feat367-img|entry368-img|sci369\w-img)\.json$/;
+var KEEP=/(?:main3\d\d|comic3\d\d|feat363\w?-img|pic314|evo326|idiom-anim304|idiom-gt310|idioms365-img|feat366-img|feat367-img|entry368-img|sci369\w-img|unify371-[\w-]+-img)\.json$/;
 self.addEventListener('install',function(e){
  e.waitUntil(caches.open(V).then(function(c){
   return c.addAll(F).then(function(){
