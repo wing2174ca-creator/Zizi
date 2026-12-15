@@ -1645,12 +1645,12 @@ try{if(window.P308)window.P308._v362=function(){return {main:MAIN362,mainLoad:M3
 })();
 
 /* v3.64：圖 bundle 唔再背景預載（刪 39 個 setTimeout Load）；cePic／字卡用到先 fetch，SW 載完快取，失敗照出舊圖。 */
-/* v3.71 loader：async=false 保證動態插入次序（動態 script 預設 async，唔寫就邊個到先行先）。
+/* v3.72：fix372 喺 back370 之後（朗讀登記包 show、版面最後生效）。 v3.71 loader：async=false 保證動態插入次序（動態 script 預設 async，唔寫就邊個到先行先）。
    entry368→feat363→science369→img371→sports371→story371→rec371（rec 喺 story 後；
    unify 家長掣畫殼嗰陣查 ZZ371_REC，所以 rec 喺 unify 前）→unify371→back370（最後包 show）。
    任何一檔載唔到，其餘照行、舊功能 fallback，唔白頁。 */
 [['ENTRY368','entry368.js'],['FEAT363','feat363.js'],['SCI369','science369.js'],
  ['ZZ371_IMG','img371.js'],['ZZ371_SPORTS','sports371.js'],['ZZ371_STORY','story371.js'],
- ['ZZ371_REC','rec371.js'],['ZZ371','unify371.js'],['BACK370','back370.js']].forEach(function(m){
+ ['ZZ371_REC','rec371.js'],['ZZ371','unify371.js'],['BACK370','back370.js'],['ZZ372','fix372.js']].forEach(function(m){
  try{if(!window[m[0]]){var _s371=document.createElement('script');_s371.src=m[1];_s371.async=false;document.body.appendChild(_s371)}}catch(e){}
 });
