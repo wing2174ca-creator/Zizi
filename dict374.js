@@ -28,15 +28,45 @@ function page(title,body){
 /* 詞語多於一字且含目標字時讀「寫出「夏天」的「夏」字。」；斜線詞選第一個
    含目標字的多字詞；重複字照讀，多音字靠詞語語境；缺失、單字或不含目標字
    時讀「寫出「X」字。」，不無聲、不讀錯詞。 */
-function dictPrompt374(q){
-  var c=String((q&&q.c)||'');if(!c)return '';
-  var alts=String((q&&q.w)||'').split('／');
+function prompt375(c,w,verb){
+  c=String(c||'');if(!c)return '';if(verb==null)verb='選出';
+  var alts=String(w||'').split(/[／\/]/);
   for(var i=0;i<alts.length;i++){
-    var w=alts[i].replace(/[^\u3400-\u9fff]/g,'');
-    if(w.length>1&&w.indexOf(c)>=0)return '寫出「'+w+'」的「'+c+'」字。';
+    var x=alts[i].replace(/[^\u3400-\u9fff]/g,'');
+    if(x.length>1&&x.indexOf(c)>=0)return verb+'「'+x+'」的「'+c+'」字。';
   }
-  return '寫出「'+c+'」字。';
+  return verb+'「'+c+'」字。';
 }
+window.ZZ375={prompt:prompt375,choose:function(c,w){return prompt375(c,w,'選出')},
+  write:function(c,w){return prompt375(c,w,'寫出')}};
+function dictPrompt374(q){return prompt375(q&&q.c,q&&q.w,'寫出');}
+/* 主檔兩處只讀詞語的單字提示以情境收口，避免重寫五百萬字節主檔：
+   溫習第一次答錯提示、圖字配對按圖。單字朗讀不改，家長錄音仍優先；
+   詞語／句子／回饋及其他頁面不改。 */
+var _mb375=null;
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('.mb[data-s="e"]'):null;
+  _mb375=b?{c:b.dataset.c,at:Date.now()}:_mb375;
+},true);
+try{
+  var _say375=window.say;
+  if(typeof _say375==='function'&&!_say375._zz375){
+    var w375=function(t){
+      try{
+        var s=String(t||''),han=s.replace(/[^\u3400-\u9fff]/g,'');
+        if(han.length>1&&han===s){
+          var qz=$$('quiz');
+          if(qz&&!qz.classList.contains('hide')&&window.q&&q.a&&s.indexOf(q.a.c)>=0)
+            t=prompt375(q.a.c,s,'選出');
+          else if(_mb375&&Date.now()-_mb375.at<1500&&s.indexOf(_mb375.c)>=0&&document.querySelector('.mb'))
+            t=prompt375(_mb375.c,s,'選出');
+        }
+      }catch(e){}
+      return _say375.call(this,t);
+    };
+    w375._zz375=true;window.say=w375;
+  }
+}catch(e){}
 function dictStart374(custom){
   if(custom&&custom.length){V227._d={qs:shuf(custom.slice()).slice(0,Math.min(5,custom.length)),i:0,ok:0,shown:false};dictShow374();return;}
   var seen=D.filter(function(d){try{return P[d.c]&&P[d.c].seen;}catch(e){return false;}});

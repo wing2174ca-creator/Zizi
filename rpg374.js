@@ -948,7 +948,7 @@ function actors(m,pet=true){let ps=pet?petSrc():'';
  (m?'<div class="actor monActor">'+im(m.img,'mon')+'</div>':'')}
 function scene(cls,zi,m,extra='',pet=true){return '<section class="scene '+cls+' z'+zi+'">'+im(ZONES[zi].stage,'bg')+actors(m,pet)+extra+'</section>'}
 function art(zi,img,cls=''){return '<div class="art" data-rpgbg="'+ZONES[zi].stage+'">'+im(img,cls)+'</div>'}
-function top(back){return '<div class="top">'+(back?'<button class="back" data-testid="back" onclick="RPG374.back()">\u2190 '+t('返回','Back')+'</button>':'<button class="back" data-testid="back" onclick="RPG374.exit()">\u2190 '+t('遊戲樂園','Games')+'</button>')+
+function top(back){return '<div class="top">'+(back?'<button class="back" data-testid="back" onclick="RPG374.back()"><span class="chip rpg375chip">\u2190 '+(EB===2?'Back':'返回') /* v375: 中英對照裝飾層會加一份 Back */+'</span></button>':'<button class="back" data-testid="back" onclick="RPG374.exit()"><span class="chip rpg375chip">\u2190 '+t('遊戲樂園','Games')+'</span></button>')+
  '<div class="controls"><button class="pill" data-testid="lang" onclick="RPG374.lang()">'+['中文','中＋EN','EN'][EB]+'</button><button class="pill" data-testid="voice" onclick="RPG374.voice()">'+(EB===2?(VM==='yue'?'Cantonese':'Mandarin'):(VM==='yue'?'粵語':'國語'))+'</button></div></div>'}
 function go(name,data){stopVoice();view=Object.assign({name},data||{});
  if(view.zone==null&&view.stage!=null)view.zone=Math.floor(view.stage/20);
@@ -1100,10 +1100,43 @@ function makeReorder(row,i){
 function buildStageQuestions(i){
  let rows=reorderData(i).slice(0,3),charCount=12-rows.length,chars=stageChars(i);
  if(!chars.length)return[];
- let order=shuffle(chars);
- while(order.length<charCount)order=order.concat(shuffle(chars));
- order=order.slice(0,charCount);
- return order.map((d,slot)=>makeQuestion(d,i,slot)).concat(rows.map(r=>makeReorder(r,i)))}
+ /* v375 去重：先出本關每字一次；鞏固字相隔至少四題且必須換題型。
+    本關字沒有第二種合資格題型時，改用累積字彙的複習字，絕不原題重出，
+    亦不改課程字序、頭目位置或總題數。 */
+ let cum=cumulative(i),used={},qs=[];
+ shuffle(chars).slice(0,Math.min(chars.length,charCount)).forEach((d,slot)=>{
+   let q=makeUnique375(d,i,slot,[]);qs.push(q);used[d.c]=[q.type]});
+ while(qs.length<charCount){
+  let slot=qs.length,q=null;
+  let pool=shuffle(chars).filter(d=>{
+    let last=qs.map(x=>x.d.c).lastIndexOf(d.c);return slot-last>=4});
+  pool.sort((a,b)=>((pictureOk(b)?2:0)+(isEligible('word',b,i,cum)?1:0))
+                   -((pictureOk(a)?2:0)+(isEligible('word',a,i,cum)?1:0)));
+  for(let d of pool){q=makeUnique375(d,i,slot,used[d.c]||[]);if(q)break}
+  if(!q){let extra=shuffle([...cum].slice(-80).map(c=>BYC[c]).filter(d=>d&&!used[d.c]));
+   for(let d of extra){q=makeUnique375(d,i,slot,[]);if(q)break}}
+  if(!q)q=makeQuestion(chars[slot%chars.length],i,slot);
+  qs.push(q);(used[q.d.c]=used[q.d.c]||[]).push(q.type)}
+ return qs.concat(rows.map(r=>makeReorder(r,i)))}
+function makeUnique375(d,i,slot,avoid,review){
+ let cum=cumulative(i),want=questionType(d,i,slot);
+ let chain=[...new Set((FALLBACKS[want]||[]).concat(
+   ['picture','listen','word','sentence','look','radical']))];
+ /* 獨立驗證修正：守原課程題型門檻——首 8 關只看圖／聽聲（錯字再現
+    無第二種時才容許組詞支架），14 關前無形近字，41 關起無圖片題。 */
+ if(i<8&&!review)chain=chain.filter(x=>['picture','listen'].includes(x));
+ if(i<14&&!review)chain=chain.filter(x=>x!=='look'&&x!=='sentence');
+ if(i>=40)chain=chain.filter(x=>x!=='picture');
+ for(let ty of chain){if(avoid.includes(ty))continue;
+  let q=tryQuestion(d,i,cum,ty);if(q)return q}
+ /* 錯字只有一種合資格題型時，用該字自己的詞語作組詞支架（選項仍只用
+    累積字彙），保證答錯字同關再現且不重出原題；正常出題不走此路。 */
+ if(review&&!avoid.includes('word')&&d.w&&[...d.w].length>=2&&d.w.includes(d.c)){
+  let pos=[...d.w].indexOf(d.c),ds=distractors(d,i,cum,'word',d.w,pos,[]).slice(0,3);
+  if(ds.length===3)return{d,type:'word',stage:i,answered:false,correct:false,review:true,
+   answer:d.c,correctAnswer:d.c,word:d.w,promptText:d.w.split(d.c).join('？'),
+   options:shuffle([d.c].concat(ds))}}
+ return avoid.length?null:makeQuestion(d,i,slot)}
 /* ---------- 內容驗證（可傳入故意損壞的副本） ---------- */
 function validateContent(content,stages){
  let errors=[],c=content===undefined?CONTENT:content;
@@ -1144,7 +1177,7 @@ function validateContent(content,stages){
  return errors}
 function preview(){let i=view.stage,news=newChars(i),zi=Math.floor(i/20);
  return top(true)+'<h2>'+t('本關生字','New characters')+'</h2>'+scene('banner',zi,monsterFor(i),'',false)+'<p class="sub">'+t('先看一看、聽一聽，再開始冒險。','Look and listen first, then begin.')+'</p>'+
- '<div class="cards" data-testid="preview">'+news.map(d=>'<article class="card center z'+zi+'">'+charIm(d.c,'previmg')+'<div class="prompt">'+esc(d.c)+'</div>'+(allCumulative(d.w,cumulative(i))?'<p><b>'+esc(d.w)+'</b></p>':'')+'<button class="pill" data-testid="say-'+esc(d.c)+'" onclick="RPG374.sayChar(\''+esc(d.c)+'\')">🔊 '+t('聽一聽','Listen')+'</button></article>').join('')+'</div>'+
+ '<div class="cards" data-testid="preview">'+news.map(d=>'<article class="card center z'+zi+'">'+charIm(d.c,'previmg')+'<div class="prompt">'+esc(d.c)+'</div>'+(allCumulative(d.w,cumulative(i))?'<p><b>'+esc(d.w)+'</b></p>':'')+((typeof EB!=='undefined'&&EB)?'<p class="sub" data-lang375="1">'+esc((window.EN&&EN[d.c])||'')+((window.ENW&&ENW[d.w])?' · '+esc(ENW[d.w]):'')+'</p>':'')+'<p class="sub" data-lang375="1">'+esc((typeof rj==='function')?rj(d):(d.j||''))+'</p>'+'<button class="pill" data-testid="say-'+esc(d.c)+'" onclick="RPG374.sayChar(\''+esc(d.c)+'\')">🔊 '+t('聽一聽','Listen')+'</button></article>').join('')+'</div>'+
  '<div class="nav themed z'+zi+'"><button class="big" data-testid="begin" onclick="RPG374.begin('+i+')">'+t('開始冒險','Begin')+'</button></div>'}
 function start(stage){stopVoice();ensureS();if(!gateInfo().ok||!stageDef(stage)||!unlocked(stage))return go('home');
  if(newChars(stage).length)return go('preview',{stage});return begin(stage)}
@@ -1198,7 +1231,8 @@ function answer(c){if(!G)return;let q=G.qs[G.i];if(q.answered||q.type==='reorder
   let later=G.qs.map((x,k)=>k).filter(k=>k>G.i&&G.qs[k].type!=='reorder');
   if(later.length&&!later.some(k=>G.qs[k].d.c===q.d.c)){
    let at=later[later.length-1],d=Object.assign({},q.d,{_review:true});
-   G.qs[at]=makeQuestion(d,G.stage,at)}}
+   let avoid=G.qs.filter((x,k)=>k!==at&&x.d&&x.d.c===q.d.c&&x.type!=='reorder').map(x=>x.type);
+   let _rq=makeUnique375(d,G.stage,at,avoid,true);if(_rq)G.qs[at]=_rq}}
  G.feedback+='<b style="font-size:30px">'+esc(q.d.c)+'</b> · '+esc(q.d.w||'')+
   (q.type==='radical'?'<br><small>'+t('部首：','Radical: ')+esc(q.radical)+'</small>':'')+
   (q.type==='sentence'?'<br><small>'+esc(q.sentence)+'</small>':'')+
@@ -1255,7 +1289,9 @@ function render(){syncLang();if(!ensureS())return;
  z.innerHTML='<div id="rpg374root" data-rpg-view="'+tag+'">'
   +({home,zones,stages,battle,result,dex,equipment,help,preview}[view.name]||home)()+'</div>';
  try{show('v2zone')}catch(e){z.classList.remove('hide')}
- fillImgs()}
+ fillImgs();
+ try{let f=z.querySelector('[data-testid="next"]')||z.querySelector('[data-testid="feedback"]');
+  if(f&&f.getBoundingClientRect().bottom>innerHeight-88)window.scrollBy(0,f.getBoundingClientRect().bottom-(innerHeight-88))}catch(e){}}
 function syncView(){ /* back370 以快照還原時，以畫面標記認返層級；戰鬥狀態不在時退回關卡 */
  try{let r=el('rpg374root');if(!r){stopVoice();return}
   let tag=r.getAttribute('data-rpg-view')||'',i=tag.indexOf(':');
@@ -1296,12 +1332,13 @@ window.RPG374={go,start,begin,answer,next,tile,reorderClear,reorderUndo,reorderB
   else this.exit()},
  lang(){stopVoice();try{togEB()}catch(e){} render()},
  voice(){stopVoice();try{togVM()}catch(e){} render()},
- sayChar(c){let d=BYC[c];if(d)speak(d.w||d.c)},
+ sayChar(c){let d=BYC[c];if(d)speak(d.w&&d.w!==d.c?d.c+'，'+d.w:d.c)},
  sayCurrent(){if(!G)return;let q=G.qs[G.i];
   if(q.type==='reorder')return reorderSpeak();
   if(q.type==='sentence')return speak(q.sentence);
   if(q.type==='look'&&q.mode==='sentence')return speak(q.sentence);
-  speak(q.word||q.d.w||q.d.c)},
+  if(q.type==='radical')return speak((window.ZZ375?ZZ375.prompt(q.d.c,q.word||q.d.w,'').replace(/。$/,''):q.d.c)+'，部首是哪一個？');
+  speak(window.ZZ375?ZZ375.choose(q.d.c,q.word||q.d.w):(q.word||q.d.w||q.d.c))},
  toggleEquip(id){if(S.equip[id])S.equipped[id]=S.equipped[id]?0:1;save();render()},
  parentHTML,
  parentToggle(id){let ps=[];try{ps=V2.getProfiles().profiles||[]}catch(e){}
@@ -1319,3 +1356,21 @@ window.RPG374={go,start,begin,answer,next,tile,reorderClear,reorderUndo,reorderB
   mainPack,packs:B,ensureS,store,learnedSet,syncView,stopVoice,render,
   seed:x=>{let p=prof();p.rpg=Object.assign(blank(),x);S=p.rpg;CURPID=p.id;G=null;save();go('home')}}};
 })();
+
+/* v375 手機戰鬥版面：縮小場景及題圖，選項與回饋不被固定底部導覽遮住。 */
+(function(){var st=document.createElement('style');st.textContent=
+'#rpg374root .rpg375chip{background:none!important;border:0!important;padding:0!important;color:inherit!important;font:inherit!important}'+
+'@media(max-width:640px){#rpg374root{padding-bottom:112px}#rpg374root .top{margin-bottom:4px}'+
+'#rpg374root h2{font-size:21px;margin:2px 0 4px}#rpg374root .battle{height:116px}'+
+'#rpg374root .battle .meActor{width:84px;height:84px;bottom:4px}'+
+'#rpg374root .battle .petActor{left:82px;width:52px;height:50px;bottom:4px}'+
+'#rpg374root .battle .monActor{width:92px;height:94px;bottom:4px}'+
+'#rpg374root .qcard{padding:12px 12px 12px;margin-top:8px}'+
+'#rpg374root .qimg{max-height:96px;max-width:170px;margin:7px auto 0}'+
+'#rpg374root .prompt{font-size:28px;margin:7px 4px}#rpg374root .prompt.small{font-size:21px}'+
+'#rpg374root .speak{width:68px;height:68px;font-size:32px}'+
+'#rpg374root .opts{gap:9px;margin-top:9px}#rpg374root .opt{min-height:62px;font-size:34px}'+
+'#rpg374root .feedback{margin:8px 0;font-size:17px}#rpg374root .progress{margin:4px 0 6px}'+
+'#rpg374root .resultscene{height:150px}#rpg374root .resultimg{width:100px;height:100px}'+
+'#rpg374root .tile{min-height:40px;padding:5px 9px;font-size:19px;line-height:1.2}#rpg374root .picked{min-height:42px;margin:6px 0;font-size:19px}'+'#rpg374root [data-testid=reorder] .qimg{max-height:56px}#rpg374root .tiles{margin:6px 0;gap:7px}#rpg374root .tiletools{margin:6px 0}#rpg374root [data-qtype=reorder] .qtype{font-size:14px;padding:5px 10px}#rpg374root [data-testid=reorder] .big{min-height:46px;padding:9px}}';
+document.head.appendChild(st)})();

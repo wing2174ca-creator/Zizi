@@ -1213,7 +1213,7 @@ function renderDetective(feedback){
 }
 function detectiveSay(){ /* 讀音係線索本身：EB2 都讀中文詞（中央 say 跟粵／國） */
  if(!DG)return;
- try{if(typeof say==='function')say(DG.qs[DG.i].p[1+DG.qs[DG.i].ti][1])}catch(e){}
+ try{var _t=DG.qs[DG.i].p[1+DG.qs[DG.i].ti];if(typeof say==='function')say(window.ZZ375?ZZ375.choose(_t[0],_t[1]):_t[1])}catch(e){}
 }
 function pickDetective(c,btn){
  if(!DG||DG.lock)return;

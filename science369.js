@@ -229,7 +229,7 @@ function renderTile(){
 function refresh(){ /* 轉 EB／國語：主頁卡同睇緊嗰頁即刻換文案 */
  try{
   if(el('sci369tile'))renderTile();
-  if(VIEW&&el('sci369root')){if(VIEW.t==='list')listPage();else epPage()}
+  var _z375=el('v2zone');if(VIEW&&el('sci369root')&&_z375&&!_z375.classList.contains('hide')&&_z375.contains(el('sci369root'))){if(VIEW.t==='list')listPage();else epPage()} /* v3.75 已離開不搶畫面 */
  }catch(e){}
 }
 try{
