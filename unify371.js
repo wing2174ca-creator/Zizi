@@ -107,6 +107,7 @@ var CARDS={
   C('z2:door-z2-reading',['短句閱讀','短句閱讀','Short reading'],['讀一小段','讀一小段','Read a short passage'],'reading'),
   C('z2:door-z2-talk',['情境對話','情境對話','Role-play'],['動物同安全對話','動物和安全對話','Animal and safety role-play'],'talk')],
  z3:[
+  C('rpg374t:entry',['雪地文字冒險','雪地文字冒險','Snowy Word Adventure'],['完成 K2 後，五區 100 關','完成 K2 後，五區 100 關','After K2 — 100 stages in five zones'],'rpg'),
   C('z3:door-z3-listen',['聽音揀字','聽音選字','Listen and choose'],['聽到邊隻字？','聽到哪個字？','Which character did you hear?'],'listen'),
   C('z3:door-z3-match',['圖字配對','圖字配對','Picture match'],['圖畫配中文字','圖畫配中文字','Match pictures and characters'],'match'),
   C('z3:door-z3-balloon',['氣球捉字','氣球捉字','Balloon catch'],['捉住啱嘅氣球','捉住對的氣球','Catch the right balloon'],'balloon'),
@@ -166,7 +167,7 @@ var PZONES=[
 var BUNDLES={home:'unify371-home-img.json',z1:'unify371-z1-img.json',z2:'unify371-z2-img.json',
  z3:'unify371-z3-img.json',z4:'unify371-z4-img.json',z5:'unify371-z5-img.json',
  z6:'unify371-z6-img.json',z7:'unify371-z7-img.json',parent:'unify371-parent-img.json',
- why372t:'why372t-img.json',why373t:'why373t-img.json'};
+ why372t:'why372t-img.json',why373t:'why373t-img.json',rpg374t:'rpg374t-img.json'};
 var B={};
 function loadB(k){
  if(!BUNDLES[k])return;var b=B[k]||(B[k]={s:0,d:null,n:0});
@@ -611,6 +612,8 @@ var ACT={
   +'<button type="button" class="u371-btn" onclick="ZZ371.go(\'talkSafety\')">'+T(['安全對話','安全對話','Safety role-play'])+'</button></p>')},
  talkWild:function(){need(window.V220&&V220.wildTalk,function(){V220.wildTalk('wild')})},
  talkSafety:function(){need(window.V221&&V221.safetyTalk,function(){V221.safetyTalk()})},
+ rpg:function(){if(window.RPG374&&typeof RPG374.open==='function'){VIEW=null;RPG374.open()}
+   else note(U.missing)},
  listen:function(){need(typeof startQuiz==='function',function(){startQuiz()})},
  match:function(){need(typeof gMatch==='function',function(){gMatch()})},
  balloon:function(){need(typeof gBalloon==='function',function(){gBalloon()})},
@@ -687,7 +690,9 @@ function pItems(pg){
 }
 function pExtra(){
  var p=prof(),h='';
- if(pCur==='plan')h+='<div class="u371-note"><b>'+T(U.lesson)+'</b><br>'+T(U.lessonAuto)+'</div>';
+ if(pCur==='plan'){h+='<div class="u371-note"><b>'+T(U.lesson)+'</b><br>'+T(U.lessonAuto)+'</div>';
+  /* v3.74 雪地冒險家長開啟：只喺過咗密碼嘅學習安排出現，逐兒童 */
+  try{if(window.RPG374&&RPG374.parentHTML)h+=RPG374.parentHTML()}catch(e){}}
  if(pCur==='rec'){
   var n=0;try{n=Object.keys(V271._idx()).length}catch(e){}
   h+='<div class="u371-note"><b>'+T(PZONES[2][1])+'</b>　'+T(U.recN)+' '+n+'<br>'+T(U.shared)
