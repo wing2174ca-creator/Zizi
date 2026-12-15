@@ -45,9 +45,9 @@ var TX={
  again:{y:'🔄 再出一張新嘅',w:'🔄 再產生一張新的',e:'🔄 Make a new one'},
  printBtn:{y:'🖨️ 列印呢一頁',w:'🖨️ 列印這一頁',e:'🖨️ Print this page'},
  loading:{y:'攞緊圖畫…',w:'正在載入圖畫…',e:'Getting the pictures…'},
- fallback:{y:'有圖畫載入唔到，暫時用符號代替；連返上網再出一張，就會有真圖。',
-  w:'有圖畫未能載入，暫時用符號代替；連上網路後再產生一張，就會有真正的圖畫。',
-  e:'Some pictures could not load, so symbols are standing in. Make a new sheet once you are back online for the real pictures.'},
+ fallback:{y:'有新圖載入唔到，已重試；有後備圖嘅會用後備圖，冇嘅會清楚標明。連返上網再出一張，就會有新圖。',
+  w:'有新圖未能載入，已重試；有後備圖的會用後備圖，沒有的會清楚標明。連上網路後再產生一張，就會有新圖。',
+  e:'Some new pictures could not load after retrying. A backup picture is used where available, and any missing picture is clearly labelled. Make a new sheet once you are back online.'},
  note:{y:'下面就係印出嚟嘅樣，A4 同 Letter 都係一頁。',w:'下面就是印出來的樣子，A4 和 Letter 都是一頁。',e:'This is exactly what will print — one page on A4 or Letter.'},
  mazeTitle:{y:'字字迷宮',w:'字字迷宮',e:'Character Maze'},
  mazeIns:{y:'由起點出發，畫一條線行到終點。經過虛線圈入面嘅字，大聲讀出嚟！',
@@ -223,27 +223,66 @@ try{
   _w313._v313=true;window.gMatch=_w313;try{gMatch=_w313}catch(e){}
  }
 }catch(e){}
-/* 圖：經全域 CEPIC 觸發 bundle 載入，載齊先攞 data URI（同既有 waitPrintPics 同一思路，
-   等耐啲：最多約 7 秒；真係載唔到先 fallback 符號）。 */
-function picSrc(em){
+/* v3.73 列印圖修復：舊版經 CEPIC 攞 HTML 再抽第一張圖，新主圖包未到嗰陣
+   placeholder 入面嘅舊 CE 圖會俾人抽走，工作紙就停喺舊圖。呢度按字直接
+   搵現行字卡主圖包（main326–362／pic314），按需載入、重試 3 次；冇專屬
+   主圖嘅 11 隻動物用字卡本身嘅 CE 圖。新圖包真係失敗先用 CE 後備圖並
+   喺畫面講明，連後備都冇就出文字標記，唔用表情符號、唔出空白／破圖。 */
+var P373B={},P373RETRY=[600,1500,3000];
+function p373Bundle(name){
+ if(P373B[name])return P373B[name];
+ var p=(function attempt(n){
+  return fetch(name).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+  .then(function(j){if(!j||typeof j!=='object'||Array.isArray(j))throw new Error('bad bundle');return j})
+  .catch(function(){
+   if(n<P373RETRY.length)return new Promise(function(res){setTimeout(res,P373RETRY[n])})
+    .then(function(){return attempt(n+1)});
+   delete P373B[name];return null; /* 下次再出工作紙可以再試，唔鎖死 */
+  });
+ })(0);
+ P373B[name]=p;return p;
+}
+function p373Url(v){
+ if(typeof v!=='string')return null;
+ if(/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v))return v;
+ if(/^[A-Za-z0-9+/=]{100,}$/.test(v))return 'data:image/webp;base64,'+v;
+ return null;
+}
+function p373Main(c){
+ if(PIC314.indexOf(c)>=0)return 'pic314.json';
+ for(var v=362;v>=326;v--){
+  var f=window.P308&&P308['_v'+v];
+  try{if(f&&f().main&&f().main.indexOf(c)>=0)return 'main'+v+'.json'}catch(e){}
+ }
+ return '';
+}
+function p373CE(em){
  try{
-  if(P314KEY[em]){p314Load();return p314Src(P314KEY[em].c)}
-  if(typeof CEPIC!=='function')return null;
-  var h=String(CEPIC(em));
-  var m=h.match(/src="(data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+)"/);
-  return m?m[1]:null;
- }catch(e){return null}
+  var base=String(em||'').replace(/[\uDB40][\uDC00-\uDFFF]/g,'');
+  var k=ceKey(base);if(!k)return Promise.resolve(null);
+  var b=(typeof ceBund==='function')?ceBund(k.id):6;
+  return p373Bundle('chars-img-'+b+'.json').then(function(j){return j?p373Url(j[k.id]):null});
+ }catch(e){return Promise.resolve(null)}
+}
+function picSrc373(it){
+ var main=p373Main(it.d.c);
+ var first=main?p373Bundle(main).then(function(j){return j?p373Url(j[it.d.c]):null})
+               :Promise.resolve(null);
+ return first.then(function(src){
+  if(src)return {src:src,ok:1,from:main};
+  return p373CE(it.em).then(function(ce){
+   return {src:ce,ok:(!main&&ce)?1:0,from:ce?'ce':''};
+  });
+ });
 }
 function waitPics(items,done){
- var n=0;
- (function chk(){
-  var pend=0;
-  items.forEach(function(it){if(!it.src){it.src=picSrc(it.em);if(!it.src)pend++}});
-  if(!pend||++n>58)return done(pend);
-  setTimeout(chk,120);
- })();
+ Promise.all(items.map(function(it){
+  return picSrc373(it).then(function(r){it.src=r.src;it._p373ok=r.ok;it._p373from=r.from})
+   .catch(function(){it.src=null;it._p373ok=0;it._p373from=''});
+ })).then(function(){
+  done(items.filter(function(it){return !it._p373ok}).length);
+ });
 }
-
 /* ---------- 迷宮（純函數，驗證共用） ----------
    遞迴回溯：每格 walls [上,右,下,左]，鑿通生成樹 ⇒ 完美迷宮，
    任何兩格之間有而且只有一條路，起點 (0,0) 到終點 (cols-1,rows-1) 必定有解。 */
@@ -405,7 +444,7 @@ function cutSvg(sh){
   var x=x0+(i%3)*(bw+gap)+bw/2-24,y=cy0+Math.floor(i/3)*40;
   h+='<rect x="'+x.toFixed(2)+'" y="'+y+'" width="48" height="36" fill="#fff" stroke="#111" stroke-width="0.45" stroke-dasharray="2.4 1.8"/>';
   if(it.src)h+='<image x="'+(x+3).toFixed(2)+'" y="'+(y+2.5)+'" width="42" height="31" preserveAspectRatio="xMidYMid meet" href="'+it.src+'"/>';
-  else h+=txt(x+24,y+25,it.d.e,17,{});
+  else h+='<rect x="'+(x+3).toFixed(2)+'" y="'+(y+2.5)+'" width="42" height="31" fill="#f4f4f4" stroke="#999" stroke-width="0.4" stroke-dasharray="2 1.6"/>'+txt(x+24,y+19.5,e===2?'Picture unavailable':(cmn()?'圖畫未能載入':'圖畫載入唔到'),3.6,{fill:'#555'});
   h+='<circle cx="'+(x+3.4).toFixed(2)+'" cy="'+(y+3.4)+'" r="3" fill="#fff"/>'+txt(x+3.4,y+5,'✂',4.4,{});
  });
  return h;
@@ -486,7 +525,8 @@ window.P308={
  _genMaze:genMaze,_solve:solve,_alongSpots:alongSpots,_makeMazeData:makeMazeData,
  _pickCut:pickCut,_pickChars:pickChars,_ceKey:ceKey,_derange:derange,
  _clearD:clearD,_pic314:function(){return {chars:PIC314,pool:POOL314,load:P314LOAD,keys:P314KEY,src:p314Src}},_CLEAR313:CLEAR313,_REMAP313:REMAP313,_matchPool:matchPool313,_pickClear:pickClear,_CONF313:CONF313,
- _sheetSvg:sheetSvg,_state:function(){return S},_DIFF:DIFF
+ _sheetSvg:sheetSvg,_state:function(){return S},_DIFF:DIFF,
+ _p373:{RETRY:P373RETRY,main:p373Main,src:picSrc373,bundle:p373Bundle}
 };
 try{
  var css=document.createElement('style');
@@ -1645,12 +1685,12 @@ try{if(window.P308)window.P308._v362=function(){return {main:MAIN362,mainLoad:M3
 })();
 
 /* v3.64：圖 bundle 唔再背景預載（刪 39 個 setTimeout Load）；cePic／字卡用到先 fetch，SW 載完快取，失敗照出舊圖。 */
-/* v3.72：fix372 喺 back370 之後（朗讀登記包 show、版面最後生效）。 v3.71 loader：async=false 保證動態插入次序（動態 script 預設 async，唔寫就邊個到先行先）。
+/* v3.73：why373 喺 story371 之後、rec371／unify371 之前（逐句高亮同動態分類篇數）。 v3.72：fix372 喺 back370 之後（朗讀登記包 show、版面最後生效）。 v3.71 loader：async=false 保證動態插入次序（動態 script 預設 async，唔寫就邊個到先行先）。
    entry368→feat363→science369→img371→sports371→story371→rec371（rec 喺 story 後；
    unify 家長掣畫殼嗰陣查 ZZ371_REC，所以 rec 喺 unify 前）→unify371→back370（最後包 show）。
    任何一檔載唔到，其餘照行、舊功能 fallback，唔白頁。 */
 [['ENTRY368','entry368.js'],['FEAT363','feat363.js'],['SCI369','science369.js'],
  ['ZZ371_IMG','img371.js'],['ZZ371_SPORTS','sports371.js'],['ZZ371_STORY','story371.js'],
- ['ZZ371_REC','rec371.js'],['ZZ371','unify371.js'],['BACK370','back370.js'],['ZZ372','fix372.js']].forEach(function(m){
+ ['WHY373','why373.js'],['ZZ371_REC','rec371.js'],['ZZ371','unify371.js'],['BACK370','back370.js'],['ZZ372','fix372.js'],['PRINT373','print373.js']].forEach(function(m){
  try{if(!window[m[0]]){var _s371=document.createElement('script');_s371.src=m[1];_s371.async=false;document.body.appendChild(_s371)}}catch(e){}
 });

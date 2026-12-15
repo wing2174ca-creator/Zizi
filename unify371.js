@@ -165,7 +165,8 @@ var PZONES=[
 /* ---------- 圖 bundle：按區懶載入、重試、漸變文字 fallback ---------- */
 var BUNDLES={home:'unify371-home-img.json',z1:'unify371-z1-img.json',z2:'unify371-z2-img.json',
  z3:'unify371-z3-img.json',z4:'unify371-z4-img.json',z5:'unify371-z5-img.json',
- z6:'unify371-z6-img.json',z7:'unify371-z7-img.json',parent:'unify371-parent-img.json'};
+ z6:'unify371-z6-img.json',z7:'unify371-z7-img.json',parent:'unify371-parent-img.json',
+ why372t:'why372t-img.json',why373t:'why373t-img.json'};
 var B={};
 function loadB(k){
  if(!BUNDLES[k])return;var b=B[k]||(B[k]={s:0,d:null,n:0});
@@ -222,6 +223,8 @@ try{
  +'@media(min-width:900px){.u371-grid{grid-template-columns:repeat(4,1fr)}}'
  +'.u371-card{font:inherit;text-align:left;padding:0;overflow:hidden;cursor:pointer;border:2px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);display:flex;flex-direction:column;box-shadow:0 5px 14px rgba(155,95,43,.14);-webkit-tap-highlight-color:transparent;min-height:56px}'
  +'.u371-card:active{transform:scale(.98)}'
+ +'.u371-imgbtn{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}'
+ +'.u371-imgbtn:focus-visible{outline:3px solid var(--acc,#e07a2f);outline-offset:-3px}'
  +'.u371-wide{grid-column:1/-1}'
  +'@media(min-width:640px){.u371-wide{grid-column:auto}}'
  +'.u371-media{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:linear-gradient(180deg,#bfe6f5 0,#ffe3c2 58%,#cde8b8 100%)}'
@@ -362,7 +365,9 @@ function renderHome(){
   +'<span class="u371-meta"><b>'+T(U.lesson)+(lessonDone?' ✓ '+T(U.done):'')+'</b>'
   +'<small>'+T(U.lessonD)+'</small></span></button>'
   +'<div class="u371-grid">'
-  +'<div class="u371-card" data-u371act="daily">'+media('home:door-daily',U.daily)
+  +'<div class="u371-card" data-u371act="daily">'
+  /* v3.73 真機：大圖本身係主要操作「挑戰」；「睇睇個字」留獨立次要按鈕 */
+  +'<button type="button" class="u371-imgbtn" data-u371imgact="dailyQuiz" onclick="ZZ371.go(\'dailyQuiz\')" aria-label="'+esc(Ts(U.daily)+' · '+Ts(U.challenge))+'">'+media('home:door-daily',U.daily)+'</button>'
   +'<span class="u371-meta"><b>'+T(U.daily)+(daily?'　'+esc(daily.c):'')+'</b>'
   +'<span><button type="button" class="u371-btn" onclick="ZZ371.go(\'dailyQuiz\')">'+T(U.challenge)+'</button>'
   +'<button type="button" class="u371-btn2" onclick="ZZ371.go(\'dailySee\')">'+T(U.seeChar)+'</button></span></span></div>'
@@ -448,18 +453,25 @@ function searchPage(){
 }
 function subPage(id,title,backZone,inner){
  VIEW={t:'page',id:id};SRC={t:'zone',id:backZone};
- showZone('<div class="u371">'+bar("ZZ371.zone('"+backZone+"')")
+ showZone('<div class="u371" data-u371page="'+esc(id)+'">'+bar("ZZ371.zone('"+backZone+"')")
   +'<h2>'+T(title)+'</h2>'+inner+'</div>');
 }
-/* 點解小百科：架構預留，空分類唔顯示；今批只自然與天氣 18 篇（SCI369） */
+/* 點解小百科：自然與天氣 18 篇（SCI369）＋ why373 六類 46 篇。篇數、分類名同
+   說明直接讀 WHY373，唔寫死第二份；模組載唔到時六類 items:0 自動唔顯示，
+   唔會出死卡，自然與天氣照舊。feelings 卡圖喺 why373t，其餘首篇圖喺 why372t。 */
+function why373Cat(id,img,act){
+ var c=((window.WHY373&&WHY373.cats)||[]).filter(function(x){return x.id===id})[0];
+ var n=0;try{n=window.WHY373?WHY373.counts()[id]||0:0}catch(e){}
+ return {id:id,t:c?c.t:[id,id,id],d:c?c.d:['','',''],items:n,img:img,act:act};
+}
 var WHY_CATS=[
  {id:'nature',t:U.nature,d:U.natureD,items:18,img:'z5:door-why',act:'whyNature'},
- {id:'body',t:['身體','身體','Body'],items:0},
- {id:'animals',t:['動物','動物','Animals'],items:0},
- {id:'plants',t:['植物食物','植物食物','Plants and food'],items:0},
- {id:'home',t:['屋企','家裡','At home'],items:0},
- {id:'town',t:['交通社區','交通社區','Transport and community'],items:0},
- {id:'feelings',t:['情緒朋友','情緒朋友','Feelings and friends'],items:0}];
+ why373Cat('body','why372t:sleep','whyBody'),
+ why373Cat('animals','why372t:butterfly','whyAnimals'),
+ why373Cat('plants','why372t:seed','whyPlants'),
+ why373Cat('home','why372t:mirror','whyAtHome'),
+ why373Cat('town','why372t:plane','whyTown'),
+ why373Cat('feelings','why373t:angry','whyFeelings')];
 function whyPage(){
  var cats=WHY_CATS.filter(function(c){return c.items>0});
  subPage('why',U.why,'z5','<div class="u371-grid">'
@@ -628,6 +640,12 @@ var ACT={
  hygiene:function(){need(typeof hyM==='function',function(){hyM()})},
  why:whyPage,
  whyNature:function(){need(window.SCI369&&SCI369.list,function(){SCI369.list()})},
+ whyBody:function(){need(window.WHY373&&WHY373.category,function(){WHY373.category('body')})},
+ whyAnimals:function(){need(window.WHY373&&WHY373.category,function(){WHY373.category('animals')})},
+ whyPlants:function(){need(window.WHY373&&WHY373.category,function(){WHY373.category('plants')})},
+ whyAtHome:function(){need(window.WHY373&&WHY373.category,function(){WHY373.category('home')})},
+ whyTown:function(){need(window.WHY373&&WHY373.category,function(){WHY373.category('town')})},
+ whyFeelings:function(){need(window.WHY373&&WHY373.category,function(){WHY373.category('feelings')})},
  english:function(){need(typeof sjH==='function',function(){sjH('e')})},
  vocab:function(){need(typeof EN2_M==='function',function(){EN2_M()})},
  phonics:function(){need(window.V221&&V221.phonicsHome,function(){V221.phonicsHome()})},
@@ -820,9 +838,10 @@ try{
   if(typeof f==='function'&&!f._u371){
    var w=function(){var r=f.apply(this,arguments);
     try{
-     if(VIEW&&VIEW.t==='zone'&&el('v2zone')&&!el('v2zone').classList.contains('hide'))zonePage(VIEW.id);
+     if(el('v2zone')&&!el('v2zone').classList.contains('hide')&&el('v2zone').querySelector('[data-u371page="why"]'))whyPage(); /* back370 還原分類頁時 VIEW 可能已清：以畫面標記為準 */
+     else if(VIEW&&VIEW.t==='zone'&&el('v2zone')&&!el('v2zone').classList.contains('hide'))zonePage(VIEW.id);
      else if(VIEW&&VIEW.t==='cards'&&el('v2zone')&&!el('v2zone').classList.contains('hide'))cardsPage(VIEW.lv);
-     else if(VIEW&&VIEW.t==='page'&&VIEW.id==='why'&&el('v2zone')&&!el('v2zone').classList.contains('hide'))whyPage(); /* 同類守衛：已離開點解頁不可搶回 */
+     else if(VIEW&&VIEW.t==='page'&&VIEW.id==='why'&&el('v2zone')&&!el('v2zone').classList.contains('hide')&&el('v2zone').querySelector('[data-u371page="why"]'))whyPage(); /* 同類守衛：已離開點解頁不可搶回 */
      else if(el('home')&&!el('home').classList.contains('hide'))renderHome();
      /* 同步整理：轉語言內層會 drawP 之後再 refreshParentExtras 換走備份卡，
         淨排程會短暫（甚至俾注入器餓死）留低舊匯入掣同舊語言殼 */

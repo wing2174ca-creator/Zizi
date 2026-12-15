@@ -363,7 +363,7 @@ function missionsPage(){
   +'<h2 class="f363-h">'+T(U2.title)+'</h2><p class="sub">'+T(U2.sub)+'</p><div class="f363b-cards">';
  Object.keys(MISSIONS).forEach(function(k){
   var m=MISSIONS[k],u=imgB(m.scene);
-  h+='<div class="f363b-card">'+(u?'<img src="'+u+'" alt="'+esc(eb()===2?m.name[2]:zh(m.name))+'">':'')
+  h+='<div class="f363b-card">'+(u?'<button type="button" class="f363-imgbtn" data-f363imgact="mission:'+k+':pic" onclick="FEAT363.mission(\''+k+'\',\'pic\')" aria-label="'+esc((eb()===2?m.name[2]:zh(m.name))+' · '+(eb()===2?U2.pic[2]:zh(U2.pic)))+'"><img src="'+u+'" alt="'+esc(eb()===2?m.name[2]:zh(m.name))+'"></button>':'')
    +'<b>'+T(m.name)+(s.missions[k]?' <span class="f363-tag f363-tag2">★</span>':'')+'</b>'
    +'<small>'+T(m.d)+'</small><span class="f363b-modes">'
    +'<button class="btn g" onclick="FEAT363.mission(\''+k+'\',\'pic\')">'+T(U2.pic)+'</button>'
@@ -1163,7 +1163,7 @@ function detectivePage(){
   +'<div class="f363b-cards">';
  [[0,'easy',U4.easy,U4.easyd],[1,'hard',U4.hard,U4.hardd]].forEach(function(c){
   var u=imgD(c[1]);
-  h+='<div class="f363b-card f363d-card">'+(u?'<img src="'+u+'" alt="">':'')
+  h+='<div class="f363b-card f363d-card">'+(u?'<button type="button" class="f363-imgbtn" data-f363imgact="detective:'+c[0]+'" onclick="FEAT363.detectiveStart('+c[0]+')" aria-label="'+esc((eb()===2?c[2][2]:zh(c[2]))+' · '+(eb()===2?UI.go[2]:zh(UI.go)))+'"><img src="'+u+'" alt=""></button>':'')
    +'<b>'+T(c[2])+(s.detective[c[0]]?' <span class="f363-tag f363-tag2">★</span>':'')+'</b>'
    +'<small>'+T(c[3])+'</small>'
    +'<button class="btn g f363c-big" data-f363d-lvl="'+c[0]+'" onclick="FEAT363.detectiveStart('+c[0]+')">'+T(UI.go)+'</button></div>';
@@ -1467,7 +1467,9 @@ try{
  +'.f363-acts{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 80px}'
  +'.f363-act{font-size:18px;padding:14px 20px}'
 +'.f363b-tile{background:linear-gradient(135deg,#fde8e0,#fbe3b9);border-color:#d97b4f}'
- +'.f363b-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:10px 0 80px}'
+  +'.f363-imgbtn{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}'
+ +'.f363-imgbtn:focus-visible{outline:3px solid #e07a2f;outline-offset:-3px}'
++'.f363b-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:10px 0 80px}'
  +'.f363b-card{background:#fff8ee;border:2px solid #e8c39a;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 10px rgba(140,90,40,.15)}'
  +'.f363b-card img{width:100%;height:150px;object-fit:cover;border-radius:12px}'
  +'.f363b-card b{font-size:19px}.f363b-card small{font-size:14px;color:#6b5a44;line-height:1.5;flex:1}'
@@ -1599,7 +1601,7 @@ var PP364=[
 {t:'第三方服務',te:'Third-party services',b:'App 沒有使用任何第三方廣告、追蹤或分析服務。安全內容的資料來源只以純文字列出機構或文件名稱，App 內沒有可以撳的外部網站連結。家長專區的意見回報按鈕會開啟你自己裝置的電郵程式，俾你自己決定寫什麼和是否寄出；App 唔會自動傳送任何資料。',be:'The app uses no third-party advertising, tracking, or analytics services. Sources for safety content are listed as plain text (organisation or document names only), and the app contains no tappable links to external websites. The feedback button in the parent section opens your own device\'s email app so you can decide what to write and whether to send it; the app never sends any data automatically.'},
 {t:'如何刪除你的資料',te:'How to delete your data',b:'因為所有資料只儲存在你部裝置上，只要清除瀏覽器或 App 的資料，就可以刪除全部學習進度、小朋友檔案、設定、家長密碼雜湊及家長錄音。清除 App 資料唔會刪除家長已經匯出嘅備份檔；備份檔要由家長自己刪除。',be:'Because all data is stored only on your device, you can delete all learning progress, child profiles, settings, the parent PIN hash, and parent recordings by clearing your browser or app data. Clearing app data does not delete a backup file a parent has already exported; that file must be deleted by the parent.'},
 {t:'政策更新',te:'Changes to this policy',b:'如果我們更新本政策，會在這裡公佈更新後的版本。繼續使用 App，即表示你接受更新後的政策。',be:'If we update this policy, we will publish the updated version here. Continuing to use the app means you accept the updated policy.'},
-{t:'聯絡我們',te:'Contact us',b:'如果你對本政策有任何問題，請聯絡我們：yukiseafoodca@gmail.com',be:'If you have any questions about this policy, please contact us at: yukiseafoodca@gmail.com'}
+{t:'聯絡我們',te:'Contact us',b:'如果你對本政策有任何問題，請聯絡我們：zizistoryca@gmail.com',be:'If you have any questions about this policy, please contact us at: zizistoryca@gmail.com'}
 ];
 function policyHtml(){
  var e=eb();
