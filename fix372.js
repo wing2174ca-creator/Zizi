@@ -621,26 +621,35 @@ function byOnclick(el,oc){
 
 function idioms(){
  var els=[...document.querySelectorAll('button,[onclick]')].filter(function(e){
-  return /^CY\.(level|detail)\(/.test(e.getAttribute('onclick')||'')&&!e.dataset.c372&&e.getClientRects().length});
+  return /^CY\.(level|detail)\(/.test(e.getAttribute('onclick')||'')&&!e.dataset.c372&&e.getClientRects().length&&!e.closest('.bar')}); /* v169：詳情頂欄返回掣同為 CY.level，不可插大縮圖 */
  if(!els.length)return;
- load('idiom').then(function(j){
-  els.forEach(function(el){
-   if(el.dataset.c372||!el.isConnected)return;
-   var oc=el.getAttribute('onclick')||'',m,idx=null,mode='grid';
-   try{
-    if((m=oc.match(/^CY\.detail\((\d+)\)$/)))idx=+m[1];
-    else if((m=oc.match(/^CY\.level\('(\w+)'\)$/))){idx=CYbyLevel(m[1])[0];mode='cell'}
-    var it=window.CY_DATA&&CY_DATA[idx];
-    var slug=it&&window.ID365&&ID365._test&&ID365._test.map[it.idiom];
-    var v=slug&&j[slug];
-    if(!v)return; /* 失敗保留文字卡 */
-    el.dataset.c372='idiom:'+slug;el.classList.add('c372-idiom');
-    var im=document.createElement('img');im.className='c372-img';im.alt='';
-    im.src=v.indexOf('data:')===0?v:'data:image/webp;base64,'+v;
-    frame(el,mode);el.insertBefore(im,el.firstChild);stripEmoji(el);
-   }catch(e){}
-  });
+ /* v169：舊 66 用 idioms365 包，新 48 用 idioms385 共用載入器（重試＋冷卻）；只載畫面需要的包 */
+ var targets=[];
+ els.forEach(function(el){
+  var oc=el.getAttribute('onclick')||'',m,idx=null,mode='grid';
+  try{
+   if((m=oc.match(/^CY\.detail\((\d+)\)$/)))idx=+m[1];
+   else if((m=oc.match(/^CY\.level\('(\w+)'\)$/))){idx=CYbyLevel(m[1])[0];mode='cell'}
+   var it=window.CY_DATA&&CY_DATA[idx]; if(!it)return;
+   var nslug=window.IDIOMS385&&IDIOMS385.map[it.idiom];
+   var slug=nslug||(window.ID365&&ID365._test&&ID365._test.map[it.idiom]);
+   if(slug)targets.push({el:el,slug:slug,mode:mode,isNew:!!nslug});
+  }catch(e){}
  });
+ function apply(list,j){
+  if(!j)return;
+  list.forEach(function(x){
+   var el=x.el; if(el.dataset.c372||!el.isConnected)return;
+   var v=j[x.slug]; if(!v)return; /* 失敗保留完整文字卡 */
+   el.dataset.c372='idiom:'+x.slug;el.classList.add('c372-idiom');
+   var im=document.createElement('img');im.className='c372-img';im.alt='';
+   im.src=v.indexOf('data:')===0?v:'data:image/webp;base64,'+v;
+   frame(el,x.mode);el.insertBefore(im,el.firstChild);stripEmoji(el);
+  });
+ }
+ var olds=targets.filter(function(x){return !x.isNew}),news=targets.filter(function(x){return x.isNew});
+ if(olds.length)load('idiom').then(function(j){apply(olds,j)});
+ if(news.length&&window.IDIOMS385)IDIOMS385.load().then(function(j){apply(news,j)});
 }
 
 function english(){

@@ -45,7 +45,7 @@ var STORY_CARDS={
 "森林裡的動物":[["烏鴉大聲叫，小鹿即刻跑走——你覺得小鹿驚啲咩？","烏鴉大聲叫，小鹿馬上跑走——你覺得小鹿怕什麼？","The crow cawed loudly and the deer ran away. What do you think the deer was afraid of?"],["森林入面咁多動物，你最想做邊隻？點解？","森林裡這麼多動物，你最想做哪一隻？為什麼？","Of all the forest animals, which would you like to be? Why?"]]
 };
 
-/* ---------- 親子傾偈卡：成語 66 句（鍵＝成語，同 CY_DATA 對照） ---------- */
+/* ---------- 親子傾偈卡：成語 114 句（鍵＝成語，同 CY_DATA 對照） ---------- */
 var IDIOM_CARDS={
 "七手八腳":[["我哋屋企幾時會七手八腳？邊個做咩？","我們家什麼時候會七手八腳？誰做什麼？","When does our family get all hands on deck? Who does what?"],["如果你有八隻手，你會一齊做啲咩？","如果你有八隻手，你會同時做什麼？","If you had eight arms, what would you do all at once?"]],
 "一石二鳥":[["有冇一件事，唔使掟石都做到兩個好處？諗吓。","有沒有一件事，不用丟石頭也能做到兩個好處？想想看。","Can you think of one thing that does two good jobs at once — no stones needed?"],["點解我哋唔應該掟石仔去打雀仔？","為什麼我們不應該丟石頭去打小鳥？","Why should we never throw stones at birds?"]],
@@ -112,7 +112,55 @@ var IDIOM_CARDS={
 "知錯能改":[["小明整爛筆盒之後做咗邊幾樣嘢？你覺得邊樣最難？","小明弄壞筆盒之後做了哪幾件事？你覺得哪樣最難？","What did Xiaoming do after breaking the pencil case? Which part was hardest?"],["講「對唔住」嗰陣，你心入面係咩感覺？","說「對不起」的時候，你心裡是什麼感覺？","How does it feel inside when you say sorry?"]],
 "亡羊補牢":[["農夫第一次唔補羊圈，結果點？","農夫第一次不補羊圈，結果怎樣？","What happened when the farmer didn't fix the pen the first time?"],["做錯咗即刻補救，同唔理佢，有咩唔同？","做錯了馬上補救，和不理它，有什麼不同？","What is the difference between fixing a mistake right away and ignoring it?"]],
 "井底之蛙":[["大海龜講嘅大海，青蛙想像到嗎？你想像吓。","大海龜說的大海，青蛙想像得到嗎？你想像一下。","Could the frog imagine the turtle's ocean? Try imagining it yourself."],["你去過最遠嘅地方係邊度？嗰度有咩唔同？","你去過最遠的地方是哪裡？那裡有什麼不同？","What is the farthest place you have been? What was different there?"]],
-"龜兔賽跑":[["兔仔跑得快，點解最後烏龜贏？","兔子跑得快，為什麼最後烏龜贏？","The rabbit was faster, so why did the tortoise win?"],["你似兔仔定烏龜多啲？點解？","你像兔子還是烏龜多一點？為什麼？","Are you more like the rabbit or the tortoise? Why?"]]
+"龜兔賽跑":[["兔仔跑得快，點解最後烏龜贏？","兔子跑得快，為什麼最後烏龜贏？","The rabbit was faster, so why did the tortoise win?"],["你似兔仔定烏龜多啲？點解？","你像兔子還是烏龜多一點？為什麼？","Are you more like the rabbit or the tortoise? Why?"]],
+"自相矛盾":[["小販點解答唔出嗰條問題？","小販為甚麼答不出那條問題？","Why could the seller not answer the question?"],["講嘢之前諗清楚，有咩好處？","說話之前想清楚，有甚麼好處？","Why is it helpful to think before you speak?"]],
+"塞翁失馬":[["老人家唔見咗馬，點解仲咁平靜？","老人家不見了馬，為甚麼仍這樣平靜？","Why did the old man stay calm after losing his horse?"],["你有冇試過壞事後來變成好事？","你有沒有遇過壞事後來變成好事？","Has something disappointing ever turned out well for you?"]],
+"未雨綢繆":[["小鳥點解唔等落雨先補巢？","小鳥為甚麼不等下雨才補巢？","Why did the bird not wait for the rain before fixing its nest?"],["返學前一晚，你可以先準備啲咩？","上學前一晚，你可以先準備甚麼？","What can you prepare the night before school?"]],
+"杯弓蛇影":[["杯入面真正有冇蛇？","杯裏真正有沒有蛇？","Was there really a snake in the cup?"],["見到奇怪嘅影，可以點樣查清楚？","看見奇怪的影子，可以怎樣查清楚？","How can you check a strange shadow safely?"]],
+"望梅止渴":[["士兵點解突然有力繼續行？","士兵為甚麼突然有力繼續走？","Why could the soldiers keep walking?"],["想像幫唔幫到你捱過辛苦嘅時候？","想像能不能幫助你捱過辛苦的時候？","Can imagining something nice help you through a hard moment?"]],
+"杞人憂天":[["嗰個人擔心緊咩？","那個人正在擔心甚麼？","What was the man worried about?"],["好擔心嗰陣，可以搵邊個傾？","很擔心的時候，可以找誰談？","Who can you talk to when you feel very worried?"]],
+"朝三暮四":[["三加四同四加三，邊個多啲？","三加四和四加三，哪一個較多？","Which is more, three plus four or four plus three?"],["成日改主意，會令朋友點樣？","常常改變主意，會令朋友怎樣？","How might friends feel if someone keeps changing plans?"]],
+"濫竽充數":[["南郭先生點解要離開樂隊？","南郭先生為甚麼要離開樂隊？","Why did Mr Nanguo leave the orchestra?"],["唔識做一件事嗰陣，點做先好？","不會做一件事的時候，怎樣做才好？","What can you do when you have not learned something yet?"]],
+"半途而廢":[["妻子用塊布想話畀樂羊子知咩？","妻子用那塊布想告訴樂羊子甚麼？","What did the unfinished cloth help Yue Yangzi understand?"],["想放棄嗰陣，咩可以幫你繼續？","想放棄的時候，甚麼可以幫助你繼續？","What helps you keep going when you want to give up?"]],
+"磨杵成針":[["老婆婆做緊一件點樣嘅難事？","老婆婆正在做一件怎樣的難事？","What difficult job was the old woman doing?"],["你想每日練習邊樣嘢？","你想每天練習哪一樣事情？","What would you like to practise a little every day?"]],
+"螳螂捕蟬":[["螳螂冇留意到邊個喺後面？","螳螂沒有留意到誰在後面？","Who was behind the mantis?"],["做事之前，點解要看清楚四周？","做事之前，為甚麼要看清楚四周？","Why should you look around before you act?"]],
+"鷸蚌相爭":[["鷸同蚌邊個都唔肯讓，結果點？","鷸和蚌誰也不肯讓，結果怎樣？","What happened because neither animal would let go?"],["同朋友都想要同一件玩具，可以點商量？","和朋友都想要同一件玩具，可以怎樣商量？","How can friends share when both want the same toy?"]],
+"驚弓之鳥":[["點解冇箭，大雁都咁驚？","為甚麼沒有箭，大雁還是那麼害怕？","Why was the goose so frightened when there was no arrow?"],["有人好驚嘅時候，我哋可以點樣幫佢安心？","有人很害怕的時候，我們可以怎樣幫助他安心？","How can we help someone feel safe when they are frightened?"]],
+"老馬識途":[["老馬點解記得條路？","老馬為甚麼記得那條路？","Why did the old horses remember the road?"],["你識邊個人好有經驗，可以教你一件事？","你認識誰很有經驗，可以教你一件事？","Who do you know with lots of experience who could teach you something?"]],
+"夜郎自大":[["夜郎國王點解以為自己嘅國家最大？","夜郎國王為甚麼以為自己的國家最大？","Why did the ruler of Yelang think his kingdom was the largest?"],["點樣先可以見識多啲，又唔驕傲？","怎樣才可以增廣見識，又不驕傲？","How can we learn more about the world without becoming proud?"]],
+"鄭人買履":[["佢其實可以點做，就買到鞋？","他其實可以怎樣做，就買到鞋？","What could he have done to buy the shoes?"],["幾時要跟規矩，幾時要睇實際情況？","甚麼時候要跟隨規矩，甚麼時候要看實際情況？","When should we follow a rule, and when should we look at the real situation?"]],
+"買櫝還珠":[["個盒同珍珠，邊樣先係最寶貴？","盒子和珍珠，哪一樣才是最寶貴的？","Which was more precious, the box or the pearl?"],["你揀嘢嗰陣，點樣分清外表同真正用途？","你選東西時，怎樣分清外表和真正用途？","When you choose something, how can you tell looks from real use?"]],
+"一諾千金":[["點解一句承諾可以比黃金更寶貴？","為甚麼一句承諾可以比黃金更寶貴？","Why can a promise be more valuable than gold?"],["答應人之前，要先諗清楚啲乜？","答應別人之前，要先想清楚甚麼？","What should we think about before making a promise?"]],
+"臨渴掘井":[["點解口渴先掘井會太遲？","為甚麼口渴才掘井會太遲？","Why is it too late to dig a well only when you are thirsty?"],["有咩事你可以早啲準備？","有甚麼事你可以早一點準備？","What is something you can prepare for early?"]],
+"虎頭蛇尾":[["張海報邊度睇得出後面冇用心？","海報哪裏看得出後面沒有用心？","What shows that the end of the poster was done carelessly?"],["做到攰嘅時候，點樣休息完再好好完成？","做到累的時候，怎樣休息完再好好完成？","When you get tired, how can you rest and then finish well?"]],
+"囫圇吞棗":[["成粒棗唔咬，點解唔知係咩味？","整顆棗不咬，為甚麼不知道是甚麼味道？","Why would you not know the taste if you did not chew the date?"],["讀書嗰陣點樣慢慢諗清楚？","讀書時怎樣慢慢想清楚？","How can you slow down and think clearly while reading?"]],
+"再接再厲":[["跌低之後，佢做咗啲乜先再試？","跌倒之後，他做了甚麼才再試？","What did the child do after falling before trying again?"],["你有咩事想休息完再努力？","你有甚麼事想休息完再努力？","What would you like to rest from and then try again?"]],
+"人山人海":[["你去過邊度好多人？","你去過哪裏有很多人？","Where have you seen a very large crowd?"],["人好多嘅地方，點樣先安全？","人很多的地方，怎樣才安全？","How can we stay safe in a crowded place?"]],
+"車水馬龍":[["點解車會好似流水，馬會好似長龍？","為甚麼車會好像流水，馬會好像長龍？","Why are the vehicles like flowing water and the horses like a long dragon?"],["街上好多車嗰陣，過馬路要留意啲乜？","街上很多車時，過馬路要留意甚麼？","What should we watch for when crossing a busy street?"]],
+"走馬看花":[["你有冇試過睇得太快，漏咗重要嘅嘢？","你有沒有試過看得太快，漏了重要的東西？","Have you ever looked so quickly that you missed something important?"],["點樣可以睇一本書睇得清楚啲？","怎樣可以把一本書看得更清楚？","How can you look at a book more carefully?"]],
+"魚目混珠":[["真嘢同假嘢好似嘅時候，可以點分？","真的和假的很像時，可以怎樣分辨？","How can you tell real and fake things apart when they look alike?"],["點解用假嘢呃人唔啱？","為甚麼用假的東西騙人不對？","Why is it wrong to fool people with something fake?"]],
+"完璧歸趙":[["藺相如點解要咁勇敢？","藺相如為甚麼要這樣勇敢？","Why did Lin Xiangru need to be so brave?"],["借咗人哋嘅嘢，點樣先算好好歸還？","借了別人的東西，怎樣才算好好歸還？","What does it mean to return something you borrowed properly?"]],
+"孟母三遷":[["你身邊嘅環境會點影響你學嘢？","你身邊的環境會怎樣影響你學習？","How does the place around you affect what you learn?"],["屋企邊個角落最適合你睇書？","家裏哪個角落最適合你看書？","Which corner at home is best for reading?"]],
+"推己及人":[["你唔開心嗰陣，希望朋友點對你？","你不開心時，希望朋友怎樣對你？","How would you like a friend to treat you when you feel sad?"],["見到新同學一個人，你可以點做？","看見新同學一個人，你可以怎樣做？","What could you do if a new classmate is all alone?"]],
+"守望相助":[["落大雪嗰陣，鄰居可以點互相幫忙？","下大雪時，鄰居可以怎樣互相幫忙？","How can neighbours help each other after heavy snow?"],["你屋企附近有冇人需要多啲照應？","你家附近有沒有人需要多些照應？","Is there someone near your home who might need extra care?"]],
+"同舟共濟":[["點解船上面嘅人唔可以淨係顧自己？","為甚麼船上的人不可以只顧自己？","Why can't people in the same boat think only of themselves?"],["你同朋友一齊解決過咩困難？","你和朋友一起解決過甚麼困難？","What problem have you solved together with friends?"]],
+"眾志成城":[["咩事一個人做唔到，好多人一齊就做到？","甚麼事一個人做不到，許多人一起就做得到？","What can many people do together that one person cannot do alone?"],["合作嗰陣，點先可以同心？","合作時，怎樣才可以同心？","How can a team work with one purpose?"]],
+"溫故知新":[["有冇一本書，你再睇嗰陣發現新嘢？","有沒有一本書，你再看時發現新東西？","Have you ever reread a book and noticed something new?"],["點解溫習唔係浪費時間？","為甚麼溫習不是浪費時間？","Why is reviewing not a waste of time?"]],
+"日積月累":[["你想每日練習少少咩嘢？","你想每天練習一點甚麼？","What would you like to practise a little every day?"],["點解少少咁累積，最後可以變好多？","為甚麼一點一點累積，最後可以變成很多？","Why can small amounts become a lot over time?"]],
+"腳踏實地":[["有個大目標嗰陣，第一小步可以係咩？","有一個大目標時，第一小步可以是甚麼？","When you have a big goal, what could the first small step be?"],["淨係諗唔做，會有咩問題？","只想不做，會有甚麼問題？","What happens if we only dream and never act?"]],
+"飲水思源":[["你飲嘅水可能由邊度嚟？","你喝的水可能從哪裏來？","Where might your drinking water come from?"],["邊個幫過你，你想點多謝佢？","誰幫過你，你想怎樣感謝他？","Who has helped you, and how would you like to thank them?"]],
+"不恥下問":[["你有冇試過唔識做一件事，要請別人教你？","你有沒有試過不懂做一件事，要請別人教你？","Have you ever asked someone to teach you something you did not know?"],["點解問問題唔係一件羞恥嘅事？","為甚麼問問題不是一件羞恥的事？","Why is asking a question nothing to be embarrassed about?"]],
+"循序漸進":[["你學過邊樣嘢，係要一步一步嚟嘅？","你學過甚麼，是要一步一步來的？","What have you learned that took one step at a time?"],["如果一開始就做最難嗰步，會點樣？","如果一開始便做最難的那一步，會怎樣？","What might happen if you started with the hardest step?"]],
+"萬紫千紅":[["你最鍾意邊種顏色嘅花？","你最喜歡哪種顏色的花？","What colour of flower do you like best?"],["春天仲有邊啲嘢會變得好多顏色？","春天還有甚麼會變得色彩豐富？","What else becomes colourful in spring?"]],
+"歡天喜地":[["邊一次你開心到不得了？發生咩事？","哪一次你高興極了？發生了甚麼事？","When were you overjoyed? What happened?"],["你開心嘅時候，鍾意同邊個分享？","你高興的時候，喜歡和誰分享？","Who do you like to share your happiness with?"]],
+"津津有味":[["邊樣食物你食到津津有味？","哪種食物你吃得津津有味？","What food do you enjoy so much that you savour every bite?"],["除咗食嘢，仲有咩可以睇到津津有味？","除了吃東西，還有甚麼可以看得津津有味？","Besides food, what can you enjoy watching or reading in the same way?"]],
+"眉開眼笑":[["咩事會令你即刻笑出嚟？","甚麼事會令你立刻笑出來？","What makes you smile right away?"],["你點樣睇得出一個人好開心？","你怎樣看得出一個人很高興？","How can you tell that someone is happy?"]],
+"有備無患":[["去遠足之前，你會帶邊三樣嘢？","去遠足之前，你會帶哪三樣東西？","What three things would you pack before a hike?"],["返學前一晚執好書包，有咩好處？","上學前一晚收拾好書包，有甚麼好處？","Why is it helpful to pack your school bag the night before?"]],
+"一舉兩得":[["你諗唔諗到一件一舉兩得嘅事？","你想得到一件一舉兩得的事嗎？","Can you think of something that gives two good results at once?"],["幫手做家務，可以有邊兩個好處？","幫忙做家務，可以有哪兩個好處？","What two good things can come from helping with housework?"]],
+"千方百計":[["遇到難題嗰陣，你會先試邊個方法？","遇到難題的時候，你會先試哪個方法？","When you meet a hard problem, what do you try first?"],["一個方法唔得，點解可以再諗另一個？","一個方法不行，為甚麼可以再想另一個？","If one idea does not work, why can you think of another?"]],
+"開卷有益":[["你喺書入面學過邊樣新知識？","你在書裏學過哪樣新知識？","What new thing have you learned from a book?"],["如果可以揀一本書嚟睇，你想睇咩題目？","如果可以選一本書來看，你想看甚麼題目？","If you could choose one book, what would it be about?"]],
+"夸父逐日":[["夸父點解追極都追唔到太陽？","夸父為甚麼怎樣追也追不到太陽？","Why could Kuafu never catch the sun?"],["你有咩大目標？可以點樣一步一步做到？","你有甚麼大目標？可以怎樣一步一步做到？","What big goal do you have, and how could you reach it step by step?"]],
+"黔驢技窮":[["老虎點解起初驚隻驢？","老虎為甚麼起初害怕那頭驢？","Why was the tiger scared of the donkey at first?"],["想有多啲本事，平時可以點樣練習？","想有多些本事，平時可以怎樣練習？","How can you practise so you have more skills to use?"]]
 };
 
 /* ---------- 生活提示：點解小百科 18 篇（鍵＝science369 id，每篇 1 句） ---------- */

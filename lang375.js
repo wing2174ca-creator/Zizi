@@ -312,16 +312,20 @@ function idiom(){
  try{
   if(eb()!==2||!window.CY_DATA)return;
   var z=document.getElementById('v2zone');if(!z||z.classList.contains('hide'))return;
-  if(document.getElementById('lang375-idiom'))return;
-  var txt=z.textContent||'';
-  var it=CY_DATA.filter(function(x){return x.idiom&&txt.indexOf(x.idiom)>=0&&x.enStory}).sort(function(a,b){return txt.indexOf(a.idiom)-txt.indexOf(b.idiom)})[0];
-  if(!it||txt.indexOf(String(it.enStory).slice(0,40))>=0&&txt.indexOf(it.enStory)<txt.indexOf(it.story||'\u0001'))return;
+  /* v169：只在成語詳情頁、按詳情索引取句；級別清單／圖書館直接返回，不再以頁面文字猜句誤插 */
+  var pg=window.CY&&CY._page;
+  if(!pg||pg.kind!=='detail')return;
+  var it=CY_DATA[pg.arg]; if(!it||!it.enStory)return;
+  var old=document.getElementById('lang375-idiom');
+  if(old){if(old.getAttribute('data-idiom')===it.idiom)return;old.remove()}
   var x=document.createElement('div');x.id='lang375-idiom';x.setAttribute('data-lang375','1');
+  x.setAttribute('data-idiom',it.idiom);
   x.style.cssText='margin:8px auto;max-width:620px;line-height:1.6;text-align:left';
-  x.innerHTML='<h3>'+it.idiom+'</h3><p><b>'+(it.en||'')+'</b></p><p>'+it.enStory+'</p><p class="sub">The Chinese story follows below.</p>';
+  x.innerHTML='<h3>'+it.idiom+'</h3><p><b>'+(it.en||'')+'</b></p><p>'+it.enStory+'</p>';
   z.insertBefore(x,z.children[1]||null);
  }catch(e){}
 }
+
 /* 字卡中文按鈕只讀中文；明確英文喇叭（enS）才讀英文 */
 try{ window.sayB=function(){try{say(cur.c+'，'+cur.w)}catch(e){}}; }catch(e){}
 /* 切換發音後完整重畫目前字卡，英文義不消失；不搶其他畫面 */
