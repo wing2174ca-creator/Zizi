@@ -87,6 +87,9 @@ function keyOf(){
  if(e&&e.querySelector('#a364page'))return 'pin';
  if(id==='home')return 'home';
  if(id==='parent')return 'parent:'+pZone();
+ /* v3.76 routes376 最小錨點：routes376 已判定嘅畫面身分（成語清單／級別等同名或無標題層唔再撞身分，活動換題唔加層）；冇標記照舊認標題。 */
+ var rk=e&&e.getAttribute&&e.getAttribute('data-r376key');
+ if(rk)return id+':'+rk;
  return id+':'+head(e);
 }
 function snap(){
