@@ -4,10 +4,11 @@
    免得舊 index／舊圖遮住新版（無版本號 bundle 用到先重新載一次）。
    斷網：導航出快取 index；未載過嘅 bundle 回 504，App 本身 fallback 舊圖／emoji／文字，唔白頁。 */
 /* v3.74：dict374.js、rpg374.js 入核心；雪地冒險圖包按需，KEEP 保留。 v3.73：why373.js 入核心；why372／why373 圖包按需載入，KEEP 保留已載版本化圖包。 v3.71：五個 371 JS 入核心；unify371-*-img.json 圖 bundle 唔預載，fetch handler 用到先入 IMG 快取（非核心檔），KEEP 令升級時舊快取嗰啲唔清。 */
-var V='zzyg-v160',IMG='zzyg-img';
-var F=['./','./index.html','./manifest.webmanifest','./avatar297.js','./idiom304.js','./mission308.js','./print308.js','./idiom310.js','./feat363.js','./entry368.js','./science369.js','./img371.js','./sports371.js','./story371.js','./why373.js','./rec371.js','./dict374.js','./rpg374.js','./unify371.js','./back370.js','./fix372.js','./print373.js','./lang375.js'];
+/* v3.76：font376.js、voice376.js 入核心；voice376 錄音包按需載入，KEEP 保留已載。 */
+var V='zzyg-v161',IMG='zzyg-img';
+var F=['./','./index.html','./manifest.webmanifest','./avatar297.js','./idiom304.js','./mission308.js','./print308.js','./idiom310.js','./feat363.js','./entry368.js','./science369.js','./img371.js','./sports371.js','./story371.js','./why373.js','./rec371.js','./dict374.js','./rpg374.js','./unify371.js','./back370.js','./fix372.js','./print373.js','./lang375.js','./font376.js','./voice376.js','./routes376.js','./art376.js','./art377.js','./art378.js','./art379.js','./lang377.js','./safety377.js'];
 var F2=['./icon-192.png','./icon-512.png','./icon-maskable-512.png','./privacy.html','./ARPHICPL.TXT','./entry368-img.json'];
-var KEEP=/(?:main3\d\d|comic3\d\d|feat363\w?-img|pic314|evo326|idiom-anim304|idiom-gt310|idioms365-img|feat366-img|feat367-img|entry368-img|sci369\w-img|why37[23]\w-img|rpg374\w-img|unify371-[\w-]+-img|fix372-[\w-]+-img)\.json$/;
+var KEEP=/(?:main3\d\d|comic3\d\d|feat363\w?-img|pic314|evo326|idiom-anim304|idiom-gt310|idioms365-img|feat366-img|feat367-img|entry368-img|sci369\w-img|why37[23]\w-img|rpg374\w-img|unify371-[\w-]+-img|fix372-[\w-]+-img|voice376-(?:n|k1|k2)|art376-img|art377-img|art378-img|art379-img)\.json$/;
 self.addEventListener('install',function(e){
  e.waitUntil(caches.open(V).then(function(c){
   return c.addAll(F).then(function(){
