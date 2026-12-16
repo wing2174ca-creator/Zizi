@@ -86,7 +86,7 @@ var ACT_ZONE={cards:'z1',write:'z1',search:'z1',mistakes:'z1',wordlist:'z1',zhuy
  talk:'z2',talkWild:'z2',talkSafety:'z2',
  rpg:'z3',listen:'z3',match:'z3',balloon:'z3',blocks:'z3',words:'z3',opposite:'z3',
  direction:'z3',dictation:'z3',reorder:'z3',fm:'z3',
- map:'z4',missions:'z4',kindergarten:'z4',sports:'z4',winter:'z4',
+ map:'z4',missions:'z4',kindergarten:'z4',diversity:'z4',sports:'z4',winter:'z4',
  safety:'z5',safetyWild:'z5',safetySchool:'z5',hygiene:'z5',why:'z5',whyNature:'z5',
  whyBody:'z5',whyAnimals:'z5',whyPlants:'z5',whyAtHome:'z5',whyTown:'z5',whyFeelings:'z5',
  english:'z6',vocab:'z6',phonics:'z6',maths:'z6',tenframe:'z6',mth6:'z6',cookies:'z6',

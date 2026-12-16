@@ -72,6 +72,7 @@ var U={
  importD:['匯入備份會覆蓋而家所有小朋友嘅進度同設定；揀好檔案後會再請你確認，取消就唔會改任何資料。','匯入備份會覆蓋目前所有小朋友的進度和設定；選好檔案後會再請你確認，取消就不會更改任何資料。','Importing a backup overwrites all children’s progress and settings on this device. You will be asked to confirm after choosing a file; cancelling changes nothing.'],
  delChild:['刪除現時小朋友檔案','刪除目前的小朋友檔案','Delete the current child profile'],
  sportsSticker:['🏅 得到新貼紙：加拿大主要運動','🏅 得到新貼紙：加拿大主要運動','🏅 New sticker: Canadian sports'],
+ diversitySticker:['🏅 得到新貼紙：我們不同，也能做朋友','🏅 得到新貼紙：我們不同，也能做朋友','🏅 New sticker: Different and Friends'],
  printNote:['列印同工作紙喺下面；自訂字表列印喺「學習安排」嘅字表入面。','列印和工作紙在下面；自訂字表列印在「學習安排」的字表裡。','Printing and worksheets are below; custom list printing is inside the word lists under Learning plan.']
 };
 /* 七區：[id, 名, 說明, 圖（bundle:鍵；''=動態造型）] */
@@ -79,7 +80,7 @@ var ZONES=[
  ['z1',['學中文字','學中文字','Learn Chinese'],['字卡、寫字、偵探','字卡、寫字、偵探','Cards, writing, detective'],'home:zone-chinese'],
  ['z2',['故事書房','故事書房','Story room'],['故事、成語、童謠','故事、成語、童謠','Stories, idioms, rhymes'],'home:zone-stories'],
  ['z3',['遊戲樂園','遊戲樂園','Games'],['聽音、配對、氣球','聽音、配對、氣球','Listening, matching, balloons'],'home:zone-games'],
- ['z4',['加拿大小鎮','加拿大小鎮','Canada town'],['地圖、唐人街、運動','地圖、唐人街、運動','Map, Chinatown, sports'],'home:zone-canada'],
+ ['z4',['加拿大小鎮','加拿大小鎮','Canada town'],['地圖、唐人街、朋友、運動','地圖、唐人街、朋友、運動','Map, Chinatown, friends, sports'],'home:zone-canada'],
  ['z5',['生活探索','生活探索','Explore'],['安全、常識、點解','安全、常識、為什麼','Safety, health, why'], 'home:zone-life'],
  ['z6',['英文與數學','英文與數學','English and maths'],['English、數學、曲奇','English、數學、餅乾','English, maths, cookies'],'home:zone-enmath'],
  ['z7',['我的造型與收藏','我的造型與收藏','My look and collection'],['造型、星星、貼紙','造型、星星、貼紙','Look, stars, stickers'],'']
@@ -123,6 +124,7 @@ var CARDS={
   C('z4:door-map',['加拿大冒險地圖','加拿大冒險地圖','Canada adventure map'],['去小鎮唔同地方','去小鎮不同地方','Visit places in town'],'map'),
   C('z4:door-chinatown',['唐人街生活任務','唐人街生活任務','Chinatown missions'],['餐牌、市場、書店','餐牌、市場、書店','Menus, market, bookshop'],'missions'),
   C('z4:door-kindergarten',['加拿大幼稚園','加拿大幼稚園','Canadian kindergarten'],['上學、情緒、大自然','上學、情緒、大自然','School, feelings, nature'],'kindergarten'),
+  C('div386t:door-diversity',['我們不同，也能做朋友','我們不同，也能做朋友','Different and Friends'],['同學、節日、尊重','同學、節日、尊重','Classmates, celebrations, respect'],'diversity'),
   C('z4:door-sports',['加拿大主要運動','加拿大主要運動','Canadian sports'],['冰球、滑雪、冰壺','冰球、滑雪、冰壺','Hockey, skiing, curling'],'sports'),
   C('z4:door-winter',['冬天點著衫','冬天怎麼穿衣服','Dressing for winter'],['凍唔凍，著幾多？','冷不冷，穿多少？','How cold, how many layers?'],'winter')],
  z5:[
@@ -167,7 +169,8 @@ var PZONES=[
 var BUNDLES={home:'unify371-home-img.json',z1:'unify371-z1-img.json',z2:'unify371-z2-img.json',
  z3:'unify371-z3-img.json',z4:'unify371-z4-img.json',z5:'unify371-z5-img.json',
  z6:'unify371-z6-img.json',z7:'unify371-z7-img.json',parent:'unify371-parent-img.json',
- why372t:'why372t-img.json',why373t:'why373t-img.json',rpg374t:'rpg374t-img.json'};
+ why372t:'why372t-img.json',why373t:'why373t-img.json',rpg374t:'rpg374t-img.json',
+ div386t:'diversity386t-img.json'};
 var B={};
 function loadB(k){
  if(!BUNDLES[k])return;var b=B[k]||(B[k]={s:0,d:null,n:0});
@@ -288,7 +291,7 @@ try{
  +'#nw>.tabs,#hy>.tabs{flex-wrap:wrap;overflow-x:visible;row-gap:6px}'
  +'@media(max-width:639px){#nw:has(>.tabs)>.grid{grid-template-columns:repeat(2,1fr)}}'
  +'@media(min-width:640px){body:has(#nw:not(.hide)),body:has(#hy:not(.hide)){max-width:908px}'
- +'#nw:not(:has(>.tabs)):not(:has(#sp371root)),#hy:not(:has(>.tabs)){max-width:680px;margin-left:auto;margin-right:auto}}'
+ +'#nw:not(:has(>.tabs)):not(:has(#sp371root)):not(:has(#dv386root)),#hy:not(:has(>.tabs)){max-width:680px;margin-left:auto;margin-right:auto}}'
  +'body:has(#v267bar[style*="display: flex"]) #avcorner,body:has(#nw:not(.hide)>.tabs) #avcorner,body:has(#hy:not(.hide)>.tabs) #avcorner{display:none!important}'
  +'@media(prefers-color-scheme:dark){.u371-ptop{background:linear-gradient(180deg,#17463e,var(--card))}'
  +'.u371-ptabs button{color:#8fe0d1;border-color:#2f8a7a}'
@@ -482,18 +485,29 @@ function whyPage(){
 /* ---------- 動作：全部呼叫現有函數，冇就安全 fallback ---------- */
 function note(a){try{if(typeof toast==='function'){toast(Ts(a));return}}catch(e){}try{alert(Ts(a))}catch(e){}}
 function need(ok,fn){if(!ok){note(U.missing);return false}VIEW=null;fn();return true}
-function caCount(){ /* 37 基礎（V212.topics，唔寫死）＋sports；冬天唔喺 topics，唔計 */
- try{var c=window.ZZ371_SPORTS&&ZZ371_SPORTS.count&&ZZ371_SPORTS.count();
-  if(c)return c;
-  if(window.V212&&V212.topics){var ks=Object.keys(V212.topics()||{}).filter(function(k){return k!=='sports'});
+function caCount(){ /* v170：37 基礎（V212.topics，不寫死）＋sports＋diversity＝39；冬天不在 topics，不計。
+   產品決定（diversity-topic/說明.md 較低風險做法，整合報告記錄）：多元主題計入加拿大主題，
+   「全部」徽章門檻 38→39；舊已完成鍵不動，已集齊 38 者顯示 38/39，完成新主題即回復全部徽章。 */
+ try{
+  if(window.V212&&V212.topics){var ks=Object.keys(V212.topics()||{}).filter(function(k){return k!=='sports'&&k!=='diversity'});
    var np=(V212.readNP&&V212.readNP())||{},d=0;ks.forEach(function(k){if(np[k]>0)d++});
-   return {done:d+(np.sports>0?1:0),total:ks.length+1,sportsDone:np.sports>0};}
+   var sp=np.sports>0?1:0,dv=np.diversity>0?1:0;
+   return {done:d+sp+dv,total:ks.length+2,baseDone:d,baseTotal:ks.length,
+    sportsDone:!!sp,diversityDone:!!dv,allDone:(d+sp+dv)===(ks.length+2)};}
  }catch(e){} return null}
-function fixCanadaCount(){ /* 規格：unify 擁有 38 顯示；NW.hub 舊文字 /30 係已知 bug，唔改儲存 */
+function fixCanadaCount(){ /* unify 擁有 39 顯示：NW.hub 舊層只計基礎主題（✅ d/37 或更舊 /30），
+   這裏把幼稚園入口 p.sub 的完成計數改回 caCount，不改儲存 */
  try{var c=caCount();
   if(!c)return;
-  var root=el('nw')||document.body,w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
-  while((n=w.nextNode())){if(/\/\s*30\b/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\d+\s*\/\s*30\b/,c.done+' / '+c.total).replace(/\/\s*30\b/,'/ '+c.total);}
+  var root=el('nw');if(!root)return;
+  root.querySelectorAll('p.sub').forEach(function(p){
+   var w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),n;
+   while((n=w.nextNode())){
+    if(/✅\s*\d+\s*\/\s*\d+/.test(n.nodeValue))
+     n.nodeValue=n.nodeValue.replace(/✅\s*\d+\s*\/\s*\d+/,'✅ '+c.done+' / '+c.total);
+    else if(/\/\s*30\b/.test(n.nodeValue))
+     n.nodeValue=n.nodeValue.replace(/\d+\s*\/\s*30\b/,c.done+' / '+c.total).replace(/\/\s*30\b/,'/ '+c.total);
+   }});
  }catch(e){}}
 
 function wrapCanadaHub(n){try{if(window.NW&&typeof NW.hub==='function'&&!NW.hub._u371){
@@ -516,25 +530,45 @@ function wrapSportsPick(n){try{var s=window.ZZ371_SPORTS;
    s.pick._u371=true;return}
  }catch(e){} if((n||0)<40)setTimeout(function(){wrapSportsPick((n||0)+1)},150)}
 wrapSportsPick(0);
+/* v170 多元主題貼紙提示：同運動模式，只看 isDone() 由未完成變完成才出 toast，本包裝不寫儲存。 */
+function wrapDiversityPick(n){try{var s=window.DIVERSITY386;
+  if(s&&typeof s.pick==='function'&&!s.pick._u371){
+   var f=s.pick;
+   s.pick=function(){var was=false;try{was=!!s.isDone()}catch(e){}
+    var r=f.apply(this,arguments);
+    try{if(!was&&s.isDone())setTimeout(function(){note(U.diversitySticker)},800)}catch(e){}
+    return r};
+   s.pick._u371=true;return}
+ }catch(e){} if((n||0)<40)setTimeout(function(){wrapDiversityPick((n||0)+1)},150)}
+wrapDiversityPick(0);
 /* 貼紙簿＋徽章 38（2026-12-15 staging 修）：V212 v212AddStk／v212AddBadges 只認
    IIFE 內 CA_KEYS(37)，unify 喺 drawStk／drawP 之後補運動貼紙、重寫三個加拿大
    徽章門檻（1／10／全部＝38）。只改顯示，唔改儲存；冬天唔計。badges215 轉語言
    會還原舊 37 文字，所以 togEB／togVM 之後再叫一次（見下面語言包裝）。 */
 function fixCanadaSticker(){
  try{var box=el('v212stk'),c=caCount();if(!box||!c)return;
-  var done=!!(c.sportsDone||(window.ZZ371_SPORTS&&ZZ371_SPORTS.isDone&&ZZ371_SPORTS.isDone()));
-  var nm=['加拿大主要運動','加拿大主要運動','Canadian sports'];
-  try{var st=window.ZZ371_SPORTS&&ZZ371_SPORTS.sticker&&ZZ371_SPORTS.sticker();if(st&&st.name)nm=st.name}catch(e){}
-  var cell=el('u371sportstk');
-  if(!cell){var g=box.querySelector('.grid');if(!g)return;
-   cell=document.createElement('button');cell.id='u371sportstk';cell.setAttribute('data-k','sports');g.appendChild(cell)}
-  cell.className='stk'+(done?'':' lock');
-  cell.innerHTML='<span class="e">'+(done?'🏒':'❓')+'</span><span class="c">'+(done?T(nm):'')+'</span>';
-  cell.onclick=function(){if(done){try{if(typeof burst==='function')burst(cell,6)}catch(e){}}
-   else{try{if(typeof toast==='function')toast(Ts(['完成「加拿大主要運動」呢個主題，就有貼紙！','完成「加拿大主要運動」這個主題，就有貼紙！','Finish the Canadian sports topic to earn this sticker!']))}catch(e){}}};
+  function addCell(id,key,done,nm,emoji,locked){
+   var cell=el(id);
+   if(!cell){var g=box.querySelector('.grid');if(!g)return;
+    cell=document.createElement('button');cell.id=id;cell.setAttribute('data-k',key);g.appendChild(cell)}
+   cell.className='stk'+(done?'':' lock');
+   cell.innerHTML='<span class="e">'+(done?emoji:'❓')+'</span><span class="c">'+(done?T(nm):'')+'</span>';
+   cell.onclick=function(){if(done){try{if(typeof burst==='function')burst(cell,6)}catch(e){}}
+    else{try{if(typeof toast==='function')toast(Ts(locked))}catch(e){}}};}
+  var nmS=['加拿大主要運動','加拿大主要運動','Canadian sports'];
+  try{var st=window.ZZ371_SPORTS&&ZZ371_SPORTS.sticker&&ZZ371_SPORTS.sticker();if(st&&st.name)nmS=st.name}catch(e){}
+  addCell('u371sportstk','sports',
+   !!(c.sportsDone||(window.ZZ371_SPORTS&&ZZ371_SPORTS.isDone&&ZZ371_SPORTS.isDone())),nmS,'🏒',
+   ['完成「加拿大主要運動」呢個主題，就有貼紙！','完成「加拿大主要運動」這個主題，就有貼紙！','Finish the Canadian sports topic to earn this sticker!']);
+  var nmD=['我們不同，也能做朋友','我們不同，也能做朋友','Different and Friends'];
+  try{var sd=window.DIVERSITY386&&DIVERSITY386.sticker&&DIVERSITY386.sticker();if(sd&&sd.name)nmD=sd.name}catch(e){}
+  addCell('u371divstk','diversity',
+   !!(c.diversityDone||(window.DIVERSITY386&&DIVERSITY386.isDone&&DIVERSITY386.isDone())),nmD,'🤝',
+   ['完成「我們不同，也能做朋友」呢個主題，就有貼紙！','完成「我們不同，也能做朋友」這個主題，就有貼紙！','Finish the Different and Friends topic to earn this sticker!']);
   var p=box.querySelector('p.sub');
   if(p)p.textContent=p.textContent.replace(/\d+\s*\/\s*\d+/,c.done+' / '+c.total);
  }catch(e){}}
+
 function fixCanadaBadges(){
  try{var box=el('v2badges'),c=caCount();if(!box||!c)return;
   var chips=box.querySelectorAll('.v212cabadge');if(chips.length!==3)return;
@@ -632,6 +666,8 @@ var ACT={
  map:function(){need(window.FEAT363&&FEAT363.map,function(){FEAT363.map()})},
  missions:function(){need(window.FEAT363&&FEAT363.missions,function(){FEAT363.missions()})},
  kindergarten:function(){need(window.NW&&NW.hub,function(){NW.hub();fixCanadaCount()})},
+ diversity:function(){if(window.DIVERSITY386&&typeof DIVERSITY386.open==='function'){VIEW=null;DIVERSITY386.open({back:function(){zonePage('z4')}})}
+   else note(U.soon)},
  sports:function(){if(window.ZZ371_SPORTS&&typeof ZZ371_SPORTS.open==='function'){VIEW=null;ZZ371_SPORTS.open({back:function(){zonePage('z4')}})}
    else note(U.soon)},
  winter:function(){need(window.NW&&NW.winter,function(){NW.winter()})},
