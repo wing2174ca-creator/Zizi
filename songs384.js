@@ -1,8 +1,8 @@
-/* 《字字有故事》v166 兒歌童謠合併：一個專區（廣東話童謠 9、中文兒歌 4、英文兒歌 6）。
+/* 《字字有故事》v168 兒歌童謠：一個專區共 18 首（廣東話童謠 8、中文兒歌 4、英文兒歌 6）；一首版本及版權待決定的童謠已移除。
    只攔截舊兒歌入口並映射舊索引；不寫任何儲存，不改進度、星星、造型、家長密碼、
    錄音、故事書或備份格式。系統只朗讀歌詞，不聲稱唱歌；無真人錄音或音樂。
    歌詞版本、節錄標示與來源限制見隔離工作報告；受版權或譯詞來源未明的現代版本
-   沒有由網上補入。Wing 先前提供的九首廣東話原文不改寫。 */
+   沒有由網上補入。其餘廣東話原文不改寫。 */
 (function(){
 'use strict';
 if(window.SONGS384)return;
@@ -27,7 +27,7 @@ var GROUPS=[
 function S(id,g,title,img,st,lines,meaning,action,kw,extra){
  return {id:id,g:g,title:title,img:img,st:st,lines:lines,meaning:meaning,action:action,kw:kw,extra:extra||null}}
 var SONGS=[
-/* ---------- 廣東話童謠 9（原文不改寫） ---------- */
+/* ---------- 廣東話童謠 8（原文不改寫） ---------- */
 S('bird','yue','有隻雀仔跌落水','art377:bird',SHORT,
  ['有隻雀仔跌落水，跌落水，跌落水，','有隻雀仔跌落水，被水沖去。'],
  ['一隻小鳥掉進水裏，被水沖走了。','A little bird falls into the water and is carried away by the current.'],
@@ -44,11 +44,6 @@ S('net','yue','打開蚊帳','net',COMMON,
  ['打開蚊帳、打開蚊帳','有隻蚊、有隻蚊','快啲攞把扇嚟、快啲攞把扇嚟','撥走佢、撥走佢'],
  ['打開蚊帳，看見一隻蚊子，趕快拿扇子把牠撥走。','Open the mosquito net. There is a mosquito! Quickly get a fan and shoo it away.'],
  ['雙手向兩邊拉開，再用手模仿扇子。','Open your arms wide, then wave one hand like a fan.'],'蚊帳、蚊、扇'),
-S('moon','yue','月光光，照地堂','moonB',['傳統變體節錄','Traditional variant, excerpt'],
- ['月光光，照地堂，蝦仔你乖乖瞓落床。','聽朝阿媽要去買餸，買咩餸？','買豬肚，豬肚有蟲，買魚生，','魚生有骨，買豬肉，豬肉有皮，','買雲吞，雲吞有餡，買豆腐…'],
- ['月光照着屋前的空地，小朋友乖乖睡覺；媽媽明天去買菜，歌詞一樣接一樣列出來。','Moonlight shines on the open ground in front of the house as the child sleeps. In the morning, mother goes shopping, and the rhyme lists one food after another.'],
- ['雙手合起放在耳邊模仿睡覺；讀到買菜時逐樣伸出手指數。','Put your hands together by your ear like sleeping; count the foods on your fingers.'],'月光、地堂、買餸',
- {note:['「地堂」是舊時屋前一塊平整的空地，可以曬穀和晾曬東西，也是小朋友玩耍的地方。','The “dei tong” was a flat open space in front of a house, used for drying grain and other things, and for children to play.']}),
 S('rain','yue','落雨大','rainDay',VARIANT,
  ['落雨大，水浸街，','阿哥擔柴上街賣，','阿嫂擔凳出街睇。'],
  ['下大雨，街道水浸；哥哥擔柴去賣，嫂嫂擔着凳子出來看。','Rain is falling hard and the street is flooded. Brother carries firewood to sell; sister-in-law carries a stool out to watch.'],
@@ -169,8 +164,8 @@ function showPage(pageId,html){
 function list(){
  cur='';
  var h=bar("SONGS384.backZone()")+'<h2>'+T(['兒歌童謠','Songs and rhymes'])+'</h2>'
-  +'<p class="sub">'+T(['廣東話童謠、中文兒歌和英文兒歌都在這裏。電話只會朗讀歌詞，不會唱歌。',
-    'Cantonese rhymes, Chinese songs, and English songs are all here. The device reads the words aloud; it does not sing.'])+'</p>';
+  +'<p class="sub">'+T(['共 18 首：廣東話童謠 8 首、中文兒歌 4 首、英文兒歌 6 首。電話只會朗讀歌詞，不會唱歌。',
+    '18 songs: 8 Cantonese rhymes, 4 Chinese songs, and 6 English songs. The device reads the words aloud; it does not sing.'])+'</p>';
  GROUPS.forEach(function(g){
   h+='<h3 class="sec" data-s384group="'+g.id+'">'+T(g.t)+'</h3><p class="sub">'+T(g.d)+'</p><div class="s384-grid">';
   SONGS.filter(function(s){return s.g===g.id}).forEach(function(s){
@@ -239,10 +234,10 @@ function stop(){try{if(window.SPK272){SPK272.last=null;SPK272.lastEn=null}}catch
 window.SONGS384={
  list:list,open:openSong,stop:stop,
  backZone:function(){cur=null;stop();try{ZZ371.zone('z2')}catch(e){try{show('home')}catch(x){}}},
- line:function(id,part,i){var s=byId(id);if(!s)return;
+ line:function(id,part,i){var s=byId(id);if(!s){list();return}
   if(part==='zh')speak(s.extra.zhLines[i],cmn()?'zh-TW':'zh-HK');
   else speak(s.lines[i],lineLang(s))},
- all:function(id,part,lang){var s=byId(id);if(!s)return;
+ all:function(id,part,lang){var s=byId(id);if(!s){list();return}
   var lines=part==='zh'?s.extra.zhLines:s.lines;
   speak(lines.join(lang==='en-CA'?' ':''),lang)},
  _test:{songs:SONGS,groups:GROUPS,current:function(){return cur}}
@@ -265,14 +260,14 @@ function install(){
   var wvo=function(k){if(k==='song'){list();return}cur=null;return vo.apply(this,arguments)};
   wvo._s384=true;V26.open=wvo}}catch(e){}
  try{if(window.V26&&!V26.songPage._s384){
-  var sp=function(i){openSong(OLD26[i]||'moon')};sp._s384=true;V26.songPage=sp}}catch(e){}
+  var sp=function(i){openSong(OLD26[i]||'')};sp._s384=true;V26.songPage=sp}}catch(e){}
  try{if(window.V230){
   V230.rhymes=list;
-  V230.song=function(i){openSong(OLD230[i]||'twinkle')};
+  V230.song=function(i){openSong(OLD230[i]||'')};
   /* 舊直達朗讀亦改用合併後歌詞，不保留舊版入口 */
-  V230.line=function(i,j){window.SONGS384.line(OLD230[i]||'twinkle','main',j)};
-  V230.all=function(i){var s=byId(OLD230[i]||'twinkle');if(s)window.SONGS384.all(s.id,'main',lineLang(s))};
-  V230.zh=function(i,m){var id=OLD230[i]||'twinkle',lang=m===1?'zh-TW':'zh-HK';
+  V230.line=function(i,j){window.SONGS384.line(OLD230[i]||'','main',j)};
+  V230.all=function(i){var s=byId(OLD230[i]||'');if(s)window.SONGS384.all(s.id,'main',lineLang(s));else list()};
+  V230.zh=function(i,m){var id=OLD230[i]||'',lang=m===1?'zh-TW':'zh-HK';if(!byId(id)){list();return}
    if(id==='farm')window.SONGS384.all('farm','zh',lang);
    else if(id==='twinkle')window.SONGS384.all('starzh','main',lang);
    else{var s=byId(id);if(s&&s.g!=='en')window.SONGS384.all(id,'main',s.g==='yue'?'zh-HK':lang)}};
