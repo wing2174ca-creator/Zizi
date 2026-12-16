@@ -277,12 +277,25 @@ function detail(){
  try{
   var d=document.getElementById('detail');if(!d||d.classList.contains('hide')||!window.cur)return;
   var old=document.getElementById('lang375-detail');
-  if(eb()!==2){if(old)old.remove();var ds=document.getElementById('ds');if(ds)ds.style.display='';return}
+  if(eb()!==2){if(old)old.remove();var mp0=document.getElementById('lang375-main');if(mp0)mp0.remove();['ds','sc','rh'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display=''});return}
   var c=cur.c,ens=(typeof ENS!=='undefined'&&ENS[c])||'',
       en=(window.EN&&EN[c])||'',enw=(window.ENW&&(ENW[cur.w]||ENW[String(cur.w).split('／')[0]]))||'',
       pron=(typeof rj==='function')?rj(cur):(cur.j||'');
   var key=c+'|'+vm()+'|'+pron;
-  if(old&&old.dataset.key===key)return;
+  /* 純英文主圖：有演化圖的字 #evo 本身可見；其餘字原本主圖在 #sc 場景內，
+     #sc 同時含中文場景說明，故不重開 #sc，改經 cePic 中央路徑（量詞／主圖包
+     攔截、延遲佔位及失敗後備全部沿用），在原場景位置放專用主圖，中文說明不洩入。 */
+  try{
+   var mp=document.getElementById('lang375-main'),sc0=document.getElementById('sc');
+   if(cur.p||typeof cePic!=='function'){if(mp)mp.remove()}
+   else if(!mp||mp.dataset.c!==c){
+    if(mp)mp.remove();
+    mp=document.createElement('div');mp.id='lang375-main';mp.className='lang375-main';
+    mp.setAttribute('data-lang375','1');mp.dataset.c=c;mp.innerHTML=cePic(cur.e);
+    if(sc0)sc0.insertAdjacentElement('afterend',mp);else d.insertBefore(mp,d.children[1]||null);
+   }
+  }catch(e){}
+  if(old&&old.dataset.key===key){['sc','rh','dse','ds'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});return}
   if(old)old.remove();
   var x=document.createElement('div');x.id='lang375-detail';x.setAttribute('data-lang375','1');x.dataset.key=key;
   x.style.cssText='margin:8px auto;max-width:560px;text-align:left;line-height:1.55';
@@ -353,7 +366,7 @@ try{
  st.textContent='*{box-sizing:border-box}img{max-width:100%}'+
   '#sj table{display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}'+
   '.stk{max-width:100%;overflow-wrap:anywhere}button,.btn,.cell,.card{overflow-wrap:anywhere}'+
-  'body{overflow-x:hidden}';
+  'body{overflow-x:hidden}'+'#detail .lang375-main{text-align:center;margin:4px auto 10px;font-size:96px;line-height:1.1}'+'#detail .lang375-main img{width:min(80vw,310px);height:184px;object-fit:contain;display:block;margin:0 auto}';
  document.head.appendChild(st);
 }catch(e){}
 var timer=null;
