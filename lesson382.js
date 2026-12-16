@@ -831,7 +831,8 @@ window.LESSON382={
   }catch(e){renderLesson()}},
  answer:answer,checkAnswer:checkAnswer,
  sayChar:function(c){sayX(c)}, /* 家長錄音＞真人錄音＞系統；國語不誤播廣東話真人聲 */
- sayWord:function(c){var d=Dof(c);sayX(wordOf(d)||c)},
+ sayWord:function(c){var d=Dof(c),w=wordOf(d)||c; /* 傳目標字情境，重複詞（學校／老師／你好／朋友／喝水／開心等）播該字版本，不猜；無錄音層或國語照舊系統朗讀 */
+  if(window.VOICE376&&VOICE376.sayContext)VOICE376.sayContext(w,c);else sayX(w)},
  sayChoose:function(c){var d=Dof(c);
   sayX(window.ZZ375?ZZ375.choose(c,d&&d.w):c)}, /* 完整提示句不拼接真人聲 */
  sayWrite:function(c){var d=Dof(c);sayX(window.ZZ375?ZZ375.write(c,d&&d.w):c)},

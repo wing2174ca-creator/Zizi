@@ -486,6 +486,21 @@ function scan(){
  scanning=false;
 }
 function hook(){
+ try{ /* v165 真機修復：主檔第一題 storyAnswer220／zLockMsg 會 disabled
+        #v2zone 全部 .opt，連下方「再諗諗」(V270) 一併鎖死，點按都冇反應。
+        答第一題前記下 #v270qbody 選項 disabled 狀態，答後原樣還原：
+        未答照按得、已答錯嗰個／已鎖嗰題照鎖，唔重複計分，唔改進度格式。 */
+  [[window.V220,'storyAnswer'],[window.V26,'readAnswer']].forEach(function(pr){
+   var o=pr[0],k=pr[1];if(!o||typeof o[k]!=='function'||o[k]._v165q)return;
+   var f=o[k],w=function(){
+    var body=el('v270qbody'),saved=[];
+    if(body)Array.prototype.forEach.call(body.querySelectorAll('.opt'),function(b){saved.push([b,b.disabled])});
+    var r=f.apply(this,arguments);
+    saved.forEach(function(x){x[0].disabled=x[1]});
+    return r};
+   w._v165q=true;o[k]=w;
+  });
+ }catch(e){}
  try{ /* 分級小故事：包最外層 openStory（v222／v270 包裝之後先載本檔，見說明） */
   if(window.V220&&typeof V220.openStory==='function'&&!V220.openStory._zz371){
    var o=V220.openStory,w=function(i){stop();var r=o.apply(this,arguments);scan();return r};
