@@ -889,11 +889,17 @@ function radName(d){d=asChar(d);if(!d||!d.rad)return '';
  return String(d.rad.name||d.rad.n||d.rad.c||d.rad.rad||'')}
 let S=null,view={name:'home'},G=null,EB=0,VM='yue',CURPID=null;
 function blank(){return{v:1,stages:{},xp:0,dex:{},equip:{},equipped:{},review:{},seenNew:{},starClaims:{},parentUnlock:false}}
-function learnedSet(p){p=p||prof();let o={};
+function learnedSet(p){p=p||prof();let o={},pp={};
+ /* v164：hz 與該兒童 P(seen/ok/tr) 聯集；現行開字卡只寫 hzp，舊讀法自然學習永遠 0/85。
+    只修讀取，不改格式、不補假進度；程度檢查不寫 P，故不會因此解鎖。 */
  try{o=JSON.parse((p&&p.data&&p.data.hz)||'{}')}catch(e){}
+ try{pp=JSON.parse((p&&p.data&&p.data.hzp)||'{}')}catch(e){}
  if(p&&prof()&&p.id===prof().id){try{let t=JSON.parse(localStorage.getItem('hz')||'{}');
-  if(t&&typeof t==='object')o=t}catch(e){}}
- return new Set(Object.keys(o||{}).filter(c=>o[c]))}
+  if(t&&typeof t==='object')o=t}catch(e){}
+  try{if(window.P&&typeof window.P==='object')pp=window.P}catch(e){}}
+ let out=new Set(Object.keys(o||{}).filter(c=>o[c]));
+ Object.keys(pp||{}).forEach(c=>{let x=pp[c];if(x&&(x.seen>0||x.ok>0||x.tr>0))out.add(c)});
+ return out}
 function gateInfo(p){let learned=learnedSet(p),count=FOUNDATION.filter(d=>learned.has(d.c)).length;
  let st=p?((p.rpg&&typeof p.rpg==='object')?p.rpg:{}):(S||{});
  let parent=!!st.parentUnlock;
@@ -1340,7 +1346,7 @@ window.RPG374={go,start,begin,answer,next,tile,reorderClear,reorderUndo,reorderB
   if(q.type==='radical')return speak((window.ZZ375?ZZ375.prompt(q.d.c,q.word||q.d.w,'').replace(/。$/,''):q.d.c)+'，部首是哪一個？');
   speak(window.ZZ375?ZZ375.choose(q.d.c,q.word||q.d.w):(q.word||q.d.w||q.d.c))},
  toggleEquip(id){if(S.equip[id])S.equipped[id]=S.equipped[id]?0:1;save();render()},
- parentHTML,
+ parentHTML,gateInfo,
  parentToggle(id){let ps=[];try{ps=V2.getProfiles().profiles||[]}catch(e){}
   let p=ps.filter(x=>x.id===id)[0];if(!p)return;
   let s=store(p);s.parentUnlock=!s.parentUnlock;save();
