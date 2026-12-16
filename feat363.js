@@ -765,12 +765,222 @@ var ENDINGS=[
      '{F}說了一個溫暖的故事，{H}聽得心裡暖暖的。故事說完了，{W}還在笑。',
      '{F} told a warm story, and {H} listened with a happy heart. {W} were still smiling when the story ended.']}
 ];
+/* ================= story380：5／7／10 頁完整故事線 =================
+   內容資料在 story380-a.js／story380-b.js（STORY380_A／STORY380_B，
+   由 print308 載入器排在 feat363 之前；每事件完整故事線＋結局由事件
+   衍生＋劇情選擇）。本引擎只管相容規則、創作流程、頁面對映與圖片
+   組合。舊書（無 v:2／len）完全走舊 bookPages／pageArt，資料不改寫。
+   新書欄位：既有 hero/place/friend/act/end/open/date/ch（booksOf 舊
+   驗證照過）＋可選 len、choices:{clue,method,celebrate}、v:2；全部
+   在 profile 物件內，備份匯出整份 profile、匯入 cleanBackup292 逐鍵
+   複製檔案額外鍵（feat363 整份保留），不剝新欄位。
+   頁面對映（正文實際頁數＝len，封面／作者頁另計不編號）：
+   5 頁：到達／遇見／問題／方法＋成功／結局（1 次選擇：方法）
+   7 頁：到達／遇見／問題＋目標／線索／嘗試／方法＋成功／結局
+         （2 次選擇：線索、方法）
+   10 頁：到達＋遇見／問題＋目標／線索／嘗試／小困難／朋友幫忙／
+         方法／成功／慶祝／回想＋結局（3 次選擇：線索、方法、慶祝）
+   內容檔缺失或事件資料不完整時，新書安全退回舊 5 頁砌法、創作退回
+   舊流程，不白頁（正式整合必須確認兩內容檔已載入，見說明）。 */
+var U380={
+ q_len:['想要幾長嘅故事？','想要多長的故事？','How long should your story be?'],
+ len5:['5 頁故事','5 頁故事','5-page story'],
+ len7:['7 頁故事','7 頁故事','7-page story'],
+ len10:['10 頁故事','10 頁故事','10-page story'],
+ len5d:['簡單短故事，有 1 次劇情選擇。','簡單短故事，有 1 次劇情選擇。','A short, simple story with 1 story choice.'],
+ len7d:['多啲線索同嘗試，有 2 次劇情選擇。','多一點線索和嘗試，有 2 次劇情選擇。','More clues and trying, with 2 story choices.'],
+ len10d:['完整大故事，有 3 次劇情選擇。','完整大故事，有 3 次劇情選擇。','A big, complete story with 3 story choices.'],
+ lennote:['封面同作者頁唔計入故事頁數。','封面和作者頁不算進故事頁數。','The cover and author page do not count as story pages.'],
+ q_clue:['先睇邊條線索？','先看哪條線索？','Which clue should we look at first?'],
+ q_method:['用邊個方法？','用哪個方法？','Which way should we try?'],
+ q_celebrate:['點樣慶祝好呢？','怎樣慶祝好呢？','How should we celebrate?'],
+ prevstep:['上一步','上一步','Previous step']
+};
+/* {C} 地方專屬線索（名詞短語；對該地方全部允許事件都可作線索起點） */
+var CLUE380={
+ snow:['雪地上嘅小腳印','雪地上的小腳印','the little footprints in the snow'],
+ chinatown:['紅燈籠下面嘅小路','紅燈籠下面的小路','the little path under the red lanterns'],
+ library:['書架上面嘅小書籤','書架上面的小書籤','the little bookmark by the bookshelf'],
+ park:['紅楓葉之間嘅小路','紅楓葉之間的小路','the little path among the red maple leaves'],
+ lake:['碼頭嘅木板路','碼頭的木板路','the wooden boards by the dock'],
+ school:['遊樂場邊嘅長椅','遊樂場邊的長椅','the bench by the playground'],
+ home:['廚房枱邊嘅小籃','廚房桌邊的小籃子','the little basket by the kitchen table'],
+ farm:['柵欄邊嘅乾草堆','柵欄邊的乾草堆','the haystack by the fence'],
+ festival:['小攤檔之間嘅彩色旗仔','小攤位之間的彩色小旗','the colourful flags between the little stalls'],
+ forest:['大樹下面嘅小樹洞','大樹下面的小樹洞','the little hollow under the tall tree'],
+ train:['月台上面嘅長椅','月台上面的長椅','the bench on the platform'],
+ rink:['冰面邊嘅長椅','冰面邊的長椅','the bench at the edge of the ice'],
+ bakery:['麵包架邊嘅小籃','麵包架邊的小籃子','the little basket by the bread shelves']
+};
+/* {A} 朋友能力（動詞短語，接在 {F} 之後；英文原形，配合 decided to／could 句式） */
+var ABILITY380={
+ grandma:['憑多年經驗慢慢諗到好辦法','憑多年經驗慢慢想出好辦法','use years of experience to think of a good idea'],
+ grandpa:['記起以前學過嘅好辦法','想起以前學過的好辦法','remember a good trick from long ago'],
+ puppy:['用靈敏嘅鼻子周圍聞','用靈敏的鼻子到處聞','sniff all around with a clever nose'],
+ goose:['飛到高處周圍望','飛到高處四周看','fly up high and look all around'],
+ owl:['推一推眼鏡，慢慢諗辦法','推一推眼鏡，慢慢想辦法','push up those glasses and think carefully'],
+ deer:['踏住輕輕嘅腳步慢慢行近','踏著輕輕的腳步慢慢走近','step closer ever so softly'],
+ panda:['用有力嘅手臂幫手扶穩','用有力的手臂幫忙扶穩','hold everything steady with strong arms'],
+ robot:['開著小燈照亮周圍','開著小燈照亮四周','switch on a little light to brighten the way']
+};
+/* 朋友－地方相容：野雁只戶外（唐人街街道擠迫不入）；小鹿只安靜戶外
+   （市集／唐人街太擠不入）；小狗不入圖書館／麵包店／溜冰場（冰面）；
+   熊貓戶外為主；貓頭鷹老師不入麵包店（食物衛生）；嫲嫲／爺爺／
+   小機械人全地方。每地方最少 3 位朋友（麵包店 3、圖書館 4）。
+   主角全部係幻想故事角色，全部地方允許。 */
+var FRIEND_PLACES380={
+ grandma:null,grandpa:null,robot:null, /* null＝全部地方 */
+ owl:['snow','chinatown','library','park','lake','school','home','farm','festival','forest','train','rink'],
+ puppy:['snow','chinatown','park','lake','school','home','farm','festival','forest','train'],
+ goose:['snow','park','lake','farm','festival','forest'],
+ deer:['snow','park','lake','farm','forest'],
+ panda:['snow','chinatown','park','lake','farm','festival','forest']
+};
+function data380(){
+ var a=[],x=null,y=null;
+ try{x=(typeof STORY380_A!=='undefined')?STORY380_A:window.STORY380_A}catch(e){}
+ try{y=(typeof STORY380_B!=='undefined')?STORY380_B:window.STORY380_B}catch(e){}
+ [x,y].forEach(function(s){if(Array.isArray(s))s.forEach(function(e){
+  if(e&&e.id&&Array.isArray(e.places)&&e.choices)a.push(e)})});
+ return a;
+}
+function event380(id){var d=data380();for(var i=0;i<d.length;i++)if(d[i].id===id)return d[i];return null}
+function friends380(place){return FRIENDS.filter(function(f){
+ var s=FRIEND_PLACES380[f.id];return !s||s.indexOf(place)>=0})}
+function acts380(place){return EVENTS.filter(function(a){
+ var e=event380(a.id);return e&&e.places.indexOf(place)>=0})}
+function places380(){return PLACES.filter(function(p){return acts380(p.id).length>0})}
+function flow380(len){return ['len','hero','place','friend','act']
+ .concat(len===10?['clue','method','celebrate']:(len===7?['clue','method']:['method']))}
+function lenLabel380(len){return U380['len'+len]||U380.len5}
+function join380(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+' '+b[2]]}
+function choice380(ev,b,k){
+ var s=ev.choices&&ev.choices[k];
+ if(!Array.isArray(s)||s.length<2)return null;
+ return s[(b.choices&&b.choices[k]===1)?1:0];
+}
+function bookPages380(b){
+ if(!b||b.v!==2||[5,7,10].indexOf(b.len)<0)return null;
+ var ev=event380(b.act);if(!ev)return null;
+ var need=['problem','goal','clueLead','attempt','difficulty','help','success','reflect','ending'];
+ for(var i=0;i<need.length;i++)if(!Array.isArray(ev[need[i]]))return null;
+ var clue=choice380(ev,b,'clue'),method=choice380(ev,b,'method'),cel=choice380(ev,b,'celebrate');
+ if(!method||(b.len>5&&!clue)||(b.len===10&&!cel))return null;
+ var P=pickBy(PLACES,b.place),F=pickBy(FRIENDS,b.friend),A=pickBy(EVENTS,b.act);
+ var oi=(typeof b.open==='number'&&isFinite(b.open))?Math.floor(b.open):0;
+ var o=fillT(OPENINGS[((oi%OPENINGS.length)+OPENINGS.length)%OPENINGS.length],b);
+ var arrival=[o[0]+P.det[0],o[1]+P.det[1],o[2]+' '+P.det[2]];
+ var m=fillT(['喺嗰度，{H}遇見咗{F}。','在那裡，{H}遇見了{F}。','There, {H} met {F}.'],b);
+ var meet=[m[0]+F.intro[0],m[1]+F.intro[1],m[2]+' '+F.intro[2]];
+ function F3(t){var r=fillT(t,b); /* {W} 英文係 We/They，句中改小寫（只限新書，舊書不動） */
+  r[2]=r[2].replace(/([a-z,;] )(We|They)\b/g,function(m,a,w){return a+w.toLowerCase()});return r}
+ function pg(spec,t){return {art:'s380',s380:spec,t:t}}
+ var pArrival=pg({main:'scene',h:128},arrival),
+     pMeet=pg({main:'scene',h:128,f:128},meet),
+     pArrMeet=pg({main:'scene',h:118,f:118},join380(arrival,meet)),
+     pProblem=pg({main:'event',h:104,f:104},F3(ev.problem)),
+     pProbGoal=pg({main:'event',h:104,f:104},join380(F3(ev.problem),F3(ev.goal))),
+     pClue=clue?pg({main:'scene',h:104,stk:clue.img,stkPx:160},join380(F3(ev.clueLead),F3(clue.text))):null,
+     pAttempt=pg({main:'scene',h:118,f:118,stk:A.img,stkPx:150},F3(ev.attempt)),
+     pDiff=pg({main:'event',h:88,f:140},F3(ev.difficulty)),
+     pHelp=pg({main:'scene',h:96,fC:170},F3(ev.help)),
+     pMethod=pg({main:'scene',h:104,f:104,stk:method.img,stkPx:160},F3(method.text)),
+     pSolve=pg({main:'scene',h:104,f:104,stk:method.img,stkPx:160},join380(F3(method.text),F3(ev.success))),
+     pSuccess=pg({main:'event',h:88,f:88,stk:method.img,stkPx:128},F3(ev.success)),
+     pCel=cel?pg({main:'scene',h:132,f:132,stk:cel.img,stkPx:138},F3(cel.text)):null, /* 慶祝構圖與方法頁不同（人物放大），同貼紙都唔會兩頁一樣 */
+     pEnd=pg({main:'end',h:104,f:104},F3(ev.ending)),
+     pReflectEnd=pg({main:'end',h:118,f:118},join380(F3(ev.reflect),F3(ev.ending)));
+ var body=(b.len===5)?[pArrival,pMeet,pProblem,pSolve,pEnd]
+  :(b.len===7)?[pArrival,pMeet,pProbGoal,pClue,pAttempt,pSolve,pEnd]
+  :[pArrMeet,pProbGoal,pClue,pAttempt,pDiff,pHelp,pMethod,pSuccess,pCel,pReflectEnd];
+ body.forEach(function(p,i){p.num=i+1});
+ var pages=[{art:'cover',t:bookTitle(b)}].concat(body);
+ if(b.ch&&typeof b.ch==='string'&&b.ch.length<=2)
+  pages.push({art:'author',t:['呢個故事係我砌㗎！今日嘅字係「'+b.ch+'」。',
+   '這個故事是我做的！今天的字是「'+b.ch+'」。','I made this story! Today’s character is '+b.ch+'.']});
+ return pages;
+}
+function img380(id){ /* 選項圖：故事貼紙／地圖站圖／地方圖都認得 */
+ if(!id)return '';
+ var u=imgS(id)||img(id);if(u)return u;
+ for(var i=0;i<PLACES.length;i++)if(PLACES[i].id===id)return placeImg(id);
+ return '';
+}
+function pageArt380(b,pg,big){
+ var s=pg.s380||{},scene=placeImg(b.place),F=imgS(pickBy(FRIENDS,b.friend).img),
+     A=imgS(pickBy(EVENTS,b.act).img),E=imgS(pickBy(ENDINGS,b.end).img);
+ var main=(s.main==='event')?(A||scene):(s.main==='end')?(E||scene):(scene||A);
+ if(!main)return '<div class="f363c-noart">'+heroHTML(b,120)+stkHTML(F,120)
+   +'<b>'+T(pickBy(PLACES,b.place).label)+'</b></div>';
+ var over='';
+ if(s.h)over+='<div class="f363c-o1">'+heroHTML(b,s.h)+'</div>';
+ if(s.fC)over+='<div class="f363c-oc">'+stkHTML(F,s.fC)+'</div>';
+ else if(s.stk)over+='<div class="f363c-oc">'+stkHTML(img380(s.stk)||A,s.stkPx||150)+'</div>';
+ if(s.f)over+='<div class="f363c-o2">'+stkHTML(F,s.f)+'</div>';
+ return '<div class="f363c-art"><img src="'+main+'" alt="">'+over+'</div>';
+}
+function stepPage380(){
+ storyView366='step';
+ var b=SB.b,flow=SB.flow380,key=flow[SB.step],opts=[],q=null;
+ if(key==='len'){q=U380.q_len;
+  opts=[5,7,10].map(function(n,i){return {id:String(n),label:lenLabel380(n),
+   sub:U380['len'+n+'d'],u:[imgC('bookcover'),img('library'),img('map')][i]}});}
+ else if(key==='hero'){q=U3.q_hero;opts=HEROES.map(function(o){
+   return {id:o.id,label:o.label,u:cardImg('hero',o),me:o.id==='me'}});}
+ else if(key==='place'){q=U3.q_place;opts=places380().map(function(o){
+   return {id:o.id,label:o.label,u:placeImg(o.id)}});}
+ else if(key==='friend'){q=U3.q_friend;opts=friends380(b.place).map(function(o){
+   return {id:o.id,label:o.label,u:imgS(o.img)}});}
+ else if(key==='act'){q=U3.q_act;opts=acts380(b.place).map(function(o){
+   return {id:o.id,label:o.label,u:imgS(o.img)}});}
+ else{q=U380['q_'+key];var ev=event380(b.act);
+  opts=((ev&&ev.choices&&ev.choices[key])||[]).slice(0,2).map(function(o,i){
+   return {id:String(i),label:o.label,u:img380(o.img)||imgS(pickBy(EVENTS,b.act).img)}});}
+ var total=(b.len&&key!=='len')?flow.length:0;
+ var h='<div class="bar"><button class="btn l" onclick="FEAT363.storybook()">← '+T(U3.back)+'</button>'
+  +(SB.step?'<button class="btn l" onclick="FEAT363.pickBack380()">'+T(U380.prevstep)+'</button>':'')
+  +'</div>'
+  +'<h2 class="f363-h">'+T(U3.title)+(total?' <span class="f363b-dots">'
+  +flow.map(function(s,i){return '<span class="f363b-dot'+(i<=SB.step?' f363b-doton':'')+'"></span>'}).join('')
+  +'</span>':'')+'</h2>'
+  +'<p class="f363b-task">'+esc(eb()===2?U3.step[2]+(SB.step+1)+(total?' / '+total:'')+' · '
+     :zh(U3.step)+(SB.step+1)+(total?' / '+total:'')+' · ')
+  +T(q)+'</p>'
+  +(key==='len'?'<p class="sub">'+T(U380.lennote)+'</p>':'')
+  +'<div class="f363c-cards">'
+  +opts.map(function(o){
+    var art=o.me?('<div class="f363c-mecard">'+avatarHTML(150)+'</div>')
+      :(o.u?'<img src="'+o.u+'" alt="">':'');
+    return '<button class="f363c-card" data-f363c="'+key+':'+o.id+'" onclick="FEAT363.pickCard(\''+o.id+'\')">'
+     +art+'<b>'+T(o.label)+'</b>'
+     +(o.sub?'<small style="display:block;margin-top:4px;line-height:1.35">'+T(o.sub)+'</small>':'')
+     +'</button>';
+   }).join('')+'</div>';
+ showPage(h);
+}
+function pickCard380(id){
+ var b=SB.b,key=SB.flow380[SB.step];
+ if(key==='len'){b.len=parseInt(id,10)||5;b.v=2;b.choices={};SB.flow380=flow380(b.len)}
+ else if(key==='place'){b.place=id;delete b.friend;delete b.act;delete b.end;b.choices={}}
+ else if(key==='act'){b.act=id;var ev=event380(id);b.end=(ev&&ev.end)||'promise';b.choices={}}
+ else if(key==='clue'||key==='method'||key==='celebrate'){
+  if(!b.choices)b.choices={};b.choices[key]=(id==='1')?1:0}
+ else b[key]=id; /* hero／friend */
+ try{if(typeof sfx==='function')sfx('ok')}catch(e){}
+ SB.step++;
+ if(SB.step<SB.flow380.length){stepPage();return}
+ SB.step=null;SB.page=0;SB.draft=1;
+ try{if(typeof sfx==='function')sfx('win')}catch(e){}
+ readerPage();
+}
 function pickBy(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return a[0]}
 function fillT(t,b){ /* t=[粵,國,EN] 模板 → 填好嘅 [粵,國,EN] */
  var H=pickBy(HEROES,b.hero),P=pickBy(PLACES,b.place),F=pickBy(FRIENDS,b.friend);
+ var C=CLUE380[b.place]||['','',''],A=ABILITY380[b.friend]||['','',''];
  return t.map(function(s,i){
   return s.split('{H}').join(H.name[i]).split('{L}').join(P.loc[i])
-          .split('{F}').join(F.name[i]).split('{W}').join(H.w[i]).split('{u}').join(H.u[i]);
+          .split('{F}').join(F.name[i]).split('{W}').join(H.w[i]).split('{u}').join(H.u[i])
+          .split('{C}').join(C[i]).split('{A}').join(A[i]);
  });
 }
 function defaultTitle(b){
@@ -788,6 +998,7 @@ function titleHTML(b){ /* 自訂名係小朋友自己寫嘅：跳脫後原樣出
  return t?esc(t):T(defaultTitle(b));
 }
 function bookPages(b){ /* → [{art:'cover'|'place'|'meet'|'act'|'act2'|'end'|'author', t:[粵,國,EN]}] */
+ var n380=bookPages380(b);if(n380)return n380; /* story380 新書；舊書照以下舊砌法 */
  var P=pickBy(PLACES,b.place),F=pickBy(FRIENDS,b.friend),
      A=pickBy(EVENTS,b.act),E=pickBy(ENDINGS,b.end);
  var oi=(typeof b.open==='number'&&isFinite(b.open))?Math.floor(b.open):0;
@@ -818,7 +1029,8 @@ function heroHTML(b,px){
 }
 function stkHTML(u,px){return u?'<div class="f363c-stk" style="width:'+px+'px"><img src="'+u+'" alt=""></div>':''}
 /* 每頁大圖：場景做底＋角色貼紙組合；斷網冇圖就出文字卡，唔白頁 */
-function pageArt(b,art,big){
+function pageArt(b,art,big,pg){
+ if(pg&&pg.s380)return pageArt380(b,pg,big);
  var scene=placeImg(b.place),F=imgS(pickBy(FRIENDS,b.friend).img),
      A=imgS(pickBy(EVENTS,b.act).img),E=imgS(pickBy(ENDINGS,b.end).img),main='',over='';
  if(art==='cover'){main=scene;over='<div class="f363c-o1">'+heroHTML(b,big?150:118)+'</div><div class="f363c-o2">'+stkHTML(F,big?150:118)+'</div>'}
@@ -849,7 +1061,7 @@ function shelfPage(msg){
    var u=placeImg(b.place);
    return '<div class="f363c-book"><button class="f363c-cover" onclick="FEAT363.readBook('+i+')">'
     +(u?'<img src="'+u+'" alt="">':'<span class="f363c-noart2">📖</span>')
-    +'<b>'+titleHTML(b)+'</b><small>'+esc(b.date||'')+'</small></button>'
+    +'<b>'+titleHTML(b)+'</b><small>'+esc(b.date||'')+((b.v===2&&b.len)?' · '+T(lenLabel380(b.len)):'')+'</small></button>'
     +'<span class="f363c-row"><button class="btn" onclick="FEAT363.readBook('+i+')">'+T(U3.open)+'</button>'
     +'<button class="btn l" data-f363c-rename="'+i+'" onclick="FEAT363.renameShelf('+i+')">✏️ '+T(U3.rename)+'</button>'
     +'<button class="btn l" onclick="FEAT363.delBook('+i+')">'+T(U3.del)+'</button></span></div>';
@@ -865,6 +1077,7 @@ function cardImg(key,o){
  return imgS(o.img);
 }
 function stepPage(){
+ if(SB&&SB.flow380)return stepPage380();
  storyView366='step';
  var st=STEPS[SB.step],key=st[0],opts=st[1]();
  var h='<div class="bar"><button class="btn l" onclick="FEAT363.storybook()">← '+T(U3.back)+'</button></div>'
@@ -921,8 +1134,8 @@ function readerPage(){
  var pg=pages[SB.page],last=SB.page===pages.length-1;
  var h='<div class="bar"><button class="btn l" onclick="FEAT363.storybook()">← '+T(U3.back)+'</button></div>'
   +'<h2 class="f363-h">'+titleHTML(b)+'</h2>'
-  +'<p class="sub">'+(SB.page===0?T(U3.cover):(pg.art==='author'?T(U3.author):(SB.page+' / '+(pages.length-1))))+'</p>'
-  +pageArt(b,pg.art,1)
+  +'<p class="sub">'+(SB.page===0?T(U3.cover):(pg.art==='author'?T(U3.author):(pg.num?(pg.num+' / '+b.len):(SB.page+' / '+(pages.length-1)))))+'</p>'
+  +pageArt(b,pg.art,1,pg)
   +(SB.page===0?'':'<p class="f363c-text" id="f363ctext">'+T(pg.t)+'</p>')
   +'<div class="f363c-nav">'
   +'<button class="btn" '+(SB.page?'':'disabled ')+'onclick="FEAT363.turnPage(-1)">← '+T(U3.prev)+'</button>'
@@ -982,7 +1195,8 @@ function printBook(){
  pr.innerHTML='<div class="f363c-print"><h1>'+titleHTML(b)+'</h1>'
   +'<p class="f363c-pdate">'+T(U3.title)+' · '+esc(b.date||todayStr())+'</p>'
   +pages.map(function(pg,i){
-    return '<div class="f363c-ppage">'+pageArt(b,pg.art,1)
+    return '<div class="f363c-ppage">'+pageArt(b,pg.art,1,pg)
+     +(pg.num?'<p class="sub">'+pg.num+' / '+b.len+'</p>':'')
      +(i?'<p class="f363c-ptext">'+T(pg.t)+'</p>':'')+'</div>';
    }).join('')+'</div>';
  var st=el('f363cpage');
@@ -1309,9 +1523,13 @@ window.FEAT363={
  pick:pickItem,next:nextStep,sayTask:sayTask,
  storybook:function(){shelfPage();loadStory366()},
  detective:function(){loadImgD(function(){detectivePage()});if(IMGDLOAD!==2)detectivePage()},
- makeBook:function(){if(!prof())return;SB={step:0,b:{open:Math.floor(Math.random()*OPENINGS.length),date:todayStr(),ch:todayChar()},page:0,draft:1,msg:''};
+ makeBook:function(){if(!prof())return;var n380=data380().length>0;
+  SB={step:0,b:{open:n380?[0,4,5,7][Math.floor(Math.random()*4)]:Math.floor(Math.random()*OPENINGS.length),date:todayStr(),ch:todayChar()},page:0,draft:1,msg:''};
+  if(n380)SB.flow380=['len','hero','place','friend','act','method'];
   stepPage();loadStory366()},
+ pickBack380:function(){if(!SB||!SB.flow380||!SB.step)return;SB.step--;stepPage()},
  pickCard:function(id){if(!SB||SB.step==null)return;
+  if(SB.flow380)return pickCard380(id);
   SB.b[STEPS[SB.step][0]]=id;
   try{if(typeof sfx==='function')sfx('ok')}catch(e){}
   SB.step++;
@@ -1354,7 +1572,7 @@ window.FEAT363={
  detectiveStart:function(l){loadImgD(function(){startDetective(l?1:0)})},
  detectivePick:pickDetective,detectiveNext:nextDetective,detectiveSay:detectiveSay,
  render:renderTile,
- _test:{ST:ST,UI:UI,ACT:ACT,img:img,loadImg:loadImg,store:store,U2:U2,MISSIONS:MISSIONS,imgB:imgB,loadImgB:loadImgB,game:function(){return G},taskText:taskText,U3:U3,HEROES:HEROES,PLACES:PLACES,FRIENDS:FRIENDS,OPENINGS:OPENINGS,EVENTS:EVENTS,ENDINGS:ENDINGS,bookPages:bookPages,bookTitle:bookTitle,booksOf:booksOf,imgC:imgC,loadImgC:loadImgC,imgC2:imgC2,loadImgC2:loadImgC2,img367:img367,loadImg367:loadImg367,todayChar:todayChar,imgS:imgS,placeImg:placeImg,cardImg:cardImg,pageArt:pageArt,defaultTitle:defaultTitle,customTitle:customTitle,titleHTML:titleHTML,sb:function(){return SB},U4:U4,PAIRS363:PAIRS363,imgD:imgD,loadImgD:loadImgD,dg:function(){return DG}}
+ _test:{ST:ST,UI:UI,ACT:ACT,img:img,loadImg:loadImg,store:store,U2:U2,MISSIONS:MISSIONS,imgB:imgB,loadImgB:loadImgB,game:function(){return G},taskText:taskText,U3:U3,HEROES:HEROES,PLACES:PLACES,FRIENDS:FRIENDS,OPENINGS:OPENINGS,EVENTS:EVENTS,ENDINGS:ENDINGS,bookPages:bookPages,bookTitle:bookTitle,booksOf:booksOf,imgC:imgC,loadImgC:loadImgC,imgC2:imgC2,loadImgC2:loadImgC2,img367:img367,loadImg367:loadImg367,todayChar:todayChar,imgS:imgS,placeImg:placeImg,cardImg:cardImg,pageArt:pageArt,defaultTitle:defaultTitle,customTitle:customTitle,titleHTML:titleHTML,sb:function(){return SB},U4:U4,PAIRS363:PAIRS363,imgD:imgD,loadImgD:loadImgD,dg:function(){return DG},U380:U380,CLUE380:CLUE380,ABILITY380:ABILITY380,FRIEND_PLACES380:FRIEND_PLACES380,data380:data380,event380:event380,friends380:friends380,acts380:acts380,places380:places380,flow380:flow380,bookPages380:bookPages380,img380:img380}
 };
 /* ---- 主頁入口（地圖縮圖，唔係 emoji 圖） ---- */
 function tileHTML(){
