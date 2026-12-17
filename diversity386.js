@@ -2,8 +2,7 @@
    10 頁：大圖、三語內文、尊重小提示、朗讀（有停止、離頁即停）、一題溫和理解題。
    文案一律 [粵,國,EN]（來源：diversity-topic/內容.json，圖片 brief 不入程式）；
    EB0 中文、EB1 中英、EB2 全英文（不經舊字典補字，不顯示中文主題名或圖說）。
-   圖按需載入：入主題先 fetch diversity386a/b-img.json 兩包（各 5 張，原 WebP
-   不重壓；入口圖只在 diversity386t-img.json 一份，由 unify371 入區載入），
+   圖按需載入：入主題先 fetch diversity393a/b-img.json 兩包（各 5 張，v177 全套重畫柔和水彩版，WebP q82；入口圖只在 diversity393t-img.json 一份，由 unify371 入區載入），
    每包重試 3 次（冷卻 1.2/3.5/8 秒），失敗文字照讀照答、不白頁，再入主題再試。
    完成／星星跟 sports371：答對任何一題 V212.markDone('diversity')；整個主題
    每日最多 1 粒星（中央 AV259Earn＋profile.diversity386.star 日期）；滿星照玩
@@ -602,8 +601,8 @@ var DATA=[
 ];
 function byId(id){for(var i=0;i<DATA.length;i++)if(DATA[i].id===id)return DATA[i];return null}
 /* ---- 圖包：兩包各 5 張，開主題先載；重試 3 次後歸 0，下次入主題再試 ---- */
-var PACKS=[{url:'diversity386a-img.json',d:null,s:0,tried:false},
-           {url:'diversity386b-img.json',d:null,s:0,tried:false}];
+var PACKS=[{url:'diversity393a-img.json',d:null,s:0,tried:false},
+           {url:'diversity393b-img.json',d:null,s:0,tried:false}];
 var WAITERS=[];
 function flush(){var q=WAITERS;WAITERS=[];q.forEach(function(f){try{f()}catch(e){}})}
 function fetchPack(b,n,done){
