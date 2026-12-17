@@ -3337,6 +3337,11 @@ try{
       if(z){
         if(z===r||(z.contains&&z.contains(r)))return;
         if(r.contains&&r.contains(z)){
+          /* v185 修復：焦點正在 zone 入面（例如故事書改名輸入欄）嗰陣，成個 zone
+             拆走再裝返會令輸入欄即刻失去焦點、鍵盤收起、打唔到字；呢一輪直接跳過，
+             decP 係冪等而且會頻密重行，唔影響其他頁面嘅對照處理。 */
+          var _ae185=document.activeElement;
+          if(_ae185&&_ae185!==document.body&&z.contains(_ae185))return;
           var ph=document.createComment('v2z');
           z.parentNode.replaceChild(ph,z);
           try{_decP26(r)}finally{ph.parentNode.replaceChild(z,ph)}
@@ -4513,6 +4518,9 @@ if(typeof decP==='function'&&!decP._v210){
 var _decP10=decP;
 var _decPW10=function(r){
 r=r||$('parent');if(!r)return;
+/* v185 修復：焦點正在待保護容器入面（例如搜尋框）嗰陣，拆走再裝返會令輸入欄失去焦點；呢一輪直接跳過。 */
+var _ae185=document.activeElement;
+if(_ae185&&_ae185!==document.body){var _ids185=['v2searchwrap','v2print','v2wsentry','v2badges'];for(var _i185=0;_i185<_ids185.length;_i185++){var _el185=$(_ids185[_i185]);if(_el185&&r.contains&&r.contains(_el185)&&_el185.contains(_ae185))return}}
 var saved=[];
 ['v2searchwrap','v2print','v2wsentry','v2badges'].forEach(function(id){
 var el=$(id);
