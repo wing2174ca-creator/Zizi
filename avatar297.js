@@ -205,7 +205,31 @@ function avPet297(id){
  else return '';
  return s;
 }
-return {AVA297:AVA297,AVABOY300:AVABOY300,AVCLIP297:AVCLIP297,avA297:avA297,avShowGlass297:avShowGlass297,avShowAcc297:avShowAcc297,avN297:avN297,avGlass297:avGlass297,avAcc297:avAcc297,avFrame297:avFrame297,avPet297:avPet297};
+
+/* v184：雪地文字冒險裝備疊加層——同其他疊加一樣純 SVG 程序繪圖，錨點跟返
+   現行服裝錨點 a（a[0] 眼中心 x、a[1] 眼 y、a[7]/a[8] 髮夾位、a[3] 帽頂 y）。
+   只畫已穿戴嗰一件；擁有與否由 index 嘅 av259.owned + avSyncAdv 決定。 */
+function avShowAdv297(w){ return !!(w&&w.adv&&w.adv!=='adv_none'); }
+function avAdv297(id,a){
+ var IK2='#3b2a1a';
+ var cx=a[0], ey=a[1], topY=(a[3]!=null?a[3]+1:18), clipX=(a[7]!=null?a[7]:cx+10), clipY=(a[8]!=null?a[8]:14), shY=ey+15;
+ switch(id){
+  case 'adv_icecrown': return '<g transform="translate('+cx+' '+topY+')"><path d="M-9,4 L-8,-5 L-3.5,-.5 L0,-8 L3.5,-.5 L8,-5 L9,4 Q0,1.5 -9,4 Z" fill="#bfe8ff" stroke="'+IK2+'" stroke-width=".9" stroke-linejoin="round"/><path d="M-9,2.4 Q0,0 9,2.4 L9,4 Q0,1.5 -9,4 Z" fill="#8fd0f5"/><circle cx="0" cy="-1" r="1.5" fill="#fff"/><circle cx="-5.5" cy=".6" r="1" fill="#e8f7ff"/><circle cx="5.5" cy=".6" r="1" fill="#e8f7ff"/></g>';
+  case 'adv_z2a': return '<g transform="translate('+cx+' '+topY+')"><path d="M-10,3 A10,8 0 0 1 10,3 L10,4.6 L-10,4.6 Z" fill="#e2572b" stroke="'+IK2+'" stroke-width=".9"/><path d="M-10,4.6 Q0,7.4 10,4.6" fill="none" stroke="'+IK2+'" stroke-width=".9"/><path d="M0,-4.4 L1.6,-1.8 L4,-2.2 L2.6,-.2 L3.6,1.8 L1.2,1.4 L.6,3.6 L-.6,1.6 L-3,2 L-2,-.2 L-3.6,-1.8 L-1.2,-1.6 Z" fill="#d43a2a"/></g>';
+  case 'adv_z5a': return '<g transform="translate('+cx+' '+topY+')"><path d="M-10,4.6 A10,8 0 0 1 6,-3.4 Q13,-1 12.6,5.4" fill="#3a4a8c" stroke="'+IK2+'" stroke-width=".9"/><rect x="-10.6" y="3.4" width="21.2" height="3.4" rx="1.7" fill="#5a6fc0" stroke="'+IK2+'" stroke-width=".8"/><path d="M12.6,5.2 l1.1,2.3 2.5.3 -1.9,1.7 .5,2.5 -2.2,-1.3 -2.2,1.3 .5,-2.5 -1.9,-1.7 2.5,-.3 Z" fill="#ffd93d" stroke="'+IK2+'" stroke-width=".6" stroke-linejoin="round"/></g>';
+  case 'adv_z3a': return '<g transform="translate('+clipX+' '+clipY+')"><ellipse cx="0" cy="1.6" rx="3.4" ry="4.2" fill="#e23b2e" stroke="'+IK2+'" stroke-width=".8"/><rect x="-1.8" y="-3.4" width="3.6" height="1.6" rx=".6" fill="#ffcf3f" stroke="'+IK2+'" stroke-width=".6"/><path d="M0,5.8 L0,8" stroke="'+IK2+'" stroke-width=".8"/><circle cx="0" cy="8.8" r="1" fill="#ffcf3f"/></g>';
+  case 'adv_cape': return '<g><path d="M'+(cx-12)+','+(shY-3)+' Q'+cx+','+(shY+3)+' '+(cx+12)+','+(shY-3)+' L'+(cx+14)+',86 Q'+cx+',90 '+(cx-14)+',86 Z" fill="#d84f35" opacity=".92"/><path d="M'+(cx-12)+','+(shY-3)+' Q'+cx+','+(shY+3)+' '+(cx+12)+','+(shY-3)+' L'+(cx+11)+','+(shY+7)+' Q'+cx+','+(shY+11)+' '+(cx-11)+','+(shY+7)+' Z" fill="#e86a4a"/><path d="M'+cx+','+(shY+9)+' l1.5,2.4 2.7,-.4 -1.5,2.2 1,2.6 -2.6,-1 -.6,2.8 -1.2,-2.6 -2.8,.6 1.8,-2.2 -1.8,-2.1 2.8,.5 Z" fill="#ffb03a" stroke="'+IK2+'" stroke-width=".5" stroke-linejoin="round"/></g>';
+  case 'adv_z4b': return '<g><path d="M'+(cx-13)+','+(shY-2)+' Q'+(cx-6.5)+','+(shY+3)+' '+cx+','+(shY-2)+' Q'+(cx+6.5)+','+(shY+3)+' '+(cx+13)+','+(shY-2)+' L'+(cx+13)+','+(shY+6)+' Q'+(cx+6.5)+','+(shY+11)+' '+cx+','+(shY+6)+' Q'+(cx-6.5)+','+(shY+11)+' '+(cx-13)+','+(shY+6)+' Z" fill="#57b7c9" stroke="'+IK2+'" stroke-width=".8"/><path d="M'+(cx-13)+','+(shY+2)+' Q'+(cx-6.5)+','+(shY+7)+' '+cx+','+(shY+2)+' Q'+(cx+6.5)+','+(shY+7)+' '+(cx+13)+','+(shY+2)+'" fill="none" stroke="#dff6fb" stroke-width="1.4"/></g>';
+  case 'adv_maple': return '<g transform="translate('+(cx+11)+' '+(ey+27)+')"><path d="M0,-6 L5,-3.6 L5,1.6 Q5,5.4 0,7 Q-5,5.4 -5,1.6 L-5,-3.6 Z" fill="#e2572b" stroke="'+IK2+'" stroke-width=".8" stroke-linejoin="round"/><path d="M0,-3.6 L1, -1.4 L2.8,-1.8 L1.8,-.2 L2.6,1.4 L.8,1 L.4,3 L-.4,1.2 L-2.4,1.6 L-1.6,-.2 L-2.8,-1.6 L-.9,-1.2 Z" fill="#fff2d8"/></g>';
+  case 'adv_z4a': return '<g transform="translate('+(cx-11)+' '+(ey+27)+')"><circle r="5.4" fill="#fdf6e0" stroke="#c98a2b" stroke-width="1.2"/><path d="M-3.4,.6 Q0,2.6 3.4,.6 L2.6,2.2 Q0,3.4 -2.6,2.2 Z" fill="#b06a28"/><path d="M-.6,.4 L-.6,-2.2 M-2,-1.4 L.8,-1.4" stroke="#b06a28" stroke-width=".8" fill="none"/></g>';
+  case 'adv_z2b': return '<g transform="translate(87 '+(ey+16)+')"><path d="M0,-12 L0,-3" stroke="'+IK2+'" stroke-width=".8"/><path d="M-3.6,-3.4 Q0,-6.4 3.6,-3.4 L3,-.8 L-3,-.8 Z" fill="#a5672a" stroke="'+IK2+'" stroke-width=".7"/><ellipse cx="0" cy="3.4" rx="3.8" ry="4.6" fill="#ffca66" stroke="'+IK2+'" stroke-width=".8"/><ellipse cx="0" cy="3.4" rx="2" ry="2.8" fill="#ffe9a8"/></g>';
+  case 'adv_z3b': return '<g transform="translate(86 '+(ey+30)+') rotate(16)"><path d="M0,6 L-8.6,-4.4 A10.4,10.4 0 0 1 8.6,-4.4 Z" fill="#f6c6d9" stroke="'+IK2+'" stroke-width=".8" stroke-linejoin="round"/><path d="M0,6 L-8.6,-4.4 M0,6 L-3,-6.8 M0,6 L3,-6.8 M0,6 L8.6,-4.4" stroke="#d98bb0" stroke-width=".7"/><circle cx="-2.6" cy="-1.6" r="1.2" fill="#e2557f"/><circle cx="2.4" cy="-2.6" r="1" fill="#e2557f"/><circle cx=".4" cy=".6" r=".9" fill="#e2557f"/></g>';
+  case 'adv_z5b': return '<g transform="translate(13 '+(ey+16)+')"><path d="M0,-12 L0,-4" stroke="'+IK2+'" stroke-width=".8"/><circle r="6" fill="#ffe9a8" opacity=".55"/><path d="M2.6,-4.6 A5.4,5.4 0 1 0 2.6,4.6 A4.2,4.2 0 1 1 2.6,-4.6 Z" fill="#ffd93d" stroke="'+IK2+'" stroke-width=".7" stroke-linejoin="round"/></g>';
+  case 'adv_aurora': return '<g opacity=".85"><path d="M6,10 Q28,2 50,8 Q72,14 94,5" fill="none" stroke="#59d98c" stroke-width="3.4"/><path d="M6,15 Q30,7 52,13 Q74,19 94,10" fill="none" stroke="#9b5de5" stroke-width="2.6" opacity=".75"/><path d="M18,4 l.9,1.9 2.1.3 -1.5,1.5 .4,2.1 -1.9,-1 -1.9,1 .4,-2.1 -1.5,-1.5 2.1,-.3 Z" fill="#fff3b0"/><path d="M80,14 l.8,1.7 1.9.3 -1.4,1.3 .3,1.9 -1.7,-.9 -1.7,.9 .3,-1.9 -1.4,-1.3 1.9,-.3 Z" fill="#fff3b0"/></g>';
+ }
+ return '';
+}
+return {AVA297:AVA297,AVABOY300:AVABOY300,AVCLIP297:AVCLIP297,avA297:avA297,avShowGlass297:avShowGlass297,avShowAcc297:avShowAcc297,avN297:avN297,avGlass297:avGlass297,avAcc297:avAcc297,avFrame297:avFrame297,avPet297:avPet297,avShowAdv297:avShowAdv297,avAdv297:avAdv297};
 })();
 
 /* v2.98：一次性星星說明（開戶轉換／收起造型退星）。金額只讀已落盤紀錄：
