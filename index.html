@@ -18350,7 +18350,7 @@ try{
 'use strict';
 var AVK='av259';
 /* ---------------- 物品目錄 ---------------- */
-var AVCATS=[['outfit','服裝','Outfits'],['glass','眼鏡','Glasses'],['acc','帽同髮飾','Hats & clips'],['frame','相框','Frames'],['pet','小寵物','Pets']]; /* v2.97 */
+var AVCATS=[['outfit','服裝','Outfits'],['glass','眼鏡','Glasses'],['acc','帽同髮飾','Hats & clips'],['frame','相框','Frames'],['pet','小寵物','Pets'],['adv','冒險裝備','Adventure gear']]; /* v2.97；v184：雪地冒險裝備 */
 var AVI=[
  /* v2.97：髮型畫死喺可愛圖，髮型欄收起（已買退星） */
  /* 眼鏡 15（v2.97 加多款） */
@@ -18446,7 +18446,21 @@ var AVI=[
  {id:'pet_bee',cat:'pet',zh:'蜜蜂',en:'Bee',price:110},
  {id:'pet_bird',cat:'pet',zh:'小鳥',en:'Bird',price:120},
  {id:'pet_butterfly',cat:'pet',zh:'蝴蝶',en:'Butterfly',price:130},
- {id:'pet_owl',cat:'pet',zh:'貓頭鷹',en:'Owl',price:170}
+ {id:'pet_owl',cat:'pet',zh:'貓頭鷹',en:'Owl',price:170},
+ /* v184：雪地文字冒險裝備——唔用星星買，完成冒險條件取得；avSyncAdv 由 profile.rpg.equip 同步入 owned */
+ {id:'adv_none',cat:'adv',zh:'冇冒險裝備',en:'No adventure gear',price:0},
+ {id:'adv_cape',cat:'adv',zh:'雪地楓葉披風',en:'Snow Maple Cape',price:0,adv:'cape',cond:'完成第 5 關',condEn:'Clear Stage 5'},
+ {id:'adv_icecrown',cat:'adv',zh:'冰晶小皇冠',en:'Ice Crystal Crown',price:0,adv:'icecrown',cond:'累積 20 顆關卡星',condEn:'Earn 20 stage stars'},
+ {id:'adv_maple',cat:'adv',zh:'楓葉小盾徽章',en:'Maple Shield Badge',price:0,adv:'maple',cond:'完成第 15 關',condEn:'Clear Stage 15'},
+ {id:'adv_aurora',cat:'adv',zh:'北極光寵物裝飾',en:'Aurora Pet Set',price:0,adv:'aurora',cond:'完成第 20 關',condEn:'Clear Stage 20'},
+ {id:'adv_z2a',cat:'adv',zh:'楓葉小帽',en:'Maple Leaf Hat',price:0,adv:'z2a',cond:'完成第 30 關',condEn:'Clear Stage 30'},
+ {id:'adv_z2b',cat:'adv',zh:'橡果小燈籠',en:'Acorn Lantern',price:0,adv:'z2b',cond:'完成第 40 關',condEn:'Clear Stage 40'},
+ {id:'adv_z3a',cat:'adv',zh:'紅燈籠髮夾',en:'Red Lantern Hair Clip',price:0,adv:'z3a',cond:'完成第 50 關',condEn:'Clear Stage 50'},
+ {id:'adv_z3b',cat:'adv',zh:'祥雲梅花團扇',en:'Cloud and Plum Blossom Fan',price:0,adv:'z3b',cond:'完成第 60 關',condEn:'Clear Stage 60'},
+ {id:'adv_z4a',cat:'adv',zh:'小舟徽章',en:'Canoe Badge',price:0,adv:'z4a',cond:'完成第 70 關',condEn:'Clear Stage 70'},
+ {id:'adv_z4b',cat:'adv',zh:'湖水波浪披肩',en:'Lake Wave Shawl',price:0,adv:'z4b',cond:'完成第 80 關',condEn:'Clear Stage 80'},
+ {id:'adv_z5a',cat:'adv',zh:'星星睡帽',en:'Star Night Cap',price:0,adv:'z5a',cond:'完成第 90 關',condEn:'Clear Stage 90'},
+ {id:'adv_z5b',cat:'adv',zh:'彎月小燈',en:'Crescent Moon Lamp',price:0,adv:'z5b',cond:'完成第 100 關',condEn:'Clear Stage 100'}
 ];
 if(window.AV300)AV300.items(AVI); /* v3.00 夢幻特別版寵物 */
 var AVMAP={}; AVI.forEach(function(it){AVMAP[it.id]=it});
@@ -19030,19 +19044,28 @@ function avStreakSync(d){
 }
 function avLockSp(d,prev){ var r=null; ['glass','outfit','acc','frame','pet'].forEach(function(c){ var it=avItem(prev[c]); if(it&&it.streak&&!avOwned(d,it.id)) r=it; }); return r; }
 function avCellTag(d,it,own,st){
+ if(it.adv&&!own) return '<div class="avstk">🧭 '+avt('冒險獎勵','Adventure reward')+'</div><div class="avown" style="color:#b07d10">'+avt(it.cond,it.condEn)+'</div>';
  if(own) return '<div class="avown">✅ '+avt('已擁有','Owned')+'</div>';
  if(it.streak) return '<div class="avstk">🏆 '+avLeftTxt295(avStreakLeft295(it,st))+'</div><div class="avown" style="color:#b07d10">'+avt('連續 '+st.cur+'/'+it.streak+' 週',st.cur+'/'+it.streak+' weeks')+'</div>';
  return '<div class="avpr">⭐ '+it.price+'</div>';
 }
 function avProf(){ try{ var P=V2.getProfiles(); if(!P||!P.profiles||!P.profiles.length) return null; for(var i=0;i<P.profiles.length;i++){ if(P.profiles[i].id===P.current) return P.profiles[i]; } return P.profiles[0]; }catch(e){ return null } }
-function avDef(){ return {hair:'hair_side',glass:'glass_none',outfit:'out_daily1',acc:'acc_none',frame:'frame_none',pet:'pet_none',gender:'girl',hc:'hc_black',skin:'skin2'} }
+function avDef(){ return {hair:'hair_side',glass:'glass_none',outfit:'out_daily1',acc:'acc_none',frame:'frame_none',pet:'pet_none',adv:'adv_none',gender:'girl',hc:'hc_black',skin:'skin2'} }
+function avSyncAdv(p,d){
+ /* v184：冒險裝備唯一來源係 profile.rpg.equip（冒險入面發放嗰份紀錄）；
+    造型庫存 av259.owned 只係鏡像，同步只加唔減、唔扣星，重複行唔重複發。 */
+ if(!p||!d||!p.rpg||typeof p.rpg!=='object'||!p.rpg.equip||typeof p.rpg.equip!=='object') return false;
+ var ch=false;
+ AVI.forEach(function(it){ if(it.adv&&p.rpg.equip[it.adv]&&d.owned.indexOf(it.id)<0){ d.owned.push(it.id); ch=true; } });
+ return ch;
+}
 function avData(){
  var p=avProf(); if(!p) return null;
  if(!p[AVK]){
    var doneN=0; if(!p.avInit295){ try{var hz=JSON.parse(localStorage.getItem('hz')||'{}'); for(var k in hz){ if(hz[k]) doneN++; }}catch(e){} } p.avInit295=1; /* v2.95：已學字 1:1 開戶只准一次 */
-   var owned=[]; AVI.forEach(function(it){ if(it.price===0) owned.push(it.id); });
+   var owned=[]; AVI.forEach(function(it){ if(it.price===0&&!it.adv) owned.push(it.id); }); /* v184：冒險裝備唔好當免費款派 */
    var df=avDef();
-   p[AVK]={hair:df.hair,glass:df.glass,outfit:df.outfit,acc:df.acc,frame:df.frame,pet:df.pet,gender:'girl',owned:owned,stars:doneN,initN298:doneN,init:1,hairColor:'hc_black',ownedColors:['hc_black','hc_dbrown','hc_brown'],skinTone:'skin2',daily:{d:avToday(),sec:0,got:false,qz:0},days269:[],cele269:0};
+   p[AVK]={hair:df.hair,glass:df.glass,outfit:df.outfit,acc:df.acc,frame:df.frame,pet:df.pet,adv:df.adv,gender:'girl',owned:owned,stars:doneN,initN298:doneN,init:1,hairColor:'hc_black',ownedColors:['hc_black','hc_dbrown','hc_brown'],skinTone:'skin2',daily:{d:avToday(),sec:0,got:false,qz:0},days269:[],cele269:0};
    try{V2.saveProfiles()}catch(e){}
  }
  var d=p[AVK];
@@ -19066,6 +19089,7 @@ function avData(){
  var _cut269=avDayNumOf(avToday())-112, _pr269=d.days269.filter(function(k){ return avDayNumOf(k)>=_cut269; });
  if(_pr269.length!==d.days269.length){ d.days269=_pr269; mig=true; }
  if(avStreakSync(d)) mig=true;
+ if(avSyncAdv(p,d)) mig=true; /* v184：雪地冒險已取得裝備同步入造型庫存（舊檔自動回填、冪等） */
  /* v2.97 遷移（逐 profile、只做一次）：收起髮型／髮色／對唔到姿勢嘅大飾品，
     買咗嘅按原價全數退星；補相框／寵物欄位同新免費款。旗標 refund297 落盤，
     重開唔會再退。膚色本身免費，冇得退。 */
@@ -19082,13 +19106,13 @@ function avData(){
  if(!d.frame){ d.frame='frame_none'; mig=true; }
  if(!d.pet){ d.pet='pet_none'; mig=true; }
  if(d.gender!=='boy'&&d.gender!=='girl'){ d.gender='girl'; mig=true; } /* v3.00：舊檔／舊備份冇欄位＝女孩 */
- AVI.forEach(function(it){ if(it.price===0&&d.owned.indexOf(it.id)<0){ d.owned.push(it.id); mig=true; } });
+ AVI.forEach(function(it){ if(it.price===0&&!it.adv&&d.owned.indexOf(it.id)<0){ d.owned.push(it.id); mig=true; } }); /* v184：冒險裝備唔好當免費款派 */
  if(window.HAIR392&&HAIR392.normalizeAll(d)) mig=true; /* v392：舊髮色正規化（見 hair392.js） */
  if(mig){ try{V2.saveProfiles()}catch(e){} }
  return d;
 }
 function avSave(){ try{V2.saveProfiles()}catch(e){} }
-function avWorn(d){ return {hair:d.hair,glass:d.glass,outfit:d.outfit,acc:d.acc,frame:d.frame||'frame_none',pet:d.pet||'pet_none',gender:d.gender==='boy'?'boy':'girl',hc:d.hairColor||'hc_black',skin:d.skinTone||'skin2'} }
+function avWorn(d){ return {hair:d.hair,glass:d.glass,outfit:d.outfit,acc:d.acc,frame:d.frame||'frame_none',pet:d.pet||'pet_none',adv:d.adv||'adv_none',gender:d.gender==='boy'?'boy':'girl',hc:d.hairColor||'hc_black',skin:d.skinTone||'skin2'} }
 function avEB(){ try{return (typeof EB!=='undefined')?EB:0}catch(e){return 0} }
 function avt(zh,en){ var e=avEB(); return e===2?en:zh }
 function avtB(zh,en){ var e=avEB(); return e===2?en:(e===1?zh+' · '+en:zh) }
@@ -19205,12 +19229,13 @@ function avImgLoad295(){
 }
 function avRefresh300(){ try{ avCornerUpd(); }catch(e){} try{ document.querySelectorAll('.avgateav').forEach(function(x){ x.remove(); }); avGateDecor(); }catch(e){} if(avPage.classList.contains('on')){ var _y=avPage.scrollTop; avRender(); avPage.scrollTop=_y; } }
 /* ===== v2.97：可愛圖做唯一主角＋眼鏡帽飾＋相框＋小寵物 ===== …（全文見 avatar297.js 檔尾註解，v3.00 搬出 index 避 413） */
-var AV297CATS=['glass','outfit','acc','frame','pet'];
-var _L297=window.AV297LIB||{AVA297:{out_daily2:[50,35,7.5,22,19,1,1,67,16]},AVCLIP297:{},avA297:function(){return [50,35,7.5,22,19,1,1,67,16]},avShowGlass297:function(){return false},avShowAcc297:function(){return false},avN297:function(n){return Math.round(n*10)/10},avGlass297:function(){return ''},avAcc297:function(){return ''},avFrame297:function(){return ''},avPet297:function(){return ''}};
-var AVA297=_L297.AVA297,AVCLIP297=_L297.AVCLIP297,avA297=_L297.avA297,avShowGlass297=_L297.avShowGlass297,avShowAcc297=_L297.avShowAcc297,avN297=_L297.avN297,avGlass297=_L297.avGlass297,avAcc297=_L297.avAcc297,avFrame297=_L297.avFrame297,avPet297=_L297.avPet297;
+var AV297CATS=['glass','outfit','acc','frame','pet','adv'];
+var _L297=window.AV297LIB||{AVA297:{out_daily2:[50,35,7.5,22,19,1,1,67,16]},AVCLIP297:{},avA297:function(){return [50,35,7.5,22,19,1,1,67,16]},avShowGlass297:function(){return false},avShowAcc297:function(){return false},avN297:function(n){return Math.round(n*10)/10},avGlass297:function(){return ''},avAcc297:function(){return ''},avFrame297:function(){return ''},avPet297:function(){return ''},avAdv297:function(){return ''}};
+var AVA297=_L297.AVA297,AVCLIP297=_L297.AVCLIP297,avA297=_L297.avA297,avShowGlass297=_L297.avShowGlass297,avShowAcc297=_L297.avShowAcc297,avN297=_L297.avN297,avGlass297=_L297.avGlass297,avAcc297=_L297.avAcc297,avFrame297=_L297.avFrame297,avPet297=_L297.avPet297,avAdv297=_L297.avAdv297;
 function avOverlay297(w,opt){
  opt=opt||{}; var a=avA297(w.outfit,w.gender),s='';
  if(!opt.noWear){ if(avShowGlass297(w)) s+=avGlass297(w.glass,a); if(avShowAcc297(w)) s+=avAcc297(w.acc,a); }
+ if(!opt.noWear&&typeof avAdv297==='function'&&w.adv&&w.adv!=='adv_none') s+=avAdv297(w.adv,a);
  if(!opt.noPet) s+=avPet297(w.pet);
  if(!opt.noFrame) s+=avFrame297(w.frame);
  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="avov297" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round">'+s+'</g></svg>';
@@ -19296,14 +19321,16 @@ function avRender(){
  });
  h+='</div>';
  /* 底部動作區 */
- var worn=avWorn(d), diff=[], cost=0, needBuy=[], lockSp=null, locks300=[];
- AV297CATS.forEach(function(c){ if(avPrev[c]!==worn[c]){ diff.push(c); var it=avItem(avPrev[c]); if(it&&!avOwned(d,it.id)){ if(it.streak){ lockSp=it; locks300.push(it); } else { needBuy.push(it); cost+=it.price; } } } });
+ var worn=avWorn(d), diff=[], cost=0, needBuy=[], lockSp=null, locks300=[], lockAdv=null;
+ AV297CATS.forEach(function(c){ if(avPrev[c]!==worn[c]){ diff.push(c); var it=avItem(avPrev[c]); if(it&&!avOwned(d,it.id)){ if(it.streak){ lockSp=it; locks300.push(it); } else if(it.adv){ lockAdv=it; } else { needBuy.push(it); cost+=it.price; } } } });
  h+='<div style="margin-top:14px;text-align:center">';
  if(!diff.length){
    h+='<p class="sub">✨ '+avt('呢個就係你而家嘅造型','This is your current look')+'</p>';
  } else if(needBuy.length){
    h+='<p style="margin:4px 0">'+avt('未擁有','Not owned yet')+'：'+needBuy.map(function(it){return avName(it)}).join('、')+'<br>⭐ '+cost+'　（'+avt('你有','You have')+' ⭐ '+d.stars+'）</p>';
    h+='<button class="btn" onclick="AV259.buy()">⭐ '+avt('買嚟著','Buy & wear')+'</button> ';
+ } else if(lockAdv) {
+   h+='<p class="sub">🧭 '+avt('呢件係雪地文字冒險嘅獎勵：','This is a Snowy Word Adventure reward: ')+avt(lockAdv.cond,lockAdv.condEn)+avt('就可以取得，唔使星星買。',' to earn it — no stars needed.')+'</p>';
  } else if(!lockSp) {
    h+='<button class="btn" onclick="AV259.wear()">✅ '+avt('著呢個造型','Wear this look')+'</button> ';
  }
@@ -19326,7 +19353,7 @@ function avClosePage(){ avPage.classList.remove('on'); avCornerUpd(); }
 function avCustomized(d){
  var df=avDef();
  if(d.glass!==df.glass||d.outfit!==df.outfit||d.acc!==df.acc||(d.frame||df.frame)!==df.frame||(d.pet||df.pet)!==df.pet) return true;
- var freeN=0; AVI.forEach(function(it){ if(it.price===0) freeN++; });
+ var freeN=0; AVI.forEach(function(it){ if(it.price===0&&!it.adv) freeN++; });
  if((d.owned||[]).length>freeN) return true;
  return false;
 }
@@ -19415,7 +19442,7 @@ window.AV259={
  skin:function(id){ var d=avData(); if(!d||!AVSKINM[id]) return; d.skinTone=id; avSave(); if(avPrev) avPrev.skin=id; avRender(); avCornerUpd(); },
  buy:function(){
    var d=avData(); if(!d) return;
-   var need=[]; AV297CATS.forEach(function(c){ var it=avItem(avPrev[c]); if(it&&!avOwned(d,it.id)&&!it.streak&&need.indexOf(it)<0) need.push(it); });
+   var need=[]; AV297CATS.forEach(function(c){ var it=avItem(avPrev[c]); if(it&&!avOwned(d,it.id)&&!it.streak&&!it.adv&&need.indexOf(it)<0) need.push(it); }); /* v184：冒險裝備唔入購買清單 */
    if(!need.length) return;
    var cost=need.reduce(function(a,it){return a+it.price},0);
    if(d.stars<cost){ try{toast('⭐ '+avt('星星未夠呀，去學習儲多啲啦！','Not enough stars yet — keep learning!'))}catch(e){} return; }
@@ -19423,7 +19450,7 @@ window.AV259={
  },
  confirmBuy:function(){
    var d=avData(); if(!d||!avPending) return;
-   avPending=avPending.filter(function(it){ return !it.streak; }); /* v3.00：特別版買唔到，入賬前再封一次 */
+   avPending=avPending.filter(function(it){ return !it.streak&&!it.adv; }); /* v3.00：特別版買唔到，入賬前再封一次 */
    if(!avPending.length){ avPending=null; avConf.classList.remove('on'); return; }
    var cost=avPending.reduce(function(a,it){return a+it.price},0);
    var bought295=null;
