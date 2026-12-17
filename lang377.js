@@ -29,7 +29,7 @@ var TARGETS=[
 var ORIG=new WeakMap(), SEEN=new WeakSet(), ELORIG=new WeakMap();
 function recordEl(e){
  if(!e||SEEN.has(e)||e.closest('#sj')&&e.classList.contains('zt'))return;
- if(e.closest('[data-lang377]'))return;
+ if(ZZORIG(e)||e.closest('[data-lang377]'))return;
  /* 安全情境答案是英文知識題，不是中文目標，絕不保護 */
  if(/safetyTalkAns|wildTalkAns/.test(e.getAttribute&&e.getAttribute('onclick')||''))return;
  SEEN.add(e);e.setAttribute('data-lang375','1'); /* lang375 本身跳過此標記，目標不再被定時重譯 */
@@ -188,7 +188,7 @@ function fixes(){
   while((n=w.nextNode()))a.push(n);
   a.forEach(function(n){
    var p=n.parentNode;if(!p||/SCRIPT|STYLE|TEXTAREA/.test(p.nodeName))return;
-   if(p.closest&&p.closest('[data-lang377]'))return;
+   if(ZZORIG(n)||(p.closest&&p.closest('[data-lang377]')))return;
    if(ORIG.has(n))return;
    if(!/[一-鿿]/.test(n.nodeValue))return;
    var v=fixText(n.nodeValue);

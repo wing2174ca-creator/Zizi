@@ -3,7 +3,7 @@
    百千（萬原圖已是滿版星空場景，保留），另同級單件淺底圖顆、堆、幅、杯，
    共 18 字場景化。量詞配對遊戲本身只顯示文字題目、沒有取圖；圖字配對、
    字卡、測驗、今日課堂經 cePic／ANYPIC 中央攔截，列印經舊圖包 fetch
-   合併（main329／main333／main342），跟隨 art379 先例。圖包按需載入；
+   合併（main329／main390／main342），跟隨 art379 先例。圖包按需載入；
    失敗一律保留原圖，不改進度、星星、密碼、錄音、備份、字序、答案或
    象形小圖。載入次序：art379.js 之後、lang377.js 之前（整合者須核對
    當時最新編號與載入表）。 */
@@ -29,7 +29,7 @@ function loadBundle(){
   .catch(function(){LOAD=2;return null});
  return PENDING;
 }
-var MERGE={'main329.json':1,'main333.json':1,'main342.json':1};
+var MERGE={'main329.json':1,'main390.json':1,'main342.json':1};
 try{
  window.fetch=function(input,init){
   var url=String((input&&input.url)||input||'');

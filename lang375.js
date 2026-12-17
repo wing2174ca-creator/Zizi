@@ -247,7 +247,7 @@ function apply(root){
   while((n=w.nextNode()))a.push(n);
   a.forEach(function(n){
    var p=n.parentNode;if(!p||/SCRIPT|STYLE|TEXTAREA/.test(p.nodeName))return;
-   if(p.closest&&p.closest('[data-lang375]'))return;
+   if(ZZORIG(n)||(p.closest&&p.closest('[data-lang375]')))return;
    var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;
   });
   /* 中英對照已知按鈕補英文一次；純英文已由文案表處理 */
@@ -598,7 +598,7 @@ function apply2(){
   if(eb()===2){
    /* 元素級：逐字拆分（v2z-char）或精確文案，容器精確比對才替換 */
    document.querySelectorAll('button,p,h2,h3,h4,li,td,small,label,div,span').forEach(function(e){
-    if(e.closest&&e.closest('[data-lang375]'))return;
+    if(ZZORIG(e)||(e.closest&&e.closest('[data-lang375]')))return;
     var t=(e.textContent||'').replace(/\s+/g,' ').trim();
     if(!t||t.length>220)return;
     if(M.hasOwnProperty(t)&&(e.querySelector('.v2z-char')||e.children.length===0||/BUTTON|P|H2|H3|H4|LI|TD|SMALL|LABEL/.test(e.tagName))){
@@ -651,7 +651,7 @@ function apply2(){
    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),a=[],n;
    while((n=w.nextNode()))a.push(n);
    a.forEach(function(n){var p=n.parentNode;if(!p||/SCRIPT|STYLE|TEXTAREA/.test(p.nodeName))return;
-    if(p.closest&&p.closest('[data-lang375]'))return;
+    if(ZZORIG(n)||(p.closest&&p.closest('[data-lang375]')))return;
     var v=pat(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;});
   }
  }catch(e){}

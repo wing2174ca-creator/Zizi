@@ -189,7 +189,7 @@ var T={
 "叔":"Dad's younger brother is also my uncle, and he takes me to the park.",
 "姑":"This aunt is Dad's sister, who comes to visit me at home.",
 "姨":"Mom's sister is my aunt, and she gives me some candy to eat.",
-"丫":"A little girl goes to the park with her mom to play.",
+"丫":"A tree branch that splits in two looks like a fork.",
 "主":"The dog's owner is the person who cares for it, so finding them makes it happy.",
 "們":"After a word for people, it shows more than one, like all of you.",
 "奶":"Milk makes milk tea creamy, and I drink a cup with Mom.",

@@ -751,7 +751,7 @@ function urlOf(v){if(typeof v!=='string')return '';
 function im(spec,cls){return '<img class="'+(cls||'')+'" data-rpgimg="'+spec+'" src="'+PX+'" alt="">'}
 function charIm(c,cls,tid){return '<img class="'+cls+'" '+(tid?'data-testid="'+tid+'" ':'')+'data-rpgchar="'+c+'" src="'+PX+'" alt="">'}
 function mainPack(c){for(let v=362;v>=326;v--){let f=window.P308&&P308['_v'+v];
-  try{if(f&&f().main&&f().main.indexOf(c)>=0)return 'main'+v+'.json'}catch(e){}}return ''}
+  try{if(f&&f().main&&f().main.indexOf(c)>=0)return v===333?'main390.json':'main'+v+'.json'}catch(e){}}return ''}
 function fillImgs(){try{
  document.querySelectorAll('[data-rpgimg]').forEach(e=>{
   let sp=e.getAttribute('data-rpgimg'),i=sp.indexOf(':'),pk=sp.slice(0,i)+'-img.json',k=sp.slice(i+1);
@@ -784,9 +784,9 @@ const ZONES=[
    新怪名稱與描述按 art100-audit.md 逐張審查定名。 */
 const MONSTERS=[
  {id:'snowball',zone:0,zh:'雪球團團',en:'Snowball',img:'rpg374a:monster-snowball-cut',bg:'rpg374a:bg-snow',desc:'把文字冰晶抱得太緊，等你幫忙解開。',descEn:'Holding the word crystals a little too tightly.'},
- {id:'pine',zone:0,zh:'松果青青',en:'Pinecone',img:'rpg374a:monster-pine-cut',bg:'rpg374a:bg-forest',desc:'住在松樹下，喜歡收集松果和中文字。',descEn:'Lives under the pines and collects characters.'},
+ {id:'pine',zone:0,zh:'松果青青',en:'Pinecone',img:'rpg374a:monster-pine-cut',desc:'住在松樹下，喜歡收集松果和中文字。',descEn:'Lives under the pines and collects characters.'},
  {id:'ice',zone:0,zh:'冰湖亮亮',en:'Ice Lake',img:'rpg374a:monster-ice-cut',bg:'rpg374a:bg-snow',desc:'在冰湖上滑來滑去，常常忘記文字放在哪裏。',descEn:'Slides on the frozen lake and misplaces characters.'},
- {id:'aurora',zone:0,zh:'極光夢夢',en:'Aurora',img:'rpg374a:monster-aurora-cut',bg:'rpg374a:bg-winter',desc:'睡在北極光下，醒來便會把文字還給大家。',descEn:'Sleeps under the northern lights.'},
+ {id:'aurora',zone:0,zh:'極光夢夢',en:'Aurora',img:'rpg374a:monster-aurora-cut',desc:'睡在北極光下，醒來便會把文字還給大家。',descEn:'Sleeps under the northern lights.'},
  {id:'z2a',zone:1,zh:'楓葉小秋',en:'Little Autumn',img:'rpg374b:monster-z2a-cut',bg:'rpg374b:bg-zone2',desc:'頭上頂着楓葉、手抱橡果的橙色毛茸茸小朋友，喜歡收集秋天的葉子。',descEn:'A fluffy orange friend with a maple leaf on its head, hugging an acorn and collecting autumn leaves.'},
  {id:'z2b',zone:1,zh:'古楓樹爺爺',en:'Grandpa Old Maple',img:'rpg374b:monster-z2b-cut',bg:'rpg374b:bg-zone2',desc:'圓圓樹幹頂着紅橙楓葉冠的老樹爺爺，慢慢講故事給大家聽。',descEn:'A round old maple tree with a red and orange leaf crown who slowly tells everyone stories.'},
  {id:'z3a',zone:2,zh:'燈籠小紅',en:'Little Red Lantern',img:'rpg374c:monster-z3a-cut',bg:'rpg374c:bg-zone3',desc:'圓圓紅燈籠掛着金色流蘇，晚上替小鎮街道照亮一點點。',descEn:'A round red lantern with a gold tassel that gently lights up the town street at night.'},
@@ -805,7 +805,7 @@ const PLACES_BY_ZONE=[
  ['星空營地','月光湖','極光小丘','夜空觀景台','雪地望遠鏡','流星小路','銀河橋','北風營火','冰晶星門','安靜雪原','月亮小屋','星星圖書角','極光湖岸','夜鳥樹','冬夜市集','星光山坡','北極光走廊','夢想營地','星空城門','北極光之心']];
 const PLACES_EN_BY_ZONE=[
  ['Snow House','Frozen Lake','Pine Path','Snowman Square','Cabin Bridge','Maple Woods','Creek Stones','Owl Tree','Ski Hill','Crystal Cave','Snow Library','Fox Trail','Frozen Pond','Pinecone Hill','Winter Market','Star Camp','North Wind Hill','Aurora Lake','Crystal Gate','Snow Friend Home'],
- ['Maple Path','Acorn Bench','Red Leaf Bridge','Squirrel Woods','Autumn Market','Golden Leaf Clearing','Maple Syrup Cabin','Reed Bay','Fallen Leaf Path','Sunset Maple Woods','Under the Old Maple','Pebble Path','Autumn Woods Lighthouse','Picnic Meadow','Maple Square','Clear Creek','Maple Woods Library','Bird Lookout','Golden Leaf Hill','Grandpa Old Maple Home'],
+ ['Maple Path','Acorn Bench','Red Leaf Bridge','Squirrel Woods','Autumn Market','Golden Leaf Clearing','Maple Syrup Cabin','Reed Bay','Fallen Leaf Path','Sunset Maple Woods','Under the Old Maple','Pebble Path','Autumn Woods Lighthouse','Picnic Meadow','Maple Square','Clear Creek','Maple Woods Library','Bird Lookout','Golden Leaf Hill','Old Maple Home'],
  ['Chinatown Gate','Lantern Lane','Tea House Door','Bakery','Market Stall','Chinese Bookshop','Park Pavilion','Town Post Office','Bus Stop','Community Centre','Dim Sum Cafe','Fruit Shop','School Playground','Library','Festival Square','River Walk','Neighbourhood Garden','Town Bridge','New Year Market','Chinatown Centre'],
  ['Canoe Dock','Rocky Mountain Path','Emerald Lake','Pine Camp','Waterfall Bridge','Water Lily Bay','Great Lake Dock','Maple Road','Lakeside Lighthouse','Glacier Lookout','River Valley Town','Northern Forest','Lake Island','Mountain Gondola','Lakeside Cabin','Snow Mountain Trail','Pebble Beach','Canoe Room','Mountains and Lakes','Mountain Lake Finish'],
  ['Starry Camp','Moonlight Lake','Aurora Hill','Night Sky Lookout','Snow Telescope','Shooting Star Path','Milky Way Bridge','North Wind Campfire','Crystal Star Gate','Quiet Snowfield','Moon Cabin','Star Library','Aurora Shore','Night Bird Tree','Winter Night Market','Starlight Hill','Aurora Corridor','Dream Camp','Starry Gate','Heart of the Northern Lights']];
@@ -999,7 +999,7 @@ function sentenceFor(d,cum){
   if([...x].length<=18)cands.push(x);
   String(x).split(/[。！？；，、：\n]/).forEach(p=>{p=p.trim();if(p)cands.push(p)})});
  let ok=cands.filter(x=>{let h=han(x);
-  return x.includes(d.c)&&!/[「」『』“”"]/.test(x)&&h.length>=5&&h.length<=16&&allCumulative(x,cum)});
+  return x.includes(d.c)&&!/[「」『』“”"]/.test(x)&&!/^就是/.test(x)&&!['中間一條線穿過','多就是很多','大大的愛心'].includes(x)&&h.length>=5&&h.length<=16&&allCumulative(x,cum)});
  ok.sort((a,b)=>((b.includes(d.w)?1:0)-(a.includes(d.w)?1:0))||(han(a).length-han(b).length));
  return ok[0]||''}
 const ELIGIBLE={

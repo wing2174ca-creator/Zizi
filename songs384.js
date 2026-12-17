@@ -24,8 +24,10 @@ var GROUPS=[
  {id:'yue',t:['廣東話童謠','Cantonese rhymes'],d:['以粵語朗讀，保留原來用字','Read in Cantonese, with the original words']},
  {id:'zh',t:['中文兒歌','Chinese songs'],d:['可選粵語或國語朗讀','Choose Cantonese or Mandarin']},
  {id:'en',t:['英文兒歌','English songs'],d:['以英文朗讀','Read in English']}];
-function S(id,g,title,img,st,lines,meaning,action,kw,extra){
- return {id:id,g:g,title:title,img:img,st:st,lines:lines,meaning:meaning,action:action,kw:kw,extra:extra||null}}
+var SONG_META={"bird": {"source": ["粵語歌詞作者及年代未明；一般配英國傳統曲調《倫敦橋》。本程式只朗讀歌詞。", "Cantonese lyricist and date unknown; usually sung to the traditional “London Bridge” tune. Lyrics only."], "evidence": "C", "checked": "2026-12-17", "refs": ["https://zh.wikipedia.org/wiki/%E4%BC%A6%E6%95%A6%E6%A1%A5_(%E5%84%BF%E6%AD%8C)", "https://kdmofa.tnua.edu.tw/mod/exhibition/index.php?REQUEST_ID=e1626ae68798853bcff9a390f902a9df3292189f3693a0ab15fa726213eab7f0&pn=5"]}, "garden": {"source": ["廣東民間童謠素材有多個版本；現行風車結尾與韋然 1970 年代改編主張重疊，授權未確認。", "Cantonese folk material in many versions; this pinwheel ending overlaps Wai Yin's 1970s adaptation claim. Permission not confirmed."], "evidence": "D", "checked": "2026-12-17", "refs": ["https://zh-yue.wikipedia.org/wiki/%E6%B0%B9%E6%B0%B9%E8%BD%89%EF%BC%8C%E8%8F%8A%E8%8A%B1%E5%9C%92", "https://zh.wikipedia.org/wiki/%E9%9F%8B%E7%84%B6", "https://hkopenpage.com/pdf/9789888694136.pdf"]}, "riversheep": {"source": ["粵語遊戲歌短版，作者及年代未明；各地用字不同。", "Short Cantonese game rhyme; author and date unknown, with regional variants."], "evidence": "C", "checked": "2026-12-17", "refs": ["http://www.icm.gov.mo/rc/viewer/pdfViewerParts/10045/3506", "https://chord4.com/zh-hant/tabs/32999"]}, "net": {"source": ["粵語兒歌，一般認為 19 世紀已流傳；曲調源自法國傳統輪唱 Frère Jacques。", "Cantonese rhyme reported from the 19th century; tune from the traditional French round “Frère Jacques.”"], "evidence": "B", "checked": "2026-12-17", "refs": ["https://zh.wikipedia.org/wiki/%E9%9B%85%E5%85%8B%E5%BC%9F%E5%85%84", "https://zh-yue.wikipedia.org/wiki/%E6%89%93%E9%96%8B%E8%9A%8A%E5%B8%B3"]}, "rain": {"source": ["廣東傳統童謠流傳版本；1928 年已有相近記錄，各地用字不同。", "Traditional Cantonese variant; a similar version was recorded in 1928. Wording varies."], "evidence": "B", "checked": "2026-12-17", "refs": ["https://www.gznf.net/column/6377.html"]}, "bugs": {"source": ["粵語童謠節錄；現行大帽山版本出處及作者未明。", "Cantonese excerpt; source and author of this Tai Mo Shan version are unknown."], "evidence": "C", "checked": "2026-12-17", "refs": ["https://hkopenpage.com/pdf/9789888694136.pdf", "https://blogs.ubc.ca/tidesandvoices/files/2021/04/Worksheet-Elle-Counting-Bugs.pdf"]}, "rooster": {"source": ["韋然 1976 年《何家小雞何家猜》相關短引；授權未確認。", "Short excerpt associated with Wai Yin's 1976 song. Permission not confirmed."], "evidence": "D", "checked": "2026-12-17", "refs": ["https://zh.wikipedia.org/wiki/%E9%9F%8B%E7%84%B6", "https://8925099c-4cd8-4884-8b44-f1b7f8f820e5.filesusr.com/ugd/9f78da_368ed32bcec54db98494a28a10d8e2ee.pdf"]}, "lazy": {"source": ["嶺南除夕傳統習俗短謠；1927 年地方志已記錄「賣懶」儀式。", "Traditional Lunar New Year’s Eve rhyme; the custom was recorded in a 1927 gazetteer."], "evidence": "B", "checked": "2026-12-17", "refs": ["https://zh.wikipedia.org/wiki/%E8%B3%A3%E6%87%B6", "https://www.ourchinastory.com/zh/3367/賣懶！賣懶！賣到年三十晚"]}, "fruit": {"source": ["中文常用短謠，作者及年代未明；亦有 1970 年代整理／改編主張。", "Common Chinese short rhyme; author and date unknown, with a 1970s adaptation claim."], "evidence": "C", "checked": "2026-12-17", "refs": ["https://children.moc.gov.tw/book/217659", "https://news.gznf.net/column/1001.html", "https://hsu.edu.hk/old/common/doc/SCOM/Enlightenment%20Post_201604%20Issue%20v11.pdf"]}, "starzh": {"source": ["中文譯詞，譯者及年代未明；英文原詩 Jane Taylor，1806 年。", "Chinese lyrics by an unknown translator; English poem by Jane Taylor, 1806."], "evidence": "C", "checked": "2026-12-17", "refs": ["http://en.wikipedia.org/wiki/Twinkle_Twinkle_Little_Star", "https://uptogo.com.tw/%e6%ad%b7%e5%8f%b2/%e6%ad%90%e6%b4%b2%e6%ad%b7%e5%8f%b2/%e5%b0%8f%e6%98%9f%e6%98%9f/"]}, "tiger": {"source": ["中文歌詞作者未明；曲調源自法國傳統輪唱 Frère Jacques。", "Chinese lyricist unknown; tune from the traditional French round “Frère Jacques.”"], "evidence": "C", "checked": "2026-12-17", "refs": ["https://zh.wikipedia.org/wiki/%E9%9B%85%E5%85%8B%E5%BC%9F%E5%85%84", "https://www.chinaalbums.com/chinese-lullabies-childrens-songs/"]}, "friends": {"source": ["20 世紀中葉現代兒歌，作者說法不一；授權未確認。", "Mid-20th-century children’s song; authorship is disputed. Permission not confirmed."], "evidence": "D", "checked": "2026-12-17", "refs": ["https://zh.wikipedia.org/wiki/%E6%89%BE%E6%9C%8B%E5%8F%8B"]}, "twinkle": {"source": ["Jane Taylor《The Star》，1806 年；法國曲調 1761 年已出版。", "“The Star” by Jane Taylor, 1806; French tune published in 1761."], "evidence": "A", "checked": "2026-12-17", "refs": ["http://en.wikipedia.org/wiki/Twinkle_Twinkle_Little_Star"]}, "row": {"source": ["美國傳統輪唱；歌詞 1852 年已印刷，現行曲調 1881 年出版。", "Traditional American round; words printed in 1852, current tune published in 1881."], "evidence": "A", "checked": "2026-12-17", "refs": ["https://en.wikipedia.org/wiki/Row,_Row,_Row_Your_Boat"]}, "spider": {"source": ["作者不明；1910 年已有較早版本，兒童現代版本 1948 年見於歌集。", "Author unknown; an earlier version appeared in 1910 and a modern children’s version in 1948."], "evidence": "C", "checked": "2026-12-17", "refs": ["https://en.wikipedia.org/wiki/The_Itsy_Bitsy_Spider", "https://www.mentalfloss.com/literature/nursery-rhymes/itsy-bitsy-spider-nursery-rhyme-history"]}, "farm": {"source": ["英文傳統農場歌，接近現代格式 1917 年已見；中文一節譯者未明。", "Traditional English farm song, in near-modern form by 1917; Chinese translator unknown."], "evidence": "B", "checked": "2026-12-17", "refs": ["https://en.m.wikipedia.org/wiki/Old_MacDonald_Had_a_Farm", "https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%81%E5%85%88%E7%94%9F%E6%9C%89%E5%A1%8A%E5%9C%B0"], "zhSource": ["中文一節譯者及年代未明。", "Chinese translator and date unknown."]}, "baa": {"source": ["英國傳統童謠，1744 年已有早期版本；現行用字為後來流傳版本。", "Traditional British rhyme, first known in 1744; current wording is a later variant."], "evidence": "B", "checked": "2026-12-17", "refs": ["https://en.wikipedia.org/wiki/List_of_nursery_rhymes", "https://www.thoughtco.com/classic-nursery-rhymes-4158623"]}, "mary": {"source": ["Sarah Josepha Hale，1830 年；本程式收常用前段。", "Sarah Josepha Hale, 1830; common opening verses."], "evidence": "A", "checked": "2026-12-17", "refs": ["https://en.wikipedia.org/wiki/List_of_nursery_rhymes", "https://www.thoughtco.com/classic-nursery-rhymes-4158623"]}};
+function S(id,g,title,img,st,lines,meaning,action,kw,extra){var m=SONG_META[id]||{};
+ if(m.zhSource){extra=extra||{};extra.zhSource=m.zhSource}
+ return {id:id,g:g,title:title,img:img,st:st,lines:lines,meaning:meaning,action:action,kw:kw,extra:extra||null,source:m.source,evidence:m.evidence,checked:m.checked,refs:m.refs}}
 var SONGS=[
 /* ---------- 廣東話童謠 8（原文不改寫） ---------- */
 S('bird','yue','有隻雀仔跌落水','art377:bird',SHORT,
@@ -171,7 +173,7 @@ function list(){
   SONGS.filter(function(s){return s.g===g.id}).forEach(function(s){
    h+='<button type="button" class="s384-card" data-s384card="'+s.id+'" onclick="SONGS384.open(\''+s.id+'\')">'
     +'<span class="s384-pic" data-s384img="'+esc(s.img)+'"></span>'
-    +'<span class="s384-title">'+(s.g==='en'?esc(s.title):prot(s.title))+'</span>'
+    +'<span class="s384-title" data-zz-original="all">'+(s.g==='en'?esc(s.title):prot(s.title))+'</span>'
     +'<span class="s384-badge">'+T(s.st)+'</span></button>'});
   h+='</div>'});
  h+='<div class="s384-end"></div>';
@@ -182,13 +184,13 @@ function linesHTML(s,lines,part){
  return lines.map(function(l,i){
   return '<div class="s384-line" data-s384line="'+part+':'+i+'">'
    +'<button type="button" class="btn l" aria-label="'+esc(Ts(['朗讀這一行','Read this line']))
-   +'" onclick="SONGS384.line(\''+s.id+'\',\''+part+'\','+i+')">🔊</button><span>'
+   +'" onclick="SONGS384.line(\''+s.id+'\',\''+part+'\','+i+')">🔊</button><span data-zz-original="all">'
    +(part==='en'||s.g==='en'?esc(l):prot(l))+'</span></div>'}).join('')}
 function openSong(id){
  var s=byId(id);if(!s){list();return}cur=id;
  var g=GROUPS.filter(function(x){return x.id===s.g})[0];
  var h=bar("SONGS384.list()")
-  +'<h2>'+(s.g==='en'?esc(s.title):prot(s.title))+'</h2>'
+  +'<h2 data-zz-original="all">'+(s.g==='en'?esc(s.title):prot(s.title))+'</h2>'
   +'<p><span class="s384-badge">'+T(g.t)+'</span> <span class="s384-badge">'+T(s.st)+'</span></p>'
   +'<span class="s384-pic s384-hero" data-s384img="'+esc(s.img)+'"></span>';
  if(s.st===EXCERPT||/節錄/.test(s.st[0]))
@@ -213,8 +215,9 @@ function openSong(id){
  h+='<div class="story"><b>'+T(['大意','What it means'])+'</b><br>'+T(s.meaning)+'</div>'
   +'<div class="story"><b>'+T(['一起做動作','Actions'])+'</b><br>'+T(s.action)+'</div>'
   +'<p class="sub">'+T(['學過的字和生字：','Characters and key words: '])
-  +(s.g==='en'&&!/[\u3400-\u9fff]/.test(s.kw)?esc(s.kw):prot(s.kw))+'</p>'
+  +'<span data-zz-original="all">'+(s.g==='en'&&!/[\u3400-\u9fff]/.test(s.kw)?esc(s.kw):prot(s.kw))+'</span></p>'
   +'<p class="sub">'+T(['電話只會朗讀歌詞，不會唱歌。','The device reads the words aloud; it does not sing.'])+'</p>'
+  +'<p class="sub" style="font-size:13px">'+T(['來源：','Source: '])+T(s.source)+'</p>'
   +'<div class="s384-end"></div>';
  showPage('rhymes-'+s.id,h);
 }
@@ -297,4 +300,19 @@ fixDoor();
    return r};
   w._s384=true;window[k]=w}}catch(e){}
 });
+function parentTable(){
+ try{
+  if(!window.AUD364||!AUD364._ok||!AUD364._ok())return;
+  var p=el('v217pp');if(!p||!p.parentNode)return;
+  var old=el('s384-parent-sources'),sig=eb()+'|'+cmn();
+  if(old&&old.dataset.sig===sig)return;if(old)old.remove();
+  var d=document.createElement('div');d.id='s384-parent-sources';d.dataset.sig=sig;
+  d.innerHTML='<h3 class="sec">'+T(['關於與授權：兒歌來源','About and licences: song sources'])+'</h3><p class="sub">'+
+   T(['查核日期：2026-12-17。來源未明或授權未確認的項目已如實標示。','Checked: 2026-12-17. Unknown sources and unconfirmed permissions are shown as such.'])+'</p>'+
+   SONGS.map(function(s){return '<div class="story"><b data-zz-original="all">'+esc(s.title)+'</b><br>'+T(s.source)+
+    (s.extra&&s.extra.zhSource?'<br>'+T(s.extra.zhSource):'')+'</div>'}).join('');
+  p.parentNode.insertBefore(d,p.nextSibling);
+ }catch(e){}
+}
+try{new MutationObserver(parentTable).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();

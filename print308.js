@@ -252,7 +252,7 @@ function p373Main(c){
  if(PIC314.indexOf(c)>=0)return 'pic314.json';
  for(var v=362;v>=326;v--){
   var f=window.P308&&P308['_v'+v];
-  try{if(f&&f().main&&f().main.indexOf(c)>=0)return 'main'+v+'.json'}catch(e){}
+  try{if(f&&f().main&&f().main.indexOf(c)>=0)return v===333?'main390.json':'main'+v+'.json'}catch(e){}
  }
  return '';
 }
@@ -1047,13 +1047,13 @@ try{
 }catch(e){}
 try{if(window.P308)window.P308._v332=function(){return {main:MAIN332,mainLoad:M332LOAD,has:function(c){return !!m332Img(c)}}}}catch(e){}
 
-/* ===== v3.33 P1主圖最後59字（main333.json，P1做晒）。符號/箭咀/勾問號/孤立手/圖文不符優先，
+/* ===== v3.33 P1主圖最後59字（v174 起 main390.json，丫叉換圖；原 main333，P1做晒）。符號/箭咀/勾問號/孤立手/圖文不符優先，
    照例句情境圖，目標橙紅圈，裁切按真格線；CEIDX 1700+/E0900+ 唔撞之前批次，bundle 失敗 fallback 舊圖。 ===== */
 var MAIN333='丫奶娃子孩王袍住城堡巷房光彩斑晶朵林沙泡浪滴羽葉虹蜂蜜蝴蝶蟲貝閃陽雀雷鵝刷回掃洗游炒煮爬舞行起躺念堆杯顆故毛箏糖茶原道';
 var M333B=null,M333LOAD=0,M333KEY={};
 function m333Img(c,cls){var u=b326src(M333B,c);return u?'<img class="'+(cls||'ceimg')+'" src="'+u+'" alt="">':''}
 function m333Load(){if(M333LOAD)return;M333LOAD=1;
- try{fetch('main333.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+ try{fetch('main390.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
   .then(function(j){M333LOAD=2;if(j&&typeof j==='object')M333B=j;
    document.querySelectorAll('.m333[data-m333]').forEach(function(x){var h=m333Img(x.getAttribute('data-m333'),x.getAttribute('data-cls')||'ceimg');x.removeAttribute('data-m333');if(h)x.innerHTML=h})}).catch(function(){M333LOAD=2})}catch(e){M333LOAD=2}}
 try{
@@ -1689,8 +1689,4 @@ try{if(window.P308)window.P308._v362=function(){return {main:MAIN362,mainLoad:M3
    entry368→feat363→science369→img371→sports371→story371→rec371（rec 喺 story 後；
    unify 家長掣畫殼嗰陣查 ZZ371_REC，所以 rec 喺 unify 前）→unify371→back370（最後包 show）。
    任何一檔載唔到，其餘照行、舊功能 fallback，唔白頁。 */
-[['ENTRY368','entry368.js'],['STORY380_A','story380-a.js'],['STORY380_B','story380-b.js'],['FEAT363','feat363.js'],['SCI369','science369.js'],
- ['ZZ371_IMG','img371.js'],['ZZ371_SPORTS','sports371.js'],['DIVERSITY386','diversity386.js'],['ZZ371_STORY','story371.js'],
- ['WHY373','why373.js'],['ZZ371_REC','rec371.js'],['DICT374','dict374.js'],['RPG374','rpg374.js'],['ZZ371','unify371.js'],['BACK370','back370.js'],['IDIOMS385','idioms385.js'],['ZZ372','fix372.js'],['PRINT373','print373.js'],['LANG375','lang375.js'],['ENS686','ens686.js'],['FONT376','font376.js'],['VOICE376','voice376.js'],['ROUTES376','routes376.js'],['ART376','art376.js'],['ART377','art377.js'],['ART378','art378.js'],['ART379','art379.js'],['ART380C','art380c.js'],['ART381S','art381s.js'],['LANG377','lang377.js'],['SAFETY377','safety377.js'],['ART381T','art381t.js'],['LESSON382','lesson382.js'],['SONGS384','songs384.js']].forEach(function(m){
- try{if(!window[m[0]]){var _s371=document.createElement('script');_s371.src=m[1];_s371.async=false;document.body.appendChild(_s371)}}catch(e){}
-});
+/* v174：模組載入與重試已移至 index.html，令本檔失敗時仍可補載及關閉家長區。 */

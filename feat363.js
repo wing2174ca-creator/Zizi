@@ -71,7 +71,7 @@ var ST=[
      ['match',['圖字配對','圖字配對','Picture match']],
      ['quiz',['聽音揀字','聽音選字','Listen and choose']]]},
  {id:'park',x:82,y:62,n:['楓葉公園','楓葉公園','Maple Park'],
-  d:['楓葉紅晒喇！松鼠、野雁同你一齊玩，睇下四季有咩唔同。','楓葉都紅了！松鼠、野雁和你一起玩，看看四季有什麼不同。','The maples are red! Squirrels and geese are here — see how the seasons change.'],
+  d:['楓葉紅晒喇！松鼠同野雁都喺公園入面，我哋遠遠睇，睇下四季有咩唔同。','楓葉都紅了！松鼠和野雁也在公園裏，我們遠遠看，看看四季有什麼不同。','The maples are red! Squirrels and Canada geese are in the park too. We watch from far away and see how the seasons change.'],
   a:[['season',['四季','四季','The seasons']],
      ['wild',['動物安全','動物安全','Animal safety']],
      ['plant',['植物','植物','Plants']],
@@ -303,7 +303,7 @@ var U2={
 var MISSIONS={
  menu:{scene:'teahouse',n:5,
   name:['餐牌點餸','菜單點菜','Order from the Menu'],
-  d:['同嫲嫲飲茶！喺餐牌搵出嫲嫲想要嘅點心。','和奶奶喝茶！在菜單上找出奶奶想要的點心。','Dim sum with Grandma! Find what she would like on the menu.'],
+  d:['同嫲嫲飲茶！喺餐牌搵出嫲嫲想要嘅點心。','和奶奶喝茶！在菜單上找出奶奶想吃的東西。','Dim sum with Grandma! Find what she would like on the menu.'],
   items:[['f_hargow','蝦餃','shrimp dumplings'],['f_siumai','燒賣','siu mai'],
    ['f_tea','熱茶','hot tea'],['f_bao','小籠包','soup dumplings'],
    ['f_cheungfun','腸粉','rice noodle rolls'],['f_beefnoodle','牛肉麵','beef noodle soup'],
@@ -320,7 +320,7 @@ var MISSIONS={
   name:['圖書館搵書','圖書館找書','Find the Book'],
   d:['圖書館書架上面有好多書，幫手搵出嗰一本啦！','圖書館書架上有好多書，幫忙找出那一本吧！','So many books on the shelves — find the right one!'],
   items:[['b_tortoise','龜兔賽跑','The Tortoise and the Rabbit'],
-   ['b_buffalo','對牛彈琴','Music for a Buffalo'],
+   ['b_buffalo','對牛彈琴','Music for an Ox'],
    ['b_stump','守株待兔','Waiting by the Stump'],
    ['b_snake','畫蛇添足','The Snake with Feet'],
    ['b_cat','小貓去學校','Kitten Goes to School'],
@@ -1811,7 +1811,7 @@ function Ts(a){var z=cmn()?a[1]:a[0];return eb()===2?a[2]:(eb()===1?z+' / '+a[2]
 /* ---------- 1. 私隱政策（同 privacy.html 完全同一份文字） ---------- */
 var PP364=[
 {t:'我們收集什麼資料',te:'What information we collect',b:'我們不收集任何個人資料。App 不會要求你提供姓名、電郵、電話或任何其他可以識別你或你孩子的資料。',be:'We do not collect any personal information. The app does not ask for your name, email address, phone number, or any other information that could identify you or your child.'},
-{t:'資料儲存喺邊度',te:'Where your data is stored',b:'所有學習進度、小朋友檔案（最多 6 個）及設定，只儲存在你部裝置的 localStorage 裡面；家長錄音儲存在裝置的 IndexedDB 裡面。家長密碼（PIN）只會以加鹽雜湊形式儲存在裝置，唔會儲存密碼本身，亦唔會包含喺備份檔。資料不會上傳到任何伺服器，也不會傳送給我們或其他人。',be:'All learning progress, child profiles (up to 6), and settings are stored only in your device\'s localStorage; parent voice recordings are stored in the device\'s IndexedDB. The parent PIN is stored on the device only as a salted hash — the PIN itself is never stored, and it is never included in a backup file. Data is never uploaded to any server, and is never sent to us or anyone else.'},
+{t:'資料儲存在哪裏',te:'Where your data is stored',b:'所有學習進度、小朋友檔案（最多 6 個）及設定，只儲存在你部裝置的 localStorage 裡面；家長錄音儲存在裝置的 IndexedDB 裡面。家長密碼（PIN）只會以加鹽雜湊形式儲存在裝置，唔會儲存密碼本身，亦唔會包含喺備份檔。資料不會上傳到任何伺服器，也不會傳送給我們或其他人。',be:'All learning progress, child profiles (up to 6), and settings are stored only in your device\'s localStorage; parent voice recordings are stored in the device\'s IndexedDB. The parent PIN is stored on the device only as a salted hash — the PIN itself is never stored, and it is never included in a backup file. Data is never uploaded to any server, and is never sent to us or anyone else.'},
 {t:'廣告、追蹤與分析',te:'Advertising, tracking and analytics',b:'App 內沒有廣告，沒有追蹤功能，也沒有使用任何分析工具（例如 Google Analytics）。我們不會追蹤你或你孩子如何使用 App。',be:'The app contains no advertising, no tracking, and no analytics tools (such as Google Analytics). We do not track how you or your child use the app.'},
 {t:'帳戶與購買',te:'Accounts and purchases',b:'App 不需要開設帳戶或登入。目前版本亦沒有任何內購項目。',be:'The app does not require an account or sign-in. The current version has no in-app purchases.'},
 {t:'語音功能',te:'Voice features',b:'發音功能使用你部裝置本身的文字轉語音（TTS）功能。家長亦可以選擇喺家長區錄低自己讀單字同四字成語故事嘅聲音，等小朋友㩒朗讀或者「聽屋企人讀」嗰陣聽返家長把聲；錄音只會儲存在你部裝置入面（IndexedDB），App 唔會上傳到任何伺服器，亦唔會傳送俾我哋或任何人，家長可以隨時喺家長區刪除錄音。家長匯出嘅備份檔可以包含錄音同學習進度；備份檔由家長自己保管同傳送，App 唔會上傳個檔，收到個檔嘅人可以聽到錄音、睇到進度，所以請小心保管。',be:'The pronunciation feature uses your device\'s own text-to-speech (TTS) function. Parents may also choose to record their own voice reading single characters and four-character idiom stories in the Parent Zone, so their child hears the parent\'s voice when tapping read-aloud or "Hear my family read it". Recordings are stored only on your device (in IndexedDB); the app never uploads them to any server and never sends them to us or anyone else, and parents can delete recordings at any time in the Parent Zone. A backup file exported by a parent can include the recordings and learning progress; the parent keeps and transfers that file themselves, the app does not upload it, and anyone who receives it can hear the recordings and see the progress, so please keep it safe.'},
@@ -1826,8 +1826,8 @@ function policyHtml(){
  function L(zh,en){return e===2?en:(e===1?zh+' / '+en:zh)}
  function P(zh,en){return e===2?en:(e===1?zh+'<br><span class="sub">'+en+'</span>':zh)}
  var h='<h4>'+L('字字有故事 — 私隱政策','字字有故事 Zi Zi Story — Privacy Policy')+'</h4>';
- h+='<p class="sub">'+P('生效日期：2026 年 12 月 15 日','Effective Date: 15 December 2026')+'</p>';
- h+='<p class="sub">'+P('本政策適用於由 YukiStore 開發及發布的「字字有故事」App。','This policy applies to the 字字有故事 (Zi Zi Story) app, developed and published by YukiStore.')+'</p>';
+ h+='<p class="sub">'+P('生效日期：2026 年 12 月 17 日','Effective Date: 17 December 2026')+'</p>';
+ h+='<p class="sub">'+P('本政策適用於《字字有故事》應用程式。','This policy applies to the Zi Zi Story app.')+'</p>';
  PP364.forEach(function(s){h+='<h4>'+L(s.t,s.te)+'</h4><p>'+P(s.b,s.be)+'</p>'});
  return h;
 }
@@ -1999,25 +1999,36 @@ function pinSet(pin){
  try{var u=new Uint8Array(16);crypto.getRandomValues(u);b=Array.prototype.slice.call(u)}catch(e){}
  if(!b.length)for(var i=0;i<16;i++)b.push(Math.floor(Math.random()*256));
  var salt=b.map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
- try{localStorage.setItem(PINKEY,JSON.stringify({v:1,s:salt,h:pinHash(salt,pin)}))}catch(e){}
+ return ZZSET(PINKEY,JSON.stringify({v:1,s:salt,h:pinHash(salt,pin)}));
 }
 function pinCheck(pin){var r=pinRec();return !!r&&pinHash(r.s,pin)===r.h}
 function fails(){try{return parseInt(localStorage.getItem('v2plock_fails')||'0',10)||0}catch(e){return 0}}
-function setFails(n){try{localStorage.setItem('v2plock_fails',''+n)}catch(e){}}
+function setFails(n){return ZZSET('v2plock_fails',''+n)}
 function until(){try{return parseInt(localStorage.getItem('v2plock_until')||'0',10)||0}catch(e){return 0}}
-function clearLock(){setFails(0);try{localStorage.removeItem('v2plock_until')}catch(e){}}
+/* 鎖定級別：每滿 3 次失敗依 10 分鐘／1 小時／24 小時遞增；鎖定期結束只移除到期時間，
+   級別保留，成功輸入正確密碼（或完成重設並確認新密碼）才清除。這是家長門檻，
+   不是身分驗證：裝置時間可被更改，年長兒童或計算機仍可能通過。 */
+function lockLevel(){try{return Math.max(0,parseInt(localStorage.getItem('v2plock_level')||'0',10)||0)}catch(e){return 0}}
+function clearLock(){setFails(0);try{localStorage.removeItem('v2plock_until');localStorage.removeItem('v2plock_level')}catch(e){}}
 
 var U={
  back:['← 返回','← 返回','← Back'],
  title:['家長驗證','家長驗證','Parent check'],
  setupT:['設定家長密碼','設定家長密碼','Set a parent PIN'],
- setup:['家長鎖更新咗：唔再用計數選擇題，改用家長自己設定嘅 4 位數字密碼。請家長設定一個小朋友估唔到嘅密碼，之後每次入家長頁都要打。','家長鎖更新了：不再用算術選擇題，改用家長自己設定的 4 位數字密碼。請家長設定一個小朋友猜不到的密碼，之後每次進家長頁都要輸入。','The parent lock has changed: instead of a maths question, it now uses a 4-digit PIN set by the parent. Please choose a PIN your child will not guess — you will enter it each time you open the parent page.'],
+ setup:['請家長設定一個小朋友估唔到嘅 4 位數字密碼，之後每次入家長頁都要打。請記住密碼。','請家長設定一個小朋友猜不到的 4 位數字密碼，之後每次進入家長頁都要輸入。請記住密碼。','Please choose a 4-digit PIN your child will not guess. You will enter it each time you open the parent area. Please remember it.'],
  again:['請再打一次新密碼，確認冇打錯。','請再輸入一次新密碼，確認沒有打錯。','Please enter the new PIN again to confirm it.'],
  enter:['請家長打 4 位數字密碼。','請家長輸入 4 位數字密碼。','Parents: please enter your 4-digit PIN.'],
  mismatch:['兩次密碼唔同，請由頭設定過。','兩次密碼不同，請重新設定。','The two PINs did not match. Please start again.'],
  wrong:['密碼唔啱。','密碼不對。','That PIN is not right.'],
  forgot:['忘記密碼？','忘記密碼？','Forgot the PIN?'],
- math:['請家長計一計，答啱就可以重新設定密碼。用下面嘅數字鍵打答案，冇選擇題。','請家長算一算，答對就可以重新設定密碼。用下面的數字鍵輸入答案，沒有選擇題。','Parents: work this out to set a new PIN. Type the answer on the number pad below — there are no choices.'],
+ math:['請家長答兩條問題，兩條都答啱先可以重新設定密碼。用下面嘅數字鍵打答案，冇選擇題。答錯任何一條都要由頭開始。','請家長回答兩道問題，兩道都答對才可以重新設定密碼。用下面的數字鍵輸入答案，沒有選擇題。答錯任何一道都要重新開始。','Parents: answer two questions. Both must be right before you can set a new PIN. Type each answer on the number pad below — there are no choices. A wrong answer starts again.'],
+ hold:['重設密碼之前，請家長按住下面個掣 3 秒。放手就會取消。','重設密碼之前，請家長按住下面的按鈕 3 秒。放手就會取消。','Before resetting the PIN, please press and hold the button below for 3 seconds. Letting go cancels.'],
+ holdBtn:['按住 3 秒','按住 3 秒','Press and hold for 3 seconds'],
+ holdAlt:['輔助操作：按一次開始 3 秒倒數','輔助操作：按一次開始 3 秒倒數','Accessibility: tap once to start a 3-second countdown'],
+ holdCancel:['取消倒數','取消倒數','Cancel countdown'],
+ holdAgain:['未按夠 3 秒，請再試一次。','未按滿 3 秒，請再試一次。','That was less than 3 seconds. Please try again.'],
+ q1:['第 1 題（共 2 題）','第 1 題（共 2 題）','Question 1 of 2'],
+ q2:['第 2 題（共 2 題）','第 2 題（共 2 題）','Question 2 of 2'],
  mathWrong:['答案唔啱，再試一條新題目。','答案不對，再試一題新的。','That answer is not right. Here is a new question.'],
  confirm:['確定','確定','OK'],
  del:['刪除','刪除','Delete'],
@@ -2025,7 +2036,8 @@ var U={
  locked:['家長頁已暫時鎖定：答錯太多次。其他功能唔受影響，可以照常使用。','家長頁已暫時鎖定：答錯太多次。其他功能不受影響，可以照常使用。','The parent area is temporarily locked after too many wrong answers. The rest of the app still works as usual.'],
  reset:['答啱喇。請設定一個新嘅 4 位數字密碼。','答對了。請設定一個新的 4 位數字密碼。','Correct. Please set a new 4-digit PIN.']
 };
-var S={mode:'enter',buf:'',first:'',msg:'',a:0,b:0};
+var S={mode:'enter',buf:'',first:'',msg:'',a:0,b:0,c:0,q:1,d:[0,0,0,0],sub:0};
+var _hold=null;
 var _parentOk=false;
 function page(h){
  var z=el('v2zone');if(!z)return;
@@ -2048,17 +2060,40 @@ function dots(){
 function render(){
  var now=Date.now(),un=until();
  if(un>now){
-  var mins=Math.ceil((un-now)/60000);
-  var wait=eb()===2?('Please try again in '+mins+' minute'+(mins===1?'':'s')+'.')
-   :(cmn()?('請等 '+mins+' 分鐘後再試。'):('請等 '+mins+' 分鐘後再試。'));
-  if(eb()===1)wait+='<span class="sub" style="display:block">Please try again in '+mins+' minute'+(mins===1?'':'s')+'.</span>';
+  var mins=Math.ceil((un-now)/60000),hrs=Math.floor(mins/60),rm=mins%60;
+  var en=hrs?('Please try again in '+hrs+' hour'+(hrs===1?'':'s')+(rm?' '+rm+' minute'+(rm===1?'':'s'):'')+'.')
+   :('Please try again in '+mins+' minute'+(mins===1?'':'s')+'.');
+  var zhW=hrs?('請等 '+hrs+' 小時'+(rm?' '+rm+' 分鐘':'')+'後再試。'):('請等 '+mins+' 分鐘後再試。');
+  var wait=eb()===2?en:zhW;
+  if(eb()===1)wait+='<span class="sub" style="display:block">'+en+'</span>';
   page('<div class="big" id="a364page"><p style="font-size:40px">🔒</p><p>'+T(U.locked)+'</p><p>'+wait+'</p></div>');
   return;
  }
- if(un)clearLock();
+ if(un){try{localStorage.removeItem('v2plock_until')}catch(e){}} /* 級別保留，唔重置風險計數 */
  var head='',body='';
- if(S.mode==='math'){
-  head='<p>'+T(U.math)+'</p><p style="font-size:38px;font-weight:800;text-align:center">'+S.a+' × '+S.b+' = <span id="a364ans">'+esc(S.buf||'？')+'</span></p>';
+ if(S.mode==='hold'){
+  head='<p>'+T(U.hold)+'</p>';
+  body='<div style="text-align:center;margin:18px 0">'
+   +'<button class="btn g" id="a364hold" style="font-size:20px;font-weight:800;min-height:72px;min-width:240px;touch-action:none;user-select:none;-webkit-user-select:none"'
+   +' onpointerdown="AUD364.holdStart(event)" onpointerup="AUD364.holdCancel()" onpointerleave="AUD364.holdCancel()" onpointercancel="AUD364.holdCancel()"'
+   +' onkeydown="AUD364.holdKey(event,true)" onkeyup="AUD364.holdKey(event,false)">'+esc(Ts(U.holdBtn))+'</button>'
+   +'<div role="progressbar" aria-label="'+esc(Ts(U.holdBtn))+'" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="a364holdbar"'
+   +' style="height:16px;max-width:300px;margin:14px auto;border:2px solid var(--acc);border-radius:10px;overflow:hidden">'
+   +'<div id="a364holdfill" style="height:100%;width:0%;background:var(--acc)"></div></div>'
+   +'<p class="sub" id="a364holdtxt" aria-live="polite">0.0 / 3.0</p>'
+   +'<p><button class="btn l" id="a364holdalt" onclick="AUD364.holdAlt()">'+esc(Ts(_hold&&_hold.alt?U.holdCancel:U.holdAlt))+'</button></p></div>';
+ }else if(S.mode==='math'){
+  var qh='';
+  if(S.q===1)qh='<p style="font-size:36px;font-weight:800;text-align:center">'+S.a+' × '+S.b+' + '+S.c+' = <span id="a364ans">'+esc(S.buf||'？')+'</span></p>';
+  else{
+   var d=S.d;
+   var qt=[('一個四位數，千位係 '+d[0]+'、百位係 '+d[1]+'、十位係 '+d[2]+'、個位係 '+d[3]+'。呢個數減 '+S.sub+'，答案係幾多？'),
+    ('一個四位數，千位是 '+d[0]+'、百位是 '+d[1]+'、十位是 '+d[2]+'、個位是 '+d[3]+'。這個數減 '+S.sub+'，答案是多少？'),
+    ('A four-digit number has '+d[0]+' thousands, '+d[1]+' hundreds, '+d[2]+' tens and '+d[3]+' ones. What is that number minus '+S.sub+'?')];
+   qh='<p style="font-size:21px;font-weight:700;text-align:center;line-height:1.6">'+T(qt)+'</p>'
+    +'<p style="font-size:36px;font-weight:800;text-align:center">= <span id="a364ans">'+esc(S.buf||'？')+'</span></p>';
+  }
+  head='<p>'+T(U.math)+'</p><p class="sub" style="text-align:center;font-weight:800">'+T(S.q===1?U.q1:U.q2)+'</p>'+qh;
   body=keypad(true);
  }else{
   var txt=S.mode==='setup'?U.setup:(S.mode==='reset'?U.reset:(S.mode==='confirm'?U.again:U.enter));
@@ -2072,7 +2107,11 @@ function render(){
 }
 function badTry(msg,next){
  var f=fails()+1;
- if(f>=3){try{localStorage.setItem('v2plock_until',''+(Date.now()+10*60*1000))}catch(e){}setFails(0);S.buf='';render();return}
+ if(f>=3){
+  var lv=lockLevel(),dur=[10*60*1000,60*60*1000,24*60*60*1000][Math.min(lv,2)];
+  ZZSET('v2plock_level',''+(lv+1));ZZSET('v2plock_until',''+(Date.now()+dur));
+  setFails(0);S.buf='';S.msg='';render();return;
+ }
  setFails(f);S.buf='';S.msg=msg;if(next)next();render();
 }
 function enterParent(){
@@ -2081,30 +2120,84 @@ function enterParent(){
  try{if(typeof drawP==='function')drawP()}catch(e){}
 }
 function newMath(){
- S.a=13+Math.floor(Math.random()*67);if(S.a%10===0)S.a+=3;
- S.b=3+Math.floor(Math.random()*7);
+ /* 兩題不同題型，答案只在記憶體計算，不寫入儲存或日誌 */
+ S.q=1;
+ S.a=14+Math.floor(Math.random()*76);if(S.a%10===0)S.a+=3;
+ S.b=6+Math.floor(Math.random()*4);
+ S.c=17+Math.floor(Math.random()*73);
+ S.d=[2+Math.floor(Math.random()*8),Math.floor(Math.random()*10),
+      Math.floor(Math.random()*10),Math.floor(Math.random()*10)];
+ S.sub=128+Math.floor(Math.random()*749);
+}
+function mathAns(){
+ return S.q===1?S.a*S.b+S.c:(S.d[0]*1000+S.d[1]*100+S.d[2]*10+S.d[3]-S.sub);
+}
+function holdStop(){
+ if(_hold&&_hold.iv)clearInterval(_hold.iv);
+ _hold=null;
+}
+function holdBegin(alt){
+ if(_hold||S.mode!=='hold'||until()>Date.now())return;
+ _hold={t0:Date.now(),alt:!!alt,iv:null};
+ _hold.iv=setInterval(function(){
+  if(!_hold)return;
+  if(document.hidden||S.mode!=='hold'||!el('a364hold')){holdStop();return}
+  var s=(Date.now()-_hold.t0)/1000;
+  var fill=el('a364holdfill'),bar=el('a364holdbar'),txt=el('a364holdtxt');
+  if(fill)fill.style.width=Math.min(100,s/3*100)+'%';
+  if(bar)bar.setAttribute('aria-valuenow',''+Math.min(3,Math.round(s*10)/10));
+  if(txt)txt.textContent=Math.min(3,s).toFixed(1)+' / 3.0';
+  if(s>=3){
+   holdStop();
+   if(S.mode!=='hold'||until()>Date.now()){render();return}
+   S.mode='math';S.buf='';S.msg='';newMath();render();
+  }
+ },50);
+ if(alt)render();
 }
 var AUD364={
  gate:function(){
   _parentOk=false;try{window.PGOK=false}catch(e){}
-  S={mode:pinRec()?'enter':'setup',buf:'',first:'',msg:'',a:0,b:0};
+  holdStop();
+  S={mode:pinRec()?'enter':'setup',buf:'',first:'',msg:'',a:0,b:0,c:0,q:1,d:[0,0,0,0],sub:0};
   render();
  },
  forgot:function(){
   if(until()>Date.now()){render();return}
-  S.mode='math';S.buf='';S.msg='';newMath();render();
+  if(!pinRec()){AUD364.gate();return}
+  holdStop();S.mode='hold';S.buf='';S.msg='';render();
+ },
+ holdStart:function(e){if(e&&e.preventDefault)e.preventDefault();holdBegin(false)},
+ holdCancel:function(){
+  if(!_hold||_hold.alt)return;
+  holdStop();S.msg=U.holdAgain;render();
+ },
+ holdAlt:function(){
+  if(_hold&&_hold.alt){holdStop();S.msg=U.holdAgain;render();return}
+  if(_hold)return;
+  S.msg='';holdBegin(true);
+ },
+ holdKey:function(e,down){
+  if(!e||(e.key!=='Enter'&&e.key!==' '))return;
+  e.preventDefault();
+  if(down){if(!e.repeat)holdBegin(false)}
+  else AUD364.holdCancel();
  },
  key:function(k){
   if(until()>Date.now()){render();return}
+  if(S.mode==='hold')return;
   if(k==='del'){S.buf=S.buf.slice(0,-1);render();return}
   if(S.mode==='math'){
    if(k==='ok'){
     if(!S.buf)return;
-    if(parseInt(S.buf,10)===S.a*S.b){clearLock();S.mode='reset';S.buf='';S.first='';S.msg='';render()}
+    if(parseInt(S.buf,10)===mathAns()){
+     if(S.q===1){S.q=2;S.buf='';S.msg='';render()}
+     else{S.mode='reset';S.buf='';S.first='';S.msg='';render()} /* 級別待新密碼確認後先清 */
+    }
     else badTry(U.mathWrong,newMath);
     return;
    }
-   if(/^[0-9]$/.test(k)&&S.buf.length<4){S.buf+=k;render()}
+   if(/^[0-9]$/.test(k)&&S.buf.length<5){S.buf+=k;render()}
    return;
   }
   if(!/^[0-9]$/.test(k)||S.buf.length>=4)return;
@@ -2113,7 +2206,7 @@ var AUD364={
   var pin=S.buf;
   if(S.mode==='setup'||S.mode==='reset'){S.first=pin;S.buf='';S.mode='confirm';S.msg='';render();return}
   if(S.mode==='confirm'){
-   if(pin===S.first){pinSet(pin);S.buf='';S.first='';enterParent()}
+   if(pin===S.first){if(!pinSet(pin)){ZZSAVEWARN(false);S.msg=U.mismatch;S.buf='';render();return}S.buf='';S.first='';enterParent()}
    else{S.mode=pinRec()?'reset':'setup';S.buf='';S.first='';S.msg=U.mismatch;render()}
    return;
   }
@@ -2121,8 +2214,9 @@ var AUD364={
   else badTry(U.wrong);
  },
  _test:{PP:PP364,SW:SW364,HOOK:HOOK364,U:U,sha256:sha256,state:function(){return S},
-  hasPin:function(){return !!pinRec()},policyHtml:policyHtml}
+  hasPin:function(){return !!pinRec()},policyHtml:policyHtml,lockLevel:lockLevel,fails:fails,until:until}
 };
+AUD364._ok=function(){return _parentOk};
 window.AUD364=AUD364;
 /* 單一入口：gate() 全部家長路徑（主頁家長掣／揀小朋友頁／語音提示）都經呢度；
    show('parent') 未過 PIN 一律彈返 PIN 頁，離開家長頁即刻失效（每次入都要打）。 */
@@ -2132,6 +2226,7 @@ try{
   var _w364=function(id){
    if(id==='parent'&&!_parentOk){AUD364.gate();return}
    if(id!=='parent')_parentOk=false;
+   if(id!=='v2zone')holdStop();
    return _show364.apply(this,arguments);
   };
   _w364._a364=true;window.show=_w364;

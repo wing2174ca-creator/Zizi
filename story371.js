@@ -117,7 +117,7 @@ var IDIOM_CARDS={
 "塞翁失馬":[["老人家唔見咗馬，點解仲咁平靜？","老人家不見了馬，為甚麼仍這樣平靜？","Why did the old man stay calm after losing his horse?"],["你有冇試過壞事後來變成好事？","你有沒有遇過壞事後來變成好事？","Has something disappointing ever turned out well for you?"]],
 "未雨綢繆":[["小鳥點解唔等落雨先補巢？","小鳥為甚麼不等下雨才補巢？","Why did the bird not wait for the rain before fixing its nest?"],["返學前一晚，你可以先準備啲咩？","上學前一晚，你可以先準備甚麼？","What can you prepare the night before school?"]],
 "杯弓蛇影":[["杯入面真正有冇蛇？","杯裏真正有沒有蛇？","Was there really a snake in the cup?"],["見到奇怪嘅影，可以點樣查清楚？","看見奇怪的影子，可以怎樣查清楚？","How can you check a strange shadow safely?"]],
-"望梅止渴":[["士兵點解突然有力繼續行？","士兵為甚麼突然有力繼續走？","Why could the soldiers keep walking?"],["想像幫唔幫到你捱過辛苦嘅時候？","想像能不能幫助你捱過辛苦的時候？","Can imagining something nice help you through a hard moment?"]],
+"望梅止渴":[["士兵點解突然有力繼續行？","士兵為甚麼突然有力繼續走？","Why could the soldiers keep walking?"],["想像幫唔幫到你捱過辛苦嘅時候？","想像能不能幫助你度過辛苦的時候？","Can imagining something nice help you through a hard moment?"]],
 "杞人憂天":[["嗰個人擔心緊咩？","那個人正在擔心甚麼？","What was the man worried about?"],["好擔心嗰陣，可以搵邊個傾？","很擔心的時候，可以找誰談？","Who can you talk to when you feel very worried?"]],
 "朝三暮四":[["三加四同四加三，邊個多啲？","三加四和四加三，哪一個較多？","Which is more, three plus four or four plus three?"],["成日改主意，會令朋友點樣？","常常改變主意，會令朋友怎樣？","How might friends feel if someone keeps changing plans?"]],
 "濫竽充數":[["南郭先生點解要離開樂隊？","南郭先生為甚麼要離開樂隊？","Why did Mr Nanguo leave the orchestra?"],["唔識做一件事嗰陣，點做先好？","不會做一件事的時候，怎樣做才好？","What can you do when you have not learned something yet?"]],
@@ -165,15 +165,15 @@ var IDIOM_CARDS={
 
 /* ---------- 生活提示：點解小百科 18 篇（鍵＝science369 id，每篇 1 句） ---------- */
 var SCI_TIPS={
-"snowwhite":["下次落雪，拎塊深色布接住雪花，近近哋睇吓冰晶嘅形狀。","下次下雪，拿一塊深色布接住雪花，近近地看冰晶的形狀。","Next time it snows, catch snowflakes on dark cloth and look closely at the crystals."],
-"snowfall":["出門前睇吓溫度：凍過零度好多，先有機會見到雪花落到地。","出門前看看溫度：比零度冷很多，才有機會看到雪花落到地。","Check the temperature before going out — well below zero gives snowflakes a chance to reach the ground."],
+"snowwhite":["下次落雪，拎塊深色布接住雪花，近近哋睇吓冰晶嘅形狀。","下次下雪，拿一塊深色布接住雪花，近距離看冰晶的形狀。","Next time it snows, catch snowflakes on dark cloth and look closely at the crystals."],
+"snowfall":["落雪嗰陣，空氣通常接近零度或者凍過零度。出門前可以睇吓溫度。","下雪時，空氣通常接近零度或比零度冷。出門前可以看看溫度。","When it snows, the air is usually near zero or colder. You can check the temperature before going out."],
 "rain":["落雨出街著雨靴、撐雨傘，返到屋企記得抹乾對腳。","下雨出門穿雨靴、撐雨傘，回到家記得擦乾腳。","Wear boots and take an umbrella in the rain, and dry your feet when you get home."],
 "frost":["霜朝早嘅草地滑潺潺，行路慢慢行，唔好跑。","有霜的早上草地很滑，走路慢慢走，不要跑。","Frosty grass is slippery in the morning — walk slowly, don't run."],
-"ice":["湖面嘅冰唔好自己行上去，要跟住大人、去有人睇住嘅地方。","湖面的冰不要自己走上去，要跟著大人、去有人看管的地方。","Never walk on lake ice alone — stay with a grown-up where it is watched and safe."],
+"ice":["湖面嘅冰唔好自己行上去，要跟住大人、去大人確認開放、有人檢查過冰面嘅地方。","湖面的冰不要自己走上去，要跟著大人、只去大人確認開放、有人檢查過冰面的地方。","Never walk on lake ice alone — stay with a grown-up only where a grown-up has confirmed it is open and the ice has been checked."],
 "thunder":["聽到雷聲就入室內，唔好企喺大樹下面。","聽到雷聲就進室內，不要站在大樹下面。","When thunder roars, go indoors — never stand under a tall tree."],
 "typhoon":["打風嗰陣留喺屋入面，閂好窗，唔好去海邊睇浪。","颱風來的時候留在屋裡，關好窗，不要去海邊看浪。","In a big storm, stay inside, close the windows, and keep away from the shore."],
 "tornado":["天氣警告叫我哋留喺室內嗰陣，跟住大人去冇窗嘅房。","天氣警告叫我們留在室內的時候，跟著大人去沒有窗的房間。","When a weather warning says stay inside, go with a grown-up to a room without windows."],
-"sunrise":["朝早望吓太陽喺邊邊升起，傍晚再睇吓佢喺邊邊落。","早上看看太陽在哪邊升起，傍晚再看它在哪邊落下。","Watch where the sun rises in the morning, then where it sets in the evening."],
+"sunrise":["朝早睇吓天空顏色同影子點變，傍晚再睇。唔好直望太陽。","早上看看天空的顏色和影子怎樣變，傍晚再看。不要直望太陽，看天空的顏色和影子便可以。","Look at the colours of the sky and the shadows in the morning and evening. Do not look straight at the sun."],
 "rainbow":["雨停出太陽嗰陣，背住太陽望，較易見到彩虹。","雨停出太陽的時候，背著太陽看，比較容易見到彩虹。","When rain stops and sun comes out, look with your back to the sun for a rainbow."],
 "clouds":["瞓喺草地睇雲，講吓每舊雲似啲咩。","躺在草地看雲，說說每朵雲像什麼。","Lie on the grass and say what each cloud looks like."],
 "fog":["起霧嗰陣行路要拖實大人，過馬路更加要睇清楚。","起霧的時候走路要牽緊大人，過馬路更加要看清楚。","In fog, hold a grown-up's hand and look extra carefully before crossing."],
@@ -181,7 +181,7 @@ var SCI_TIPS={
 "seasons":["影低同一棵樹四季嘅樣，比較吓有咩唔同。","拍下同一棵樹四季的樣子，比較一下有什麼不同。","Photograph the same tree in all four seasons and compare."],
 "moon":["連續幾晚畫低月亮嘅形狀，睇吓佢點變。","連續幾晚畫下月亮的形狀，看看它怎樣變。","Draw the moon for several nights and watch how it changes."],
 "shadow":["朝早同中午各度一次自己個影有幾長。","早上和中午各量一次自己的影子有多長。","Measure your shadow in the morning and again at noon."],
-"maple":["秋天執幾塊唔同顏色嘅楓葉，夾喺書入面留念。","秋天撿幾塊不同顏色的楓葉，夾在書裡留念。","In autumn, press a few different-coloured maple leaves in a book."],
+"maple":["秋天執幾塊唔同顏色嘅楓葉，夾喺書入面留念。","秋天撿幾片不同顏色的楓葉，夾在書裡留念。","In autumn, press a few different-coloured maple leaves in a book."],
 "aurora":["想睇極光要天清夠黑，同大人著暖啲、去少燈嘅地方等。","想看極光要天清夠黑，和大人穿暖一點、去少燈的地方等。","For northern lights you need a clear dark sky — dress warmly and wait with a grown-up away from lights."]
 };
 

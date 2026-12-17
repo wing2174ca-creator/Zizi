@@ -100,7 +100,7 @@ function Ts(a){var z=cmn()?a[1]:a[0],e=eb();return e===2?a[2]:(e===1?z+' · '+a[
 
 /* ---------- 索引（localStorage，全裝置共用；格式同 hzrec 一樣 {m,d,s,u}） ---------- */
 function idx(){try{var o=JSON.parse(localStorage.getItem(IDXKEY)||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}}catch(e){return {}}}
-function idxSave(o){localStorage.setItem(IDXKEY,JSON.stringify(o))} /* 直寫要 throw，唔靜靜唔見 */
+function idxSave(o){if(!ZZSET(IDXKEY,JSON.stringify(o)))throw new Error('idx')} /* 讀回失敗要 throw，唔靜靜唔見 */
 function hasRec(idiom){return !!idx()[idiom]}
 function charCount(){try{return ROOT.V271&&V271._idx?Object.keys(V271._idx()).length:0}catch(e){return 0}}
 function counts(){var i=Object.keys(idx()).length,c=charCount();return {idiom:i,idiomTotal:data().length,char:c,total:i+c}}
@@ -217,7 +217,7 @@ function pickMime(){
 function stopTracks(M){if(M&&M.stream){try{M.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}M.stream=null}}
 function clearTimers(M){if(!M)return;if(M.timer){clearTimeout(M.timer);M.timer=null}if(M.tick){clearInterval(M.tick);M.tick=null}}
 function active(){var M=mr();return M&&(M.state==='recording'||M.state==='preview')?M.state:''}
-function discardRec(){
+function discardRec(){ZZREC.cancel();
  var M=mr();if(!M)return;
  clearTimers(M);
  if(M.state==='recording'){M.state='idle';if(M.mr){try{M.mr.stop()}catch(e){}}stopTracks(M)}
@@ -234,8 +234,10 @@ function recStart(){
  var M=mr(),it=data()[S.sel];
  if(!M||!it)return;
  if(!micOK()){S.warn='nosupport';renderParent();return}
- S.msg='';stopPlayback();stopOtherVoice();
+ S.msg='';stopPlayback();stopOtherVoice();var _seq=ZZREC.begin(),_sel=S.sel,_idiom=it.idiom;
+ function _still(){var pg=el('v271page');return ZZREC.valid(_seq)&&S.mode==='idiom'&&S.sel===_sel&&!!(data()[_sel]&&data()[_sel].idiom===_idiom)&&!!(pg&&pg.classList.contains('on')&&el('zz371panel'))}
  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  if(!_still()){try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}return}ZZREC.done(_seq);
   M.stream=stream;M.chunks=[];
   var mt=pickMime(),opts={audioBitsPerSecond:32000};
   if(mt)opts.mimeType=mt;
@@ -252,6 +254,7 @@ function recStart(){
   M.tick=setInterval(function(){var e=el('v271rectime');
    if(e){var s=Math.floor((Date.now()-M.t0)/1000);e.textContent=Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}},250);
  }).catch(function(err){
+  if(!_still())return;ZZREC.done(_seq);
   var n=(err&&err.name)||'';
   S.warn=(n==='NotAllowedError'||n==='SecurityError')?'denied':'error';
   renderParent();
@@ -270,9 +273,15 @@ function onRecStop(){
 }
 function prevPlay(){var M=mr();if(M&&M.blob)playBlob(M.blob,{kind:'preview'})}
 function saveBlob(idiom,blob,mime,dur){
- return dbPut(keyFor(idiom),{blob:blob,mime:mime||'',dur:dur||0,updatedAt:Date.now()}).then(function(){
-  var o=idx();o[idiom]={m:mime||'',d:Math.round((dur||0)*10)/10,s:blob.size,u:Date.now()};idxSave(o);
-  persist();
+ var k=keyFor(idiom);
+ return dbGet(k).then(function(old){
+  return dbPut(k,{blob:blob,mime:mime||'',dur:dur||0,updatedAt:Date.now()}).then(function(){
+   var o=idx();o[idiom]={m:mime||'',d:Math.round((dur||0)*10)/10,s:blob.size,u:Date.now()};
+   try{idxSave(o)}catch(e){
+    return (old===undefined||old===null?dbDel(k):dbPut(k,old)).then(function(){throw e},function(){throw e});
+   }
+   persist();
+  });
  });
 }
 function recSave(){
@@ -317,11 +326,18 @@ function del(idiom,btn){
   return;
  }
  stopPlayback();
- dbDel(keyFor(idiom)).catch(function(){}).then(function(){
-  var o=idx();delete o[idiom];
-  try{idxSave(o)}catch(e){}
-  S.msg=Ts(U.deleted);renderParent();
- });
+ var k=keyFor(idiom);
+ dbGet(k).then(function(old){
+  return dbDel(k).then(function(){
+   var o=idx();delete o[idiom];
+   try{idxSave(o)}catch(e){
+    return (old===undefined||old===null?dbDel(k):dbPut(k,old))
+     .then(function(){S.msg='⚠️ '+Ts(U.saveFail);renderParent()},
+           function(){S.msg='⚠️ '+Ts(U.saveFail);renderParent()});
+   }
+   S.msg=Ts(U.deleted);renderParent();
+  });
+ }).catch(function(){S.msg='⚠️ '+Ts(U.saveFail);renderParent()});
 }
 
 /* ---------- 備份（v2.92c 同一安全規格；上限共用 RECLIM293） ----------
@@ -568,7 +584,7 @@ function renderParent(){
 function openIdiom(){
  if(!parentUnlocked())return false;          /* 唔繞 PIN：家長區未解鎖就唔開 */
  if(S.mode!=='idiom'&&active()&&!confirmLeave())return false;
- stopPlayback();S.mode='idiom';S.msg='';
+ ZZREC.cancel();stopPlayback();S.mode='idiom';S.msg='';
  var pg=el('v271page');if(!pg)return false;
  pg.innerHTML='<div class="v271wrap">'+parentHtml()+'</div>';
  pg.classList.add('on');
@@ -578,7 +594,7 @@ function openIdiom(){
 function openChar(){
  if(!parentUnlocked())return false;
  if(S.mode!=='char'&&active()&&!confirmLeave())return false;
- stopPlayback();S.mode='char';
+ ZZREC.cancel();stopPlayback();S.mode='char';
  if(ROOT.V271&&V271.open)V271.open();         /* 字卡頁原版；分頁掣由 observer 補返 */
  injectTabs();
  return true;
@@ -590,6 +606,7 @@ function injectTabs(){
  if(bar)bar.insertAdjacentHTML('afterend',tabsHtml('char'));
 }
 function closeParent(){
+ ZZREC.cancel();
  if(active()&&!confirmLeave())return;
  stopPlayback();S.mode='char';
  if(ROOT.V271&&V271.close)V271.close();       /* 關 overlay＋更新家長分頁列計數照舊 */
@@ -632,6 +649,7 @@ ROOT.ZZ371_REC={
  tabsHtml:tabsHtml,parentHtml:parentHtml,renderParent:renderParent,
  select:function(i){
   if(i===S.sel)return;
+  ZZREC.cancel();
   if(active()&&!confirmLeave())return;
   stopPlayback();S.sel=i;S.msg='';S.warn='';renderParent();
   /* 清單排第一步之後錄音區喺下方：揀完直接捲去第二步，唔使家長自己搵 */
@@ -673,7 +691,7 @@ if(typeof document!=='undefined'){
  try{ /* 字卡錄音頁關閉都問未儲存（V271 原版直接唔見；成語 closeParent 已先確認，唔會問兩次） */
   if(ROOT.V271&&typeof V271.close==='function'&&!V271.close._zz371rec){
    var _c=V271.close;
-   var _wc=function(){if(active()&&!confirmLeave())return;stopPlayback();S.mode='char';return _c.apply(this,arguments)};
+   var _wc=function(){ZZREC.cancel();if(active()&&!confirmLeave())return;stopPlayback();S.mode='char';return _c.apply(this,arguments)};
    _wc._zz371rec=true;V271.close=_wc;
   }
  }catch(e){}
