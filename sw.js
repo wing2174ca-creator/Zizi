@@ -1,4 +1,4 @@
-/* 《字字有故事》v185（「我的故事書」改名無法輸入修復：主檔 decP 的 v2.6／v2.10 保護包裝層原本處理全頁時會把 #v2zone 及搜尋等容器整段以註解節點換出再換回，焦點在容器內輸入欄時會即時失去焦點、鍵盤收起而無法輸入；v185 改為焦點正在待換出容器內時跳過該輪處理（decP 冪等且頻密重行），改名及搜尋輸入回復正常；其餘沿用 v184）原 v184 說明：（雪地文字冒險裝備同步入個人造型：冒險取得的 12 件裝備在造型「冒險裝備」分頁顯示為已擁有並可穿戴，舊存檔自動回填、不扣星；其餘沿用 v183）基於 v182（加拿大區自動朗讀跟隨語言模式：主題卡中文模式讀中文詞＋講解句、對照模式中英並讀、純英文模式讀英文；歌卡補回自動朗讀；小測驗中文題在純英文模式改播英文）。更新機制沿用 v176 救援版，全部保留。
+/* 《字字有故事》v186（更換應用程式圖示：三檔圖示於安裝時改為先繞過快取向網絡取新版，舊用戶升級即換到新圖示，取不到才沿用舊副本；圖示檔本身以網站原有方式更新，其餘沿用 v185）原 v185 說明：（「我的故事書」改名無法輸入修復：主檔 decP 的 v2.6／v2.10 保護包裝層原本處理全頁時會把 #v2zone 及搜尋等容器整段以註解節點換出再換回，焦點在容器內輸入欄時會即時失去焦點、鍵盤收起而無法輸入；v185 改為焦點正在待換出容器內時跳過該輪處理（decP 冪等且頻密重行），改名及搜尋輸入回復正常；其餘沿用 v184）原 v184 說明：（雪地文字冒險裝備同步入個人造型：冒險取得的 12 件裝備在造型「冒險裝備」分頁顯示為已擁有並可穿戴，舊存檔自動回填、不扣星；其餘沿用 v183）基於 v182（加拿大區自動朗讀跟隨語言模式：主題卡中文模式讀中文詞＋講解句、對照模式中英並讀、純英文模式讀英文；歌卡補回自動朗讀；小測驗中文題在純英文模式改播英文）。更新機制沿用 v176 救援版，全部保留。
    為甚麼改：舊版 install 用 cache.addAll 一次預載 45 項（「./」與 index.html 同一份
    約 5 MB 主檔下載及儲存兩次，核心合共約 11.9 MB），任何一檔失敗、網絡中斷或
    儲存配額不足，整個新版安裝靜默失敗、舊版繼續，使用者重開多次仍是舊版。
@@ -16,7 +16,7 @@
    5. 離線：導航出已核實齊全的核心主檔；未載過的圖包回 504，應用程式本身有後備。
    維護注意：CORE 雜湊是本版核心的精確清單；日後改任何核心檔，必須同批更新
    本檔版本與雜湊，否則安裝會因雜湊不符而安全地停留在舊版。 */
-var V='zzyg-v185',IMG='zzyg-img';
+var V='zzyg-v186',IMG='zzyg-img';
 var CORE={
 "./index.html": "c0f73a4fdb281cea84c14115638b0e86909ea988ea155abdc26be6a64f7fd31f",
 "./manifest.webmanifest": "5801df51d195ec465cf9fa2c5c9771f1cc135ffbfeff9abad20ed6ee4eaaad12",
@@ -137,8 +137,18 @@ function installCore(){
      return sleep(Math.min(3000*fails,12000)).then(putAll)})}
   return putAll();
  }).then(function(){
-  /* 非關鍵檔（圖示／私隱／授權／入口圖）逐檔容錯，缺一檔不阻升級。 */
+  /* 非關鍵檔（圖示／私隱／授權／入口圖）逐檔容錯，缺一檔不阻升級。
+     v186 起：三檔圖示改為先繞過快取向網絡取新版（換圖示時舊用戶才會真正
+     換到新圖），取不到才沿用舊快取副本；其餘 F2 檔沿用舊行為。 */
+  var ICONS=['./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
   return caches.open(V).then(function(c){return Promise.all(F2.map(function(u){
+   function fromCache(){return caches.match(u,{ignoreSearch:true}).then(function(r){
+     if(r)return c.put(u,r.clone());}).catch(function(){})}
+   if(ICONS.indexOf(u)>=0){
+    return fetch(u,{cache:'no-store'}).then(function(resp){
+     if(resp&&resp.status===200)return c.put(u,resp);
+     return fromCache()}).catch(function(){return fromCache()});
+   }
    return caches.match(u,{ignoreSearch:true}).then(function(r){
      if(r)return c.put(u,r.clone());
      return fetch(u,{cache:'no-store'}).then(function(resp){
