@@ -54,7 +54,7 @@ var U={
  child:['現時小朋友','目前的小朋友','Current child'],
  shared:['錄音全機共用，唔跟小朋友檔案走。','錄音全機共用，不跟小朋友檔案走。','Recordings are shared on this device, not tied to one child.'],
  recOpen:['打開家長錄音','打開家長錄音','Open parent recording'],
- recIdiom:['錄四字成語故事','錄四字成語故事','Record idiom stories'],
+ recIdiom:['錄成語同寓言故事','錄成語和寓言故事','Record idiom and fable stories'],
  recN:['已錄','已錄','Recorded'],
  lessonAuto:['今日課堂由 App 按到期複習同進度自動編排，而家冇家長設定項目；想自己揀字，用下面嘅自訂字表。','今天的課堂由 App 按到期複習和進度自動編排，現在沒有家長設定項目；想自己選字，用下面的自訂字表。',"Today's lesson is built automatically from review due and progress; there are no parent settings for it yet. To choose characters yourself, use a custom word list below."],
  langSound:['語言與聲音','語言與聲音','Language and sound'],
@@ -78,7 +78,7 @@ var U={
 /* 七區：[id, 名, 說明, 圖（bundle:鍵；''=動態造型）] */
 var ZONES=[
  ['z1',['學中文字','學中文字','Learn Chinese'],['字卡、寫字、偵探','字卡、寫字、偵探','Cards, writing, detective'],'home:zone-chinese'],
- ['z2',['故事書房','故事書房','Story room'],['故事、成語、童謠','故事、成語、童謠','Stories, idioms, rhymes'],'home:zone-stories'],
+ ['z2',['故事書房','故事書房','Story room'],['故事、成語、寓言、童謠','故事、成語、寓言、童謠','Stories, idioms, fables, rhymes'],'home:zone-stories'],
  ['z3',['遊戲樂園','遊戲樂園','Games'],['聽音、配對、氣球','聽音、配對、氣球','Listening, matching, balloons'],'home:zone-games'],
  ['z4',['加拿大小鎮','加拿大小鎮','Canada town'],['地圖、唐人街、朋友、運動','地圖、唐人街、朋友、運動','Map, Chinatown, friends, sports'],'home:zone-canada'],
  ['z5',['生活探索','生活探索','Explore'],['安全、常識、點解','安全、常識、為什麼','Safety, health, why'], 'home:zone-life'],
@@ -103,7 +103,8 @@ var CARDS={
  z2:[
   C('z2:door-storybook',['我嘅故事書','我的故事書','My storybook'],['自己作一本書','自己作一本書','Make your own book'],'storybook'),
   C('z2:door-z2-stories',['分級小故事','分級小故事','Stories by level'],['慢慢讀，答一題','慢慢讀，答一題','Read and answer'],'stories'),
-  C('z2:door-idioms',['成語圖書館','成語圖書館','Idiom library'],['四字成語故事同動畫','四字成語故事和動畫','Idiom stories and animation'],'idioms'),
+  C('fab391t:door-idioms',['四字成語 113 句','四字成語 113 句','113 idioms'],['成語圖書館：故事同動畫','成語圖書館：故事和動畫','Idiom library: stories and animation'],'idioms'),
+  C('fab391t:door-fables',['寓言故事 13 則','寓言故事 13 則','13 fables'],['龜兔賽跑同動物小故事','龜兔賽跑和動物小故事','The tortoise, the hare and more'],'fables'),
   C('z2:door-z2-rhymes',['兒歌童謠','兒歌童謠','Songs and rhymes'],['兩組童謠都在','兩組童謠都在','Both rhyme sets'],'rhymes'),
   C('z2:door-z2-reading',['短句閱讀','短句閱讀','Short reading'],['讀一小段','讀一小段','Read a short passage'],'reading'),
   C('z2:door-z2-talk',['情境對話','情境對話','Role-play'],['動物同安全對話','動物和安全對話','Animal and safety role-play'],'talk')],
@@ -145,6 +146,10 @@ var CARDS={
   C('z7:door-stickers',['貼紙簿','貼紙簿','Sticker book'],['貼紙同連續獎勵','貼紙和連續獎勵','Stickers and streak rewards'],'stickers'),
   C('z1:door-z1-fav',['收藏字','收藏字','Favourites'],['我鍾意嘅字','我喜歡的字','Characters I like'],'fav')]
 };
+/* v175：按 act 代號查找卡（不再寫死索引，加卡不會令兒歌／對話／重組句子標題錯位） */
+function cardT(zone,act){var a=CARDS[zone]||[];
+ for(var i=0;i<a.length;i++)if(a[i].act===act)return a[i].t;
+ return ['','','']}
 var LEVELS=[['N',['牙牙班 N','牙牙班 N','Nursery N']],['K',['低班 K1','低班 K1','Lower K1']],
  ['K2',['中班 K2','中班 K2','Middle K2']],['K3',['高班 K3','高班 K3','Upper K3']],
  ['A',['進階一','進階一','Advanced 1']]];
@@ -170,7 +175,7 @@ var BUNDLES={home:'unify371-home-img.json',z1:'unify371-z1-img.json',z2:'unify37
  z3:'unify371-z3-img.json',z4:'unify371-z4-img.json',z5:'unify371-z5-img.json',
  z6:'unify371-z6-img.json',z7:'unify371-z7-img.json',parent:'unify371-parent-img.json',
  why372t:'why372t-img.json',why373t:'why373t-img.json',rpg374t:'rpg374t-img.json',
- div386t:'diversity386t-img.json'};
+ div386t:'diversity386t-img.json',fab391t:'fables391t-img.json'};
 var B={};
 function loadB(k){
  if(!BUNDLES[k])return;var b=B[k]||(B[k]={s:0,d:null,n:0});
@@ -422,7 +427,7 @@ function cardsPage(lv){
  VIEW={t:'cards',lv:lv};
  var adv=ADV[lv];
  showZone('<div class="u371">'+bar("ZZ371.zone('z1')")
-  +'<h2>'+T(CARDS.z1[0].t)+'</h2><p class="sub">'+T(U.pickLevel)+'</p>'
+  +'<h2>'+T(cardT('z1','cards'))+'</h2><p class="sub">'+T(U.pickLevel)+'</p>'
   +'<div class="u371-chips">'+LEVELS.map(function(l){
      return '<button type="button" class="u371-chip'+(l[0]===lv?' on':'')+'" data-u371lv="'+l[0]+'" '
       +'onclick="ZZ371.cards(\''+l[0]+'\')">'+T(l[1])+'</button>'}).join('')+'</div>'
@@ -444,7 +449,7 @@ function cardsPage(lv){
 function searchPage(){
  VIEW={t:'page',id:'search'};SRC={t:'zone',id:'z1'};
  showZone('<div class="u371">'+bar("ZZ371.zone('z1')")
-  +'<h2>'+T(CARDS.z1[2].t)+'</h2><div id="u371searchslot"></div></div>');
+  +'<h2>'+T(cardT('z1','search'))+'</h2><div id="u371searchslot"></div></div>');
  var w=el('v2searchwrap'),slot=el('u371searchslot');
  if(!w){ /* 節點俾舊模組食咗：用返現有 V210.doSearch 同原 id 重建輸入框 */
   w=document.createElement('div');w.id='v2searchwrap';
@@ -634,14 +639,15 @@ var ACT={
  stories:function(){ /* ZZ371_STORY 如有 open() 就經佢（逐句高亮版），冇就現有清單 */
    if(window.ZZ371_STORY&&typeof ZZ371_STORY.open==='function'){VIEW=null;ZZ371_STORY.open();return}
    need(window.V220&&V220.storyList,function(){V220.storyList()})},
- idioms:function(){need(window.CY&&CY.open,function(){CY.open()})}, /* 對牛彈琴／龜兔賽跑動畫喺成語詳情內，索引唔肯定唔捏造直達 */
- rhymes:function(){subPage('rhymes',CARDS.z2[3].t,'z2',
+ idioms:function(){need(window.CY&&CY.open,function(){CY.open()})}, /* 對牛彈琴動畫在成語詳情內 */
+ fables:function(){need(window.FAB391&&FAB391.list,function(){FAB391.list()})}, /* 龜兔賽跑動畫在寓言詳情內 */
+ rhymes:function(){subPage('rhymes',cardT('z2','rhymes'),'z2',
    '<p><button type="button" class="u371-btn" onclick="ZZ371.go(\'rhymesA\')">'+T(['兒歌童謠一','兒歌童謠一','Rhymes 1'])+'</button>'
   +'<button type="button" class="u371-btn" onclick="ZZ371.go(\'rhymesB\')">'+T(['兒歌童謠二','兒歌童謠二','Rhymes 2'])+'</button></p>')},
  rhymesA:function(){need(window.V26&&V26.open,function(){V26.open('song')})},
  rhymesB:function(){need(window.V230&&V230.rhymes,function(){V230.rhymes()})},
  reading:function(){need(window.V26&&V26.open,function(){V26.open('read')})},
- talk:function(){subPage('talk',CARDS.z2[5].t,'z2',
+ talk:function(){subPage('talk',cardT('z2','talk'),'z2',
    '<p><button type="button" class="u371-btn" onclick="ZZ371.go(\'talkWild\')">'+T(['動物對話','動物對話','Animal role-play'])+'</button>'
   +'<button type="button" class="u371-btn" onclick="ZZ371.go(\'talkSafety\')">'+T(['安全對話','安全對話','Safety role-play'])+'</button></p>')},
  talkWild:function(){need(window.V220&&V220.wildTalk,function(){V220.wildTalk('wild')})},
@@ -656,7 +662,7 @@ var ACT={
  opposite:function(){need(window.V26&&V26.oppHome,function(){V26.oppHome()})},
  direction:function(){need(window.V221&&V221.dirHome,function(){V221.dirHome()})},
  dictation:function(){need(window.V227&&V227.dict,function(){V227.dict()})},
- reorder:function(){subPage('reorder',CARDS.z3[8].t,'z3','<div class="u371-chips">'
+ reorder:function(){subPage('reorder',cardT('z3','reorder'),'z3','<div class="u371-chips">'
    +'<button type="button" class="u371-chip" onclick="ZZ371.reorder(null)">'+T(U.general)+'</button>'
    +LEVELS.filter(function(l){return /^P\d+$/.test(l[0])}).map(function(l){
       return '<button type="button" class="u371-chip" onclick="ZZ371.reorder(\''+l[0]+'\')">'+T(l[1])+'</button>'}).join('')
@@ -671,7 +677,7 @@ var ACT={
  sports:function(){if(window.ZZ371_SPORTS&&typeof ZZ371_SPORTS.open==='function'){VIEW=null;ZZ371_SPORTS.open({back:function(){zonePage('z4')}})}
    else note(U.soon)},
  winter:function(){need(window.NW&&NW.winter,function(){NW.winter()})},
- safety:function(){subPage('safety',CARDS.z5[0].t,'z5',
+ safety:function(){subPage('safety',cardT('z5','safety'),'z5',
    '<p><button type="button" class="u371-btn" onclick="ZZ371.go(\'safetyWild\')">'+T(['動物安全','動物安全','Animal safety'])+'</button>'
   +'<button type="button" class="u371-btn" onclick="ZZ371.go(\'safetySchool\')">'+T(['校園、陌生人、迷路','校園、陌生人、迷路','School, strangers, getting lost'])+'</button></p>')},
  safetyWild:function(){need(window.NW&&NW.go,function(){NW.go('wildlife')})},
@@ -921,7 +927,7 @@ window.ZZ371={
  _test:{ZONES:ZONES,CARDS:CARDS,LEVELS:LEVELS,ADV:ADV,PZONES:PZONES,WHY_CATS:WHY_CATS,
   BUNDLES:BUNDLES,B:B,ACT:Object.keys(ACT),U:U,view:function(){return VIEW},
   pCur:function(){return pCur},organizeParent:organizeParent,fillImgs:fillImgs,
-  ensureAnchors:ensureAnchors,caCount:caCount,fixCanadaBadges:fixCanadaBadges,
+  cardT:cardT,ensureAnchors:ensureAnchors,caCount:caCount,fixCanadaBadges:fixCanadaBadges,
   fixCanadaSticker:fixCanadaSticker,src:function(){return SRC}}
 };
 try{ensureAnchors();renderHome()}catch(e){}

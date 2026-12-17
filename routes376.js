@@ -82,7 +82,7 @@ try{
 /* ---------- 路線脈絡 ---------- */
 var ACT_ZONE={cards:'z1',write:'z1',search:'z1',mistakes:'z1',wordlist:'z1',zhuyin:'z1',
  radical:'z1',strokes:'z1',detective:'z1',contrast:'z1',workshop:'z1',
- storybook:'z2',stories:'z2',idioms:'z2',rhymes:'z2',rhymesA:'z2',rhymesB:'z2',reading:'z2',
+ storybook:'z2',stories:'z2',idioms:'z2',fables:'z2',rhymes:'z2',rhymesA:'z2',rhymesB:'z2',reading:'z2',
  talk:'z2',talkWild:'z2',talkSafety:'z2',
  rpg:'z3',listen:'z3',match:'z3',balloon:'z3',blocks:'z3',words:'z3',opposite:'z3',
  direction:'z3',dictation:'z3',reorder:'z3',fm:'z3',

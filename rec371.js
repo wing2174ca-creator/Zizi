@@ -36,7 +36,21 @@ function el(id){return (typeof document!=='undefined')?document.getElementById(i
 function eb(){try{return (typeof EB!=='undefined')?EB:0}catch(e){return 0}}
 function cmn(){try{return typeof VM!=='undefined'&&VM==='cmn'}catch(e){return false}}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function data(){try{return (typeof CY_DATA!=='undefined'&&Array.isArray(CY_DATA))?CY_DATA:[]}catch(e){return []}}
+/* v175 登記表：CY_DATA 114 項（原索引不變，龜兔在 65）＋12 則新寓言正規化項
+   （索引 114–125）。鍵格式不變：hzrec371[名稱]、idiom371:＋名稱；惰性合併，
+   不依賴載入次序。備份欄位 idiomRecordings 與 version 2 不變，集合擴至 126 個名稱；
+   舊備份照常。降級邊界：新備份入舊版，未知寓言錄音逐段 skipped 並明示；
+   錄音總段數超過 114 時舊版會整檔拒絕。 */
+function cyData(){try{return (typeof CY_DATA!=='undefined'&&Array.isArray(CY_DATA))?CY_DATA:[]}catch(e){return []}}
+function fabData(){try{return (typeof FAB391_DATA!=='undefined'&&Array.isArray(FAB391_DATA))?FAB391_DATA:[]}catch(e){return []}}
+function data(){
+ return cyData().concat(fabData().map(function(f){
+  return {idiom:f.title,emoji:f.emoji||'',story:f.story,explain:f.moral,
+   storyW:f.storyW,explainW:f.moralW,en:f.titleEn,enStory:f.enStory+' '+f.moralEn,
+   readings:f.readings,fab:1,level:null};
+ }));
+}
+function isFab(it){return !!(it&&(it.fab||it.kind==='fable'))}
 function keyFor(idiom){return PREFIX+idiom}
 
 /* ---------- 文案 [粵語, 國語書面, English]；EB0 中文／EB1 中＋EN／EB2 全英文介面 ----------
@@ -46,18 +60,23 @@ var U={
  back:['← 返回','← 返回','← Back'],
  title:['🎙️ 家長錄音','🎙️ 家長錄音','🎙️ Parent voice recordings'],
  tabChar:['字卡','字卡','Character cards'],
- tabIdiom:['成語故事','成語故事','Idiom stories'],
- intro:['揀一句四字成語，照住下面嘅稿讀一次（成語、由來故事同意思），小朋友喺成語頁就可以撳「🎧 聽屋企人讀」聽返你把聲。錄音只存喺呢部裝置，成部裝置共用、唔分小朋友檔案，每句只存一段；App 唔會上傳（除非家長自己匯出備份檔再傳俾人）。',
-  '選一句四字成語，照著下面的稿讀一次（成語、由來故事和意思），小朋友在成語頁就可以按「🎧 聽家人讀」聽你的聲音。錄音只存在這部裝置，整部裝置共用、不分小朋友檔案，每句只存一段；App 不會上傳（除非家長自己匯出備份檔再傳給別人）。',
-  'Pick a four-character idiom and read the script below once (the idiom, its origin story and what it means). Your child can then tap "🎧 Hear my family read it" on the idiom page to hear your voice. Recordings are stored only on this device, shared across the whole device (not separated by child profile), one recording per idiom; the app never uploads them (unless a parent exports a backup file and shares it themselves).'],
+ tabIdiom:['成語同寓言','成語和寓言','Idioms and fables'],
+ intro:['揀一句四字成語（113 句）或者一則寓言故事（13 則），照住下面嘅稿讀一次，小朋友喺嗰頁就可以撳「🎧 聽屋企人讀」聽返你把聲。錄音只存喺呢部裝置，成部裝置共用、唔分小朋友檔案，每句／每則只存一段；App 唔會上傳（除非家長自己匯出備份檔再傳俾人）。',
+  '選一句四字成語（113 句）或一則寓言故事（13 則），照著下面的稿讀一次，小朋友在那一頁就可以按「🎧 聽家人讀」聽你的聲音。錄音只存在這部裝置，整部裝置共用、不分小朋友檔案，每句／每則只存一段；App 不會上傳（除非家長自己匯出備份檔再傳給別人）。',
+  'Pick a four-character idiom (113) or a fable (13) and read the script below once. Your child can then tap "🎧 Hear my family read it" on that page to hear your voice. Recordings are stored only on this device, shared across the whole device (not separated by child profile), one recording each; the app never uploads them (unless a parent exports a backup file and shares it themselves).'],
  recorded:['已錄','已錄','Recorded'],
  idiomsUnit:['句成語','句成語','idioms'],
- segIdiom:['成語錄音','成語錄音','idiom recordings'],
+ fablesUnit:['則寓言','則寓言','fables'],
+ idiomH:['四字成語 113 句','四字成語 113 句','113 idioms'],
+ fableH:['寓言故事 13 則','寓言故事 13 則','13 fables'],
+ fabStoryH:['故事','故事','The story'],
+ fabMeanH:['故事嘅道理','故事的道理','The lesson'],
+ segIdiom:['成語同寓言錄音','成語和寓言錄音','idiom and fable recordings'],
  segChar:['字卡錄音','字卡錄音','character recordings'],
  segAll:['全部共','全部共','in total'],
  segUnit:['段','段','recordings'],
- pick:['第一步：揀成語','第一步：選成語','Step 1: pick an idiom'],
- pickFirst:['先喺上面揀一句成語，先可以錄音。','先在上面選一句成語，才可以錄音。','Select an idiom above first.'],
+ pick:['第一步：揀成語或者寓言','第一步：選成語或寓言','Step 1: pick an idiom or a fable'],
+ pickFirst:['先喺上面揀一句成語或者一則寓言，先可以錄音。','先在上面選一句成語或一則寓言，才可以錄音。','Select an idiom or a fable above first.'],
  step2:['第二步：照稿錄音','第二步：照稿錄音','Step 2: record the script'],
  script:['讀呢篇稿：','讀這篇稿：','Read this Chinese script aloud:'],
  storyH:['由來故事','由來故事','Where it comes from'],
@@ -103,7 +122,9 @@ function idx(){try{var o=JSON.parse(localStorage.getItem(IDXKEY)||'{}');return (
 function idxSave(o){if(!ZZSET(IDXKEY,JSON.stringify(o)))throw new Error('idx')} /* 讀回失敗要 throw，唔靜靜唔見 */
 function hasRec(idiom){return !!idx()[idiom]}
 function charCount(){try{return ROOT.V271&&V271._idx?Object.keys(V271._idx()).length:0}catch(e){return 0}}
-function counts(){var i=Object.keys(idx()).length,c=charCount();return {idiom:i,idiomTotal:data().length,char:c,total:i+c}}
+function counts(){var o=idx(),i=0,f=0,it=0,ft=0;
+ data().forEach(function(x){if(isFab(x)){ft++;if(o[x.idiom])f++}else{it++;if(o[x.idiom])i++}});
+ var c=charCount();return {idiom:i,idiomTotal:it,fable:f,fableTotal:ft,char:c,total:i+f+c}}
 
 /* ---------- 成語稿（跟粵／國模式：國語用 storyW／explainW，同 CYsTxt／CYeTxt 一樣） ---------- */
 function scriptFor(it){
@@ -425,7 +446,7 @@ function exportRecs371(){
 function prepareRecs371(raw){
  if(raw===undefined)return {valid:[],skipped:0,totalBytes:0};
  if(!Array.isArray(raw))throw new Error('idiomRecordings not array');
- if(!data().length)throw new Error('idiom data unavailable');  /* 唔好當全部壞段靜靜跳過 */
+ if(!cyData().length||!fabData().length)throw new Error('idiom data unavailable');  /* v175：成語或寓言資料任一缺失都拋錯，唔好當壞段靜靜跳過 */
  var L=lim(),set=idiomSet();
  if(raw.length>data().length)throw new Error('too many idiom recordings');
  var seen={},skipped=0,cands=[],total=0;
@@ -501,7 +522,8 @@ function warnHtml(){
 function countsHtml(){
  var c=counts();
  return '<p style="margin:6px 0">'+T(U.recorded)+' <b>'+c.idiom+' / '+c.idiomTotal+'</b> '+T(U.idiomsUnit)
-  +' <span class="sub">（'+T(U.segIdiom)+' '+c.idiom+' '+T(U.segUnit)+' · '+T(U.segChar)+' '+c.char+' '+T(U.segUnit)
+  +' · <b>'+c.fable+' / '+c.fableTotal+'</b> '+T(U.fablesUnit)
+  +' <span class="sub">（'+T(U.segIdiom)+' '+(c.idiom+c.fable)+' '+T(U.segUnit)+' · '+T(U.segChar)+' '+c.char+' '+T(U.segUnit)
   +' · '+T(U.segAll)+' '+c.total+' '+T(U.segUnit)+'）</span></p>';
 }
 function levelName(lv){
@@ -511,19 +533,24 @@ function levelName(lv){
 }
 function listHtml(){
  var order=(typeof CY_ORDER!=='undefined'&&Array.isArray(CY_ORDER))?CY_ORDER:[];
- var seen={},levels=[];
- data().forEach(function(it){if(!seen[it.level]){seen[it.level]=1;levels.push(it.level)}});
+ var seen={},levels=[],all=data();
+ all.forEach(function(it){if(!isFab(it)&&!seen[it.level]){seen[it.level]=1;levels.push(it.level)}});
  levels.sort(function(a,b){return order.indexOf(a)-order.indexOf(b)});
- var h='';
+ function btn(it,i){
+  return '<button class="btn'+(S.sel===i?' g':' l')+'" style="font-size:17px" onclick="ZZ371_REC.select('+i+')">'
+   +esc(it.emoji||'')+' '+esc(it.idiom)+(hasRec(it.idiom)?' 🎙️':'')+'</button>';
+ }
+ var h='<p style="margin:12px 0 2px"><b>🎓 '+T(U.idiomH)+'</b></p>';
  levels.forEach(function(lv){
   h+='<p class="sub" style="margin:10px 0 4px"><b>'+esc(levelName(lv))+'</b></p><div style="display:flex;gap:6px;flex-wrap:wrap">';
-  data().forEach(function(it,i){
-   if(it.level!==lv)return;
-   h+='<button class="btn'+(S.sel===i?' g':' l')+'" style="font-size:17px" onclick="ZZ371_REC.select('+i+')">'
-    +esc(it.emoji||'')+' '+esc(it.idiom)+(hasRec(it.idiom)?' 🎙️':'')+'</button>';
-  });
+  all.forEach(function(it,i){if(!isFab(it)&&it.level===lv)h+=btn(it,i)});
   h+='</div>';
  });
+ /* 寓言 13 則：龜兔（登記表 65）排第一，其後 12 則新寓言 */
+ h+='<p style="margin:18px 0 4px"><b>🦊 '+T(U.fableH)+'</b></p><div style="display:flex;gap:6px;flex-wrap:wrap">';
+ all.forEach(function(it,i){if(it.kind==='fable')h+=btn(it,i)});
+ all.forEach(function(it,i){if(it.fab)h+=btn(it,i)});
+ h+='</div>';
  return h;
 }
 function panelHtml(){
@@ -536,9 +563,9 @@ function panelHtml(){
   +esc(it.readings.map(function(r){return cmn()?(r.zy+' '+r.py):r.j}).join('　'))+'</p>';
  h+='<p style="margin:8px 0 2px"><b>'+T(U.script)+'</b></p>'
   +'<div class="story" style="text-align:left"><p style="font-size:19px;line-height:1.8;margin:2px 0"><b>'+esc(it.idiom)+'。</b></p>'
-  +'<p class="sub" style="margin:6px 0 0"><b>'+T(U.storyH)+'</b></p>'
+  +'<p class="sub" style="margin:6px 0 0"><b>'+T(isFab(it)?U.fabStoryH:U.storyH)+'</b></p>'
   +'<p style="font-size:19px;line-height:1.8;margin:2px 0">'+esc(sc.story)+'</p>'
-  +'<p class="sub" style="margin:6px 0 0"><b>'+T(U.meanH)+'</b></p>'
+  +'<p class="sub" style="margin:6px 0 0"><b>'+T(isFab(it)?U.fabMeanH:U.meanH)+'</b></p>'
   +'<p style="font-size:19px;line-height:1.8;margin:2px 0">'+esc(sc.explain)+'</p>';
  if(eb()!==0)h+='<p class="sub" style="margin:8px 0 0">🇨🇦 <b>'+esc(sc.en)+'</b><br>'+esc(sc.enStory)+'</p>';
  h+='</div>';
@@ -662,6 +689,8 @@ ROOT.ZZ371_REC={
  playSel:function(){var it=data()[S.sel];if(it)playIdiom(it.idiom,function(){S.msg='⚠️ '+Ts(U.kidMissing);renderParent()})},
  delSel:function(btn){var it=data()[S.sel];if(it)del(it.idiom,btn)},
  kidHtml:kidHtml,injectKid:injectKid,
+ injectKidByName:function(name){var i=-1;data().forEach(function(it,j){if(it.idiom===name)i=j});
+  if(i>=0)injectKid(i);return i},
  playKid:function(i){var it=data()[i];if(!it)return;S.kidMsg='';
   playIdiom(it.idiom,function(){S.kidMsg=Ts(U.kidMissing);refreshPlayUI()})},
  playIdiom:playIdiom,stop:stopPlayback,
@@ -669,7 +698,7 @@ ROOT.ZZ371_REC={
  exportRecs371:exportRecs371,prepareRecs371:prepareRecs371,applyRecs371:applyRecs371,
  _test:{U:U,S:function(){return S},idx:idx,keyFor:keyFor,normMime:normMime,sniff:sniff,
   lim:lim,active:active,discardRec:discardRec,saveBlob:saveBlob,del:del,
-  setTx:function(fn){_txOverride=fn},MAXSEC:MAXSEC,IDXKEY:IDXKEY}
+  setTx:function(fn){_txOverride=fn},MAXSEC:MAXSEC,IDXKEY:IDXKEY,data:data,listHtml:listHtml}
 };
 
 /* ---------- 接駁（全部 guard，載入次序唔啱都唔會爆；建議排 feat363／story371 之後） ---------- */

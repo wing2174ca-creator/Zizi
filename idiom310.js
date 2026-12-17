@@ -143,7 +143,7 @@ function setCaption(){
 }
 function updateBar(){
  var b=el('i310Back'),t=el('i310Title');
- if(b)b.innerHTML='← '+T('返回成語','Back to idiom');
+ if(b)b.innerHTML='← '+T('返回故事','Back to the story'); /* v175：龜兔已在寓言區 */
  if(t)t.innerHTML='🎬 '+T('龜兔賽跑 · 動畫故事','The tortoise and the hare · Animated story');
 }
 function mountVideo(){
