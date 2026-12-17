@@ -3479,16 +3479,7 @@ function radAnswer(btn,c){
 
 /* ---------- 3. 短句／小故事閱讀 ---------- */
 var READLV={N:'初級（N／K1／K2）',K3:'中級（N–K3）',A:'進階（全部字）'};
-function charSpans(text){
-  var out='';
-  for(var i=0;i<text.length;i++){
-    var ch=text[i];
-    if(dByChar(ch))out+='<span class="v2z-char" onclick="V26.openChar('+sq(ch)+')">'+ch+'</span>';
-    else if(/[㐀-鿿豈-﫿]/.test(ch))out+='<span class="v2z-char">'+ch+'</span>';
-    else out+=esc(ch);
-  }
-  return out;
-}
+function charSpans(text){ /* v179 純文字門檻：閱讀／答案文字一律普通純文字，永不逐字方塊；真正遊戲字磚另有專用類別。 */ return esc(text); }
 function renderRead(){
   var h='<h1>📖 短句閱讀</h1><p class="sub">每篇短文都只用學過嘅字。撳 🔊 按鈕，可以聽成篇文。</p>';
   ['N','K3','A'].forEach(function(lv){
@@ -7984,12 +7975,8 @@ function zPage220(title,body,back){
   try{show('v2zone');}catch(e){}
 }
 /* 逐字可撳（v2.6 charSpans 寫法）：喺 D 入面先撳得開字卡，否則淨係顯示。 */
-function charSpan220(ch){
-  if(dByChar220(ch))return '<span class="v2z-char" onclick="V220.openChar('+sq220(ch)+')">'+ch+'</span>';
-  if(/[㐀-鿿豈-﫿]/.test(ch))return '<span class="v2z-char">'+ch+'</span>';
-  return esc220(ch);
-}
-function charSpans220(text){var out='';for(var i=0;i<text.length;i++)out+=charSpan220(text[i]);return out;}
+function charSpan220(ch){return esc220(ch);}
+function charSpans220(text){ /* v179：純文字，見 charSpans 註。 */ return esc220(text); }
 function storyList220(){
   V220._page={kind:'storyList'};
   var h='<h3 class="sec">'+t220('📖 分級小故事','📖 Leveled stories')+'</h3>';
@@ -8345,12 +8332,8 @@ function pen221(cn,en){
   try{if(typeof PEN==='object'&&PEN)PEN[cn]=en;}catch(e){}
   try{if(typeof PENM==='object'&&PENM&&typeof c2m==='function'){var m=c2m(cn);if(m&&m!==cn&&m.length>1&&!PENM[m])PENM[m]=en;}}catch(e){}
 }
-function charSpan221(ch){
-  /* NW 框架逐字磚只顯示、唔跳字卡（避免打斷閱讀同答題）；朗讀用頁面 🔊 掣。 */
-  if(/[㐀-鿿豈-﫿]/.test(ch))return '<span class="v2z-char">'+ch+'</span>';
-  return esc221(ch);
-}
-function charSpans221(text){var out='';for(var i=0;i<text.length;i++)out+=charSpan221(text[i]);return out;}
+function charSpan221(ch){return esc221(ch);}
+function charSpans221(text){ /* v179 修復：幼稚園主題標題、動作句與全部答案選項都是閱讀／操作文字，必須普通純文字；舊版逐字包 .v2z-char 大方塊，標點浮在框外，長安全選項被拉長。朗讀仍用頁面按鈕，題目、答案索引與回饋不變。短學習詞（五字或以下、無句讀）加原文保護，免純英文字典把正在學習的「爸爸」等詞換走；整句選項不保護，中英對照與純英文照常翻譯。 */ var t=String(text==null?'':text); return ((t.match(/[㐀-鿿]/g)||[]).length<=5&&!/[。，「」？！]/.test(t))?'<span data-zz-original="selected">'+esc221(t)+'</span>':esc221(t); }
 /* #v2zone 頁骨架（跟 v2.19／v2.20）：白名單字串用中文原文（observer 譯），新標籤用 t221()。 */
 function zPage221(title,body,back){
   var z=gid('v2zone');if(!z)return;
@@ -17400,15 +17383,8 @@ function CYdset(){
   try{ D.forEach(function(d){ _CYDSET[d.c]=1; }); }catch(e){}
   return _CYDSET;
 }
-function CYcharSpan(ch){
-  if(CYdset()[ch]) return '<span class="v2z-char" style="cursor:pointer" onclick="CY.openChar(\''+ch+'\')">'+ch+'</span>';
-  return escCY(ch);
-}
-function CYspans(text){
-  var out='';
-  for(var i=0;i<text.length;i++) out+=CYcharSpan(text[i]);
-  return out;
-}
+function CYcharSpan(ch){ return escCY(ch); }
+function CYspans(text){ /* v179：純文字，見 charSpans 註。 */ return escCY(text); }
 /* 四隻字全部學過 → ⭐（P 係 app 嘅進度 map；冇 P 就當未學過，唔好出錯） */
 function CYlearned(it){
   try{
