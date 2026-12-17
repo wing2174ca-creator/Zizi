@@ -1042,7 +1042,14 @@ function hyA(v){var q=HQS.l[HQS.i];if(HQS.lock)return;HQS.lock=1;var ok=v===q[3]
 var _shy=show;show=function(id){$('hy').classList.toggle('hide',id!=='hy');_shy(id)};
 if(VM==='cmn'){setTimeout(function(){if(window.speechSynthesis&&speechSynthesis.getVoices().length&&!twVoice())toast('呢部機未有台灣國語語音，會用其他中文語音讀。')},1800)}
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+<script>/* v176 更新救援：主動檢查、不用 HTTP 快取遮住 sw.js、新版接管後只重載一次（30 秒內不重複，防循環）。舊版裝置靠新 sw.js 本身升級，見 sw.js。 */
+(function(){if(!("serviceWorker" in navigator))return;var had=!!navigator.serviceWorker.controller,done=false;
+function reloadOnce(){if(done||!had)return;try{var t=+sessionStorage.getItem("zzyg-sw-reload")||0;if(Date.now()-t<30000)return;sessionStorage.setItem("zzyg-sw-reload",String(Date.now()))}catch(e){}done=true;location.reload()}
+navigator.serviceWorker.addEventListener("controllerchange",reloadOnce);
+window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){
+ var last=0;function up(){var n=Date.now();if(n-last<60000)return;last=n;r.update().catch(function(){})}
+ up();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")up()});
+ window.addEventListener("online",up)}).catch(function(){})})})();</script>
 <script>
 /* ===== v5：常識「跟住做」動畫 ===== */
 (function(){

@@ -1,37 +1,161 @@
-/* v3.64 按需載入：首次只預載核心細檔；大圖 bundle 用到先 fetch，載完入快取，
-   唔背景下載百幾 MB。舊版快取唔清晒：有版本號嘅圖 bundle（main3xx/comic3xx/feat363 等，
-   內容唔會原地改）保留照查，舊用家唔使重新下載；核心檔同無版本號 bundle 由舊快取剔走，
-   免得舊 index／舊圖遮住新版（無版本號 bundle 用到先重新載一次）。
-   斷網：導航出快取 index；未載過嘅 bundle 回 504，App 本身 fallback 舊圖／emoji／文字，唔白頁。 */
-/* v3.74：dict374.js、rpg374.js 入核心；雪地冒險圖包按需，KEEP 保留。 v3.73：why373.js 入核心；why372／why373 圖包按需載入，KEEP 保留已載版本化圖包。 v3.71：五個 371 JS 入核心；unify371-*-img.json 圖 bundle 唔預載，fetch handler 用到先入 IMG 快取（非核心檔），KEEP 令升級時舊快取嗰啲唔清。 */
-/* v3.76：font376.js、voice376.js 入核心；voice376 錄音包按需載入，KEEP 保留已載。 */
-/* v3.80：story380-a.js、story380-b.js（5/7/10頁故事書內容）入核心。 */
-/* v173：進階十一、十二真人錄音各 214/214，版本化 voice389-p10.json／voice389-p11.json 按需載入、KEEP 保留，核心不預載音包。 v172：進階三真人錄音補齊 218/218，版本化 voice388-p2.json 按需載入、KEEP 保留，核心不預載音包；舊 voice387-p2 不再請求。 v171：進階一至十真人錄音 voice387 音包按需載入、KEEP 保留，核心不預載音包；進階三只含可用 192 段，其餘 26 段保留系統朗讀。 v170：多元尊重主題「我們不同，也能做朋友」diversity386.js 入核心，diversity386t／a／b 圖包按需載入、KEEP 保留，核心不預載圖包。 v169：成語 66→114 句；idioms385-data.js／idioms385.js 入核心，idioms385a／b 圖包按需載入、KEEP 保留，核心不預載圖包。 v168：移除一首版本及版權待決定的童謠。 v167：核心快取更新。 v166：songs384.js 兒歌童謠合併入核心。 v164：lesson382.js 入核心。 v165：K3 真人錄音 voice383-k3.json 按需載入、KEEP 保留，核心不預載音包。 */
-/* v163：ens686.js、art380c.js 入核心；art380c 圖包按需載入，KEEP 保留已載。 */
-/* v175：成語 113 句／寓言 13 則分區；fables391-data.js／fables391.js 入核心，fables391a／b／t 圖包按需載入、KEEP 保留，核心不預載圖包。 */
-var V='zzyg-v175',IMG='zzyg-img';
-/* v174：內容變更用新版本化檔名；明確廢棄包清理；無版本小包先用快取、背景重新驗證；
-   大型圖／錄音不全量重下載。圖片快取最多 220 項，核心與入口不在此快取淘汰。 */
+/* 《字字有故事》v176 更新救援版（內容維持 v175：四字成語 113 句／寓言 13 則）。
+   為甚麼改：舊版 install 用 cache.addAll 一次預載 45 項（「./」與 index.html 同一份
+   約 5 MB 主檔下載及儲存兩次，核心合共約 11.9 MB），任何一檔失敗、網絡中斷或
+   儲存配額不足，整個新版安裝靜默失敗、舊版繼續，使用者重開多次仍是舊版。
+   本版原則（只動更新機制，不動內容）：
+   1. 原子核心：新主檔與全部核心程式逐檔核對 SHA-256、全部齊全才啟用；
+      未齊全就令安裝失敗，舊版原封不動繼續可用，絕不出現新主檔配舊／缺程式。
+   2. 輕量：主檔只存一份；舊快取中雜湊完全相同的核心檔直接重用，不重下載；
+      大圖包／錄音包仍按需載入，不預載百多 MB。
+   3. 容錯：逐檔最多試 3 次、繞過 HTTP 快取；配額不足時逐步清理可重下載的
+      圖包快取（廢棄包→圖片快取→舊版本圖包），永不刪現行舊核心（新版未齊前）、
+      永不碰 localStorage／IndexedDB（進度、檔案、家長錄音、備份不在快取內）。
+   4. 救已卡舊版的裝置：瀏覽器更新檢查本身取得本檔（舊服務程式攔截不到自己的
+      更新檢查）；安裝完成即 skipWaiting、接管，並把已開啟的頁面導航一次到新版，
+      不需使用者清資料或懂得手動重新整理。啟用只發生一次，不會重載循環。
+   5. 離線：導航出已核實齊全的核心主檔；未載過的圖包回 504，應用程式本身有後備。
+   維護注意：CORE 雜湊是本版核心的精確清單；日後改任何核心檔，必須同批更新
+   本檔版本與雜湊，否則安裝會因雜湊不符而安全地停留在舊版。 */
+var V='zzyg-v176',IMG='zzyg-img';
+var CORE={
+"./index.html": "0ba609e298582cf354e6f6cc516502352ce43da85dd895164545702a4767e80f",
+"./manifest.webmanifest": "5801df51d195ec465cf9fa2c5c9771f1cc135ffbfeff9abad20ed6ee4eaaad12",
+"./avatar297.js": "0ac8282eaf54dd2a576ccb77703391d890ab59606d456c6ac24211196f97b35f",
+"./idiom304.js": "0ad48de1e00c63b6464f3d0bd05bf09fcb1153f9d1702350ee1a6f2ac49a8688",
+"./mission308.js": "b04f1d6f25552605cad3fe95bd228b34714982d0fb078f667b4572accee2d18f",
+"./print308.js": "51bb475e0a163a6e7c74c420a42fa630ecc130a1558033aabe24cd91bfbb4931",
+"./idiom310.js": "1fb7c860ad365754a7fe097f848f2104fa460646d7e83bb046b7b6a099bad423",
+"./story380-a.js": "ff7a37a1c06f6fdb7713cccec88e88f537c7adc3b477c1fc2449227ca98d6d5f",
+"./story380-b.js": "be5bb8b36942c2fbe8c8fa210cce4dbee7368bafb0a31964e3fb4b51791eb1a9",
+"./feat363.js": "05fd08bf019b2d177e64ed298c50ca32f3c285526e2a3a7cc6985152e5ec00e8",
+"./entry368.js": "92b6d226ee64da5e0ac6533e8e6f89a5d8b54c1930973f7661f9ee00b9ee2d02",
+"./science369.js": "e51ec3026afa8819c84550cd4ed70636e59bfa596be7d6a217115fe75fd8cd2f",
+"./img371.js": "9d49c9c11b41316e45d2f9daf38237ce8d1408727a597ed3a3e76eb7e8fade14",
+"./sports371.js": "5425c867168de42e7ef7db9105e992d80e4eb46ef828fefcad52becd8fdd5921",
+"./diversity386.js": "0c71f80f8c2cdd9d2080264a970c2b9ac1e0891a1c2e4480914328eb2b415809",
+"./story371.js": "0bad6da7fbe0e0ef377c456c5f0586204f4a87271ca4844a56d1df2a6b714b37",
+"./why373.js": "3ff8719554ebb41b3bce74f88cc67e06c0d8fb8193d0ea84fdab3db7afbafef6",
+"./rec371.js": "fbbae5e7703982265e2004e7a6275fe0f5a791c061c50007dbe895e4f9049e78",
+"./fables391-data.js": "f48f491a9d50de82064acea983b58593f07f1d037a40dfa1980db1c71d2f68fa",
+"./fables391.js": "80f1dd6b106009b2c2b0f61fdfe6f99a3952239345c286a60bb568e3c3389b27",
+"./dict374.js": "3c96ee8e6cf048274dd00bee93a43007b18f6c661e030b92a18827511c714e80",
+"./rpg374.js": "9aeb01514118c651347f8a489971efaa78d4ae79e92776f1466c7b4c75603613",
+"./unify371.js": "4b03a5ea788bc4724c0ff4515ff75dfe6d43aabd4e15759b4a1d0dba8977752d",
+"./back370.js": "226e0ea7a1c3b98462fb5d9cc0b5650923dfdc614a660a72c963bf1aa0491983",
+"./idioms385-data.js": "21fcb4281c7152b17701d72c238771d53cffb8cb638b5fb605c0317c0aac44f5",
+"./idioms385.js": "86bca414ed9abebb4c17cc1be7dc6cd55360253f964be99844c610178e5beb11",
+"./fix372.js": "f72896cca3ae7b9bab07ece2f6446962315ebb64776b095e0095fb6483f06d0c",
+"./print373.js": "3190c55329c045d694b97d909b155c4f9f5e0d2dbbe84f0b5ed03e8f154250a2",
+"./lang375.js": "feea0e6d32c1e0b3bd5b730a980ee69c549cf4dd5aec52dee5500942bc7887f7",
+"./ens686.js": "966c1ecb5d275b2ec1e5ae2d907b4107a31e273d6c2eb4c350d1a0f83ef15d32",
+"./font376.js": "8a8764a4c6e33c54b6bb3786e9796dafe081d341ba963a173a2f5ce53cbe90db",
+"./voice376.js": "5616a79db143b9b50891198a02ecf1c1b85f0439fc4fc742d7e1041a5e5e2716",
+"./routes376.js": "f1b92686bdcd40e4730c14d29252919d2262b29f68c012988cea258a9b298376",
+"./art376.js": "1752e24e7110b23b0766b619a3414ecdf6131d9618168450362f871155b410c8",
+"./art377.js": "540a75c358e06908a16fb0e794c185593b49e007f2701d24efcaa48f5ca20528",
+"./art378.js": "3007afa8379ed0b014326670927d2a9ce495b5d62ea9e60a695688e9ab0d5459",
+"./art379.js": "be03dce61489c4f39df252b6f3ef1a46d41de3180d3cdbb5c3d7ddb1f6e3b913",
+"./art380c.js": "38dc4ce6ec06731602ec581f35ee171bc1666ca123793d203d9bc3ea6fc5b605",
+"./art381s.js": "f761f3ecdc7dff1151bb84302ad2ace32dec6d179bc069181f291769a9025ec4",
+"./lang377.js": "b814051a11d959455bdc9c9a114e126931ba86e50a84c4f3be01d50c172fb8a5",
+"./safety377.js": "6391324a00ce8eb4bad6526b34d4b9e9c23c005207a7a479729c2f327253be3e",
+"./art381t.js": "0003fa8992cb88c26b9dd8591a600021b0efc76dea51f484f22136f6a35b51c8",
+"./lesson382.js": "086444f7a9a93f425791c99091f84a4b06e531df86a82c250f56988e6da1446d",
+"./songs384.js": "29f050890505e82c4e0165d53305954f6a23a4cb432a3c7b48b45b0fb167611a"
+};
+var F2=["./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./privacy.html", "./ARPHICPL.TXT", "./entry368-img.json"];
 var OBSOLETE=/(?:voice376-k1|voice383-k3|voice387-p2)\.json$/;
 var UNVERSIONED=/(?:avatar-boy|avatar-img|body-img|idioms-img|inside-img|jobs-img|olx|sx|tiles-img|topics-img)\.json$/;
-function trimImg(){return caches.open(IMG).then(function(c){return c.keys().then(function(k){
- if(k.length<=220)return;return Promise.all(k.slice(0,k.length-220).map(function(r){return c.delete(r)}))})}).catch(function(){})}
-var F=['./','./index.html','./manifest.webmanifest','./avatar297.js','./idiom304.js','./mission308.js','./print308.js','./idiom310.js','./story380-a.js','./story380-b.js','./feat363.js','./entry368.js','./science369.js','./img371.js','./sports371.js','./diversity386.js','./story371.js','./why373.js','./rec371.js','./fables391-data.js','./fables391.js','./dict374.js','./rpg374.js','./unify371.js','./back370.js','./idioms385-data.js','./idioms385.js','./fix372.js','./print373.js','./lang375.js','./ens686.js','./font376.js','./voice376.js','./routes376.js','./art376.js','./art377.js','./art378.js','./art379.js','./art380c.js','./art381s.js','./lang377.js','./safety377.js','./art381t.js','./lesson382.js','./songs384.js'];
-var F2=['./icon-192.png','./icon-512.png','./icon-maskable-512.png','./privacy.html','./ARPHICPL.TXT','./entry368-img.json'];
 var KEEP=/(?:main3\d\d|comic3\d\d|feat363\w?-img|pic314|evo326|idiom-anim304|idiom-gt310|idioms365-img|idioms385[ab]-img|fables391[abt]-img|feat366-img|feat367-img|entry368-img|sci369\w-img|why37[23]\w-img|rpg374\w-img|unify371-[\w-]+-img|fix372-[\w-]+-img|voice376-(?:n|k1|k2)|voice383-k3|voice387-(?:k1|k3|a|p1|p2|p3|p4|p5|p6|p7|p8|p9)|voice388-p2|voice389-(?:p10|p11)|art376-img|art377-img|art378-img|art379-img|art380c-img|art381t-img|diversity386[abt]-img)\.json$/;
+function mime(u){return /\.html$/.test(u)?'text/html; charset=utf-8':/\.js$/.test(u)?'text/javascript; charset=utf-8':
+ /\.webmanifest$/.test(u)?'application/manifest+json':/\.json$/.test(u)?'application/json':
+ /\.png$/.test(u)?'image/png':'text/plain; charset=utf-8'}
+function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+function sha(buf){return crypto.subtle.digest('SHA-256',buf).then(hex)}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function trimImg(n){return caches.open(IMG).then(function(c){return c.keys().then(function(k){
+ if(k.length<=n)return;return Promise.all(k.slice(0,k.length-n).map(function(r){return c.delete(r)}))})}).catch(function(){})}
+function coreNum(name){var m=/^zzyg-v(\d+)$/.exec(name);return m?+m[1]:-1}
+/* 逐步釋放可重下載空間；level 1 廢棄包+圖片修剪，2 清圖片快取，3 舊版本圖包
+   （保留最高舊核心的主檔與程式，令安裝再失敗時舊版仍可離線開啟）。 */
+function freeSpace(level){
+ if(level===1)return caches.keys().then(function(keys){return Promise.all(keys.map(function(n){
+   return caches.open(n).then(function(c){return c.keys().then(function(rs){
+    return Promise.all(rs.filter(function(r){return OBSOLETE.test(new URL(r.url).pathname)})
+     .map(function(r){return c.delete(r)}))})}).catch(function(){})}))}).then(function(){return trimImg(220)});
+ if(level===2)return caches.delete(IMG).catch(function(){});
+ return caches.keys().then(function(keys){
+  var olds=keys.filter(function(n){return n!==V&&coreNum(n)>=0})
+   .sort(function(a,b){return coreNum(b)-coreNum(a)});
+  var keepCore=olds[0];
+  return Promise.all(keys.filter(function(n){return n!==V&&n!==IMG&&n!==keepCore})
+    .map(function(n){return caches.delete(n)}))
+   .then(function(){if(!keepCore)return;return caches.open(keepCore).then(function(c){
+     return c.keys().then(function(rs){return Promise.all(rs.filter(function(r){
+       return /\.json$/i.test(new URL(r.url).pathname)}).map(function(r){return c.delete(r)}))})})});
+ }).catch(function(){});
+}
+function fetchCore(u,want){
+ /* 舊快取雜湊相同就重用；否則繞過 HTTP 快取下載，逐檔最多 3 次，雜湊不符當失敗重試。 */
+ return caches.match(u,{ignoreSearch:true}).then(function(r){
+  if(!r)return null;return r.clone().arrayBuffer().then(function(b){
+   return sha(b).then(function(h){return h===want?b:null})}).catch(function(){return null});
+ }).then(function(b){
+  if(b)return b;
+  var attempt=0;
+  function go(){attempt++;
+   return fetch(u,{cache:'no-store',credentials:'same-origin'}).then(function(r){
+    if(!r||r.status!==200)throw new Error(u+' HTTP '+(r&&r.status));
+    return r.arrayBuffer();
+   }).then(function(buf){return sha(buf).then(function(h){
+     if(h!==want)throw new Error(u+' hash mismatch');return buf})})
+   .catch(function(err){if(attempt>=3)throw err;return sleep(attempt*900).then(go)});
+  }
+  return go();
+ });
+}
+function installCore(){
+ var urls=Object.keys(CORE),got={},i=0;
+ function worker(){if(i>=urls.length)return Promise.resolve();var u=urls[i++];
+  return fetchCore(u,CORE[u]).then(function(b){got[u]=b;return worker()})}
+ return freeSpace(1).then(function(){
+  return Promise.all([worker(),worker(),worker(),worker()]);
+ }).then(function(){
+  /* 全部核實齊全才寫入；配額不足逐級清理後重寫，仍不足就拋錯令安裝失敗、舊版保留。 */
+  var level=1,fails=0;
+  function putAll(){return caches.open(V).then(function(c){
+    var chain=Promise.resolve();
+    urls.forEach(function(u){chain=chain.then(function(){
+      return c.put(u,new Response(got[u],{status:200,headers:{'Content-Type':mime(u)}}))})});
+    return chain;
+   }).catch(function(err){fails++;
+     /* 瀏覽器刪除快取後配額回收可以遲幾十秒（本機實測）：逐級清理後
+        再等候重試，唔好一次配額錯誤就放棄成版。 */
+     if(fails>9)throw err;
+     if(level<3){level++;return freeSpace(level).then(function(){return sleep(1500)}).then(putAll)}
+     return sleep(Math.min(3000*fails,12000)).then(putAll)})}
+  return putAll();
+ }).then(function(){
+  /* 非關鍵檔（圖示／私隱／授權／入口圖）逐檔容錯，缺一檔不阻升級。 */
+  return caches.open(V).then(function(c){return Promise.all(F2.map(function(u){
+   return caches.match(u,{ignoreSearch:true}).then(function(r){
+     if(r)return c.put(u,r.clone());
+     return fetch(u,{cache:'no-store'}).then(function(resp){
+       if(resp&&resp.status===200)return c.put(u,resp)})}).catch(function(){});
+  }))});
+ });
+}
 self.addEventListener('install',function(e){
- e.waitUntil(caches.open(V).then(function(c){
-  return c.addAll(F).then(function(){
-   /* entry368-img（入口 hero＋家長圖，約 202KB）入 F2 預載：首次到訪 SW 未控制頁面，
-      頁面自己 fetch 唔入 SW 快取，唔預載第二次斷網開 app 入口就冇圖；代價係首次安裝
-      多下載約 202KB（相對按需載入慳返嘅百幾 MB 好細），而且 F2 逐檔 catch，缺檔唔礙安裝。
-      圖示／私隱／授權逐個入：任何一檔缺失都唔好令成個 SW 裝唔到 */
-   return Promise.all(F2.map(function(u){return c.add(u).catch(function(){})}));
-  });
+ var wasUpdate=!!self.registration.active;
+ e.waitUntil(installCore().then(function(){
+  if(wasUpdate)return caches.open(V).then(function(c){
+   return c.put('./__zzyg-update',new Response('1'))}).catch(function(){});
  }).then(function(){return self.skipWaiting()}));
 });
 self.addEventListener('activate',function(e){
  e.waitUntil(caches.keys().then(function(keys){
+  var hadOld=keys.some(function(n){return n!==V&&coreNum(n)>=0});
+  var marker=caches.open(V).then(function(c){return c.match('./__zzyg-update')}).catch(function(){return null});
   return Promise.all(keys.filter(function(x){return x!==V&&x!==IMG}).map(function(name){
    return caches.open(name).then(function(c){
     return c.keys().then(function(reqs){
@@ -41,38 +165,64 @@ self.addEventListener('activate',function(e){
      if(!left.length)return caches.delete(name);
     });
    }).catch(function(){});
-  }));
- }).then(function(){return caches.keys()}).then(function(keys){return Promise.all(keys.map(function(n){return caches.open(n).then(function(c){return c.keys().then(function(rs){return Promise.all(rs.filter(function(r){return OBSOLETE.test(new URL(r.url).pathname)}).map(function(r){return c.delete(r)}))})})}))})
- .then(trimImg).then(function(){return self.clients.claim()}));
+  })).then(function(){return trimImg(220)})
+   .then(function(){return self.clients.claim()})
+   .then(function(){return marker}).then(function(m){
+    hadOld=hadOld||!!m;
+    /* 已卡舊版的頁面沒有新版監聽器：由本檔把已開啟頁面導航一次。
+       啟用每版只一次，故不會循環；首次安裝（無舊核心）不打擾。 */
+    if(!hadOld)return;
+    return self.clients.matchAll({type:'window'}).then(function(cs){
+     /* 不可等導航完成：導航請求要等本版啟用完成才處理，互相等待會卡住數分鐘
+        （本機實測）。只發出導航，啟用隨即完成。 */
+     cs.forEach(function(cl){
+      try{if(new URL(cl.url).origin!==self.location.origin)return}catch(err){return}
+      cl.navigate(cl.url).catch(function(){});
+     });
+    }).catch(function(){});
+   });
+ }));
 });
 self.addEventListener('fetch',function(e){
  if(e.request.method!=='GET')return;
- var url;
- try{url=new URL(e.request.url)}catch(err){return}
+ var url;try{url=new URL(e.request.url)}catch(err){return}
  if(url.origin!==self.location.origin)return;
- var core=/\.(?:html|js|webmanifest|txt)$/i.test(url.pathname)||url.pathname.endsWith('/');
+ var base='./'+url.pathname.split('/').pop();
+ if(e.request.mode==='navigate'){
+  var target=(base==='./privacy.html')?'./privacy.html':'./index.html';
+  e.respondWith(caches.open(V).then(function(c){return c.match(target)}).then(function(r){
+   if(r)return r;
+   return fetch(e.request).catch(function(){return caches.match('./index.html')});
+  }));
+  return;
+ }
+ if(CORE[base]||F2.indexOf(base)>=0){
+  /* 核心只出本版已核實快取，永不混舊版程式；快取被系統回收時才上網補回。 */
+  e.respondWith(caches.open(V).then(function(c){return c.match(base)}).then(function(r){
+   if(r)return r;
+   return fetch(e.request).then(function(resp){
+    if(resp&&resp.status===200){var cl=resp.clone();
+     caches.open(V).then(function(c){return c.put(base,cl)}).catch(function(){})}
+    return resp;
+   }).catch(function(){return new Response('',{status:504})});
+  }));
+  return;
+ }
  e.respondWith(
-  caches.open(V).then(function(c){return c.match(e.request)}).then(function(r){
-   if(r)return r;
-   return caches.open(IMG).then(function(c){return c.match(e.request)});
-  }).then(function(r){
-   if(r)return r;
-   return caches.match(e.request); /* 舊快取保留落嚟嘅版本化圖 bundle */
+  caches.open(IMG).then(function(c){return c.match(e.request)}).then(function(r){
+   return r||caches.match(e.request);
   }).then(function(r){
    if(r&&UNVERSIONED.test(url.pathname)){
-    e.waitUntil(fetch(e.request).then(function(resp){if(resp&&resp.status===200)return caches.open(IMG).then(function(c){return c.put(e.request,resp)})}).catch(function(){}));
+    e.waitUntil(fetch(e.request).then(function(resp){
+     if(resp&&resp.status===200)return caches.open(IMG).then(function(c){return c.put(e.request,resp)})}).catch(function(){}));
     return r}
    if(r)return r;
    return fetch(e.request).then(function(resp){
-    if(resp&&resp.status===200){
-     var cl=resp.clone();
-     caches.open(core?V:IMG).then(function(c){return c.put(e.request,cl)}).then(function(){if(!core)return trimImg()}).catch(function(){});
-    }
+    if(resp&&resp.status===200){var cl=resp.clone();
+     caches.open(IMG).then(function(c){return c.put(e.request,cl)})
+      .then(function(){return trimImg(220)}).catch(function(){})}
     return resp;
-   }).catch(function(){
-    if(e.request.mode==='navigate')return caches.match('./index.html');
-    return new Response('',{status:504});
-   });
+   }).catch(function(){return new Response('',{status:504})});
   })
  );
 });
