@@ -1,4 +1,4 @@
-/* 《字字有故事》v180（進階十三至十七及常用補充真人錄音已核實部分共 1,148 段整合，voice390 按級懶載入；須試聽／異讀待決定 142 段維持系統朗讀；標音同步縱、衷、絨、瀕、蔭、竄六項）。更新機制沿用 v176 救援版，全部保留。
+/* 《字字有故事》v181（合併試聽 144 號全數整合：新增真人錄音片段 142 段，voice391 按級懶載入，真人索引累計 2,236 字／4,483 段；標音同步慷、藉、舍、嗓、筒、璃、韌、劈、醃、購、尷、儘、桌等項，詳見 voice376.js 頂部）。更新機制沿用 v176 救援版，全部保留。
    為甚麼改：舊版 install 用 cache.addAll 一次預載 45 項（「./」與 index.html 同一份
    約 5 MB 主檔下載及儲存兩次，核心合共約 11.9 MB），任何一檔失敗、網絡中斷或
    儲存配額不足，整個新版安裝靜默失敗、舊版繼續，使用者重開多次仍是舊版。
@@ -16,9 +16,9 @@
    5. 離線：導航出已核實齊全的核心主檔；未載過的圖包回 504，應用程式本身有後備。
    維護注意：CORE 雜湊是本版核心的精確清單；日後改任何核心檔，必須同批更新
    本檔版本與雜湊，否則安裝會因雜湊不符而安全地停留在舊版。 */
-var V='zzyg-v180',IMG='zzyg-img';
+var V='zzyg-v181',IMG='zzyg-img';
 var CORE={
-"./index.html": "8879a46790af3dc2d674fc0e91928c7f975ac36a4bbbde03ecce71244bf296fb",
+"./index.html": "9efe455f05159e6393425dcf055021a6e7ebd38aff621f7c48a4a0e9d8f6aa5e",
 "./manifest.webmanifest": "5801df51d195ec465cf9fa2c5c9771f1cc135ffbfeff9abad20ed6ee4eaaad12",
 "./hair392.js": "e264217024f30389e9a41ec38a04c5812b73d728163f2812ffd95dae32463d3d",
 "./avatar297.js": "0ac8282eaf54dd2a576ccb77703391d890ab59606d456c6ac24211196f97b35f",
@@ -50,7 +50,7 @@ var CORE={
 "./lang375.js": "feea0e6d32c1e0b3bd5b730a980ee69c549cf4dd5aec52dee5500942bc7887f7",
 "./ens686.js": "966c1ecb5d275b2ec1e5ae2d907b4107a31e273d6c2eb4c350d1a0f83ef15d32",
 "./font376.js": "8a8764a4c6e33c54b6bb3786e9796dafe081d341ba963a173a2f5ce53cbe90db",
-"./voice376.js": "d64683b74b69fadc6badfc9d6ff6f3eb9bcf02a05255966b99fc083c6a184b40",
+"./voice376.js": "5b5a1fad778db8d345f827734c04cc0207f412e3078339ff5818e75c58d76367",
 "./routes376.js": "f1b92686bdcd40e4730c14d29252919d2262b29f68c012988cea258a9b298376",
 "./art376.js": "1752e24e7110b23b0766b619a3414ecdf6131d9618168450362f871155b410c8",
 "./art377.js": "540a75c358e06908a16fb0e794c185593b49e007f2701d24efcaa48f5ca20528",
@@ -65,9 +65,9 @@ var CORE={
 "./songs384.js": "29f050890505e82c4e0165d53305954f6a23a4cb432a3c7b48b45b0fb167611a"
 };
 var F2=["./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./privacy.html", "./ARPHICPL.TXT", "./entry368-img.json"];
-var OBSOLETE=/(?:voice376-k1|voice383-k3|voice387-p2)\.json$/;
+var OBSOLETE=/(?:voice376-k1|voice383-k3|voice387-p2|voice390-(?:p12|p13|p14|p15|p16|sup))\.json$/;
 var UNVERSIONED=/(?:avatar-boy|avatar-img|body-img|idioms-img|inside-img|jobs-img|olx|sx|tiles-img|topics-img)\.json$/;
-var KEEP=/(?:main3\d\d|comic3\d\d|feat363\w?-img|pic314|evo326|idiom-anim304|idiom-gt310|idioms365-img|idioms394[ab]-img|fables391[abt]-img|feat366-img|feat367-img|entry368-img|sci369\w-img|why37[23]\w-img|rpg374\w-img|unify371-[\w-]+-img|fix372-[\w-]+-img|voice376-(?:n|k1|k2)|voice383-k3|voice387-(?:k1|k3|a|p1|p2|p3|p4|p5|p6|p7|p8|p9)|voice388-p2|voice389-(?:p10|p11)|voice390-(?:p12|p13|p14|p15|p16|sup)|art376-img|art377-img|art378-img|art379-img|art380c-img|art381t-img|diversity393[abt]-img|hair392-masks)\.json$/;
+var KEEP=/(?:main3\d\d|comic3\d\d|feat363\w?-img|pic314|evo326|idiom-anim304|idiom-gt310|idioms365-img|idioms394[ab]-img|fables391[abt]-img|feat366-img|feat367-img|entry368-img|sci369\w-img|why37[23]\w-img|rpg374\w-img|unify371-[\w-]+-img|fix372-[\w-]+-img|voice376-(?:n|k1|k2)|voice383-k3|voice387-(?:k1|k3|a|p1|p2|p3|p4|p5|p6|p7|p8|p9)|voice388-p2|voice389-(?:p10|p11)|voice391-(?:p12|p13|p14|p15|p16|sup)|art376-img|art377-img|art378-img|art379-img|art380c-img|art381t-img|diversity393[abt]-img|hair392-masks)\.json$/;
 function mime(u){return /\.html$/.test(u)?'text/html; charset=utf-8':/\.js$/.test(u)?'text/javascript; charset=utf-8':
  /\.webmanifest$/.test(u)?'application/manifest+json':/\.json$/.test(u)?'application/json':
  /\.png$/.test(u)?'image/png':'text/plain; charset=utf-8'}
