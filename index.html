@@ -2768,7 +2768,7 @@ try{
 }catch(e){}
 
 /* ---------- 對外介面 + 初始化 ---------- */
-window.V2={switchProfile:switchProfile,addProfileFromForm:addProfileFromForm,deleteCurrent:deleteCurrent,setPhon:setPhon,cyclePhon:cyclePhon,printCards:printCards,previewPrint:previewPrint,printTog:printTog,printAll:printAll,exportBackup:exportBackup,importBackup:importBackup,weeklyHtml:weeklyHtml,phonetic:phonetic,chooseChild:chooseChild,showGate:showGate,hideGate:hideGate,addProfileFromStart:addProfileFromStart,parentFromGate:parentFromGate,cycleLang:cycleLang,getProfiles:function(){return V2.profiles},saveProfiles:function(){saveProfiles()},logDay:function(){try{logPlay()}catch(e){}}};
+window.V2={switchProfile:switchProfile,addProfileFromForm:addProfileFromForm,deleteCurrent:deleteCurrent,setPhon:setPhon,cyclePhon:cyclePhon,printCards:printCards,previewPrint:previewPrint,printTog:printTog,printAll:printAll,exportBackup:exportBackup,importBackup:importBackup,weeklyHtml:weeklyHtml,phonetic:phonetic,chooseChild:chooseChild,showGate:showGate,hideGate:hideGate,addProfileFromStart:addProfileFromStart,parentFromGate:parentFromGate,cycleLang:cycleLang,getProfiles:function(){return V2.profiles},saveProfiles:function(){return saveProfiles()} /* v392：回傳寫入讀回結果，髮色購買判斷失敗還原 */,logDay:function(){try{logPlay()}catch(e){}}};
 loadProfiles();
 try{
   var vm=$('vm');
@@ -18364,6 +18364,7 @@ try{
   }
 }catch(e){}
 </script>
+<script src="hair392.js"></script>
 <script src="avatar297.js"></script>
 <script>
 /* ===== v2.59：個人化頭像＋星星商店（第一期） =====
@@ -18478,8 +18479,8 @@ function avItem(id){return AVMAP[id]||null}
 var AVCOLS=[
  {id:'hc_black',zh:'黑色',en:'Black',price:0,main:'#33302e',dark:'#241f1d'},
  {id:'hc_dbrown',zh:'深啡色',en:'Dark brown',price:0,main:'#4a2e1e',dark:'#382217'},
- {id:'hc_brown',zh:'啡色',en:'Brown',price:0,main:'#7a4a26',dark:'#5f3820'},
- {id:'hc_gold',zh:'金色',en:'Gold',price:20,main:'#eda913',dark:'#c78d12'},
+ {id:'hc_brown',zh:'淺啡色',en:'Light brown',price:0,main:'#7a4a26',dark:'#5f3820'},
+ {id:'hc_gold',zh:'金色',en:'Gold',price:0,main:'#eda913',dark:'#c78d12'},
  {id:'hc_red',zh:'紅色',en:'Red',price:20,main:'#c93a2e',dark:'#a02c22'},
  {id:'hc_pink',zh:'粉紅色',en:'Pink',price:30,main:'#ff7eb6',dark:'#f05a9c'},
  {id:'hc_blue',zh:'藍色',en:'Blue',price:30,main:'#4d96ff',dark:'#2f74d6'},
@@ -19106,6 +19107,7 @@ function avData(){
  if(!d.pet){ d.pet='pet_none'; mig=true; }
  if(d.gender!=='boy'&&d.gender!=='girl'){ d.gender='girl'; mig=true; } /* v3.00：舊檔／舊備份冇欄位＝女孩 */
  AVI.forEach(function(it){ if(it.price===0&&d.owned.indexOf(it.id)<0){ d.owned.push(it.id); mig=true; } });
+ if(window.HAIR392&&HAIR392.normalizeAll(d)) mig=true; /* v392：舊髮色正規化（見 hair392.js） */
  if(mig){ try{V2.saveProfiles()}catch(e){} }
  return d;
 }
@@ -19241,7 +19243,9 @@ function avOverlay297(w,opt){
 function avStage297(w,opt){
  opt=opt||{}; w=w||avDef();
  if(window.AV300) w=AV300.eff(w,avRefresh300); /* v3.00：男孩圖未到／失敗＝女孩圖＋女孩錨點 */
+ if(window.HAIR392) w.hc=HAIR392.valid(w.hc);
  var it=avItem(w.outfit), img=(w.gender==='boy'&&window.AV300)?AV300.boyHtml(w.outfit,it?avName(it,w.gender):'',avEsc295):avImgHtml295(w.outfit,it?avName(it,w.gender):'');
+ if(img&&window.HAIR392) img=HAIR392.tag(img,w); /* v392：後備判斷之後標記，遮罩跟實際顯示圖 */
  if(!img) return '<div class="avstage297"><div class="avfb297">'+avSVG(w)+'</div>'+avOverlay297(w,{noWear:1,noPet:opt.noPet,noFrame:opt.noFrame})+'</div>';
  var _o299={}; for(var _k299 in opt)_o299[_k299]=opt[_k299]; _o299.noPet=1;
  var inner=img+((!opt.noPet&&window.AV299PET)?window.AV299PET(w.pet,avA297(w.outfit,w.gender),avImg295(w.pet)):'')+avOverlay297(w,_o299);
@@ -19305,6 +19309,7 @@ function avRender(){
  h+='<div class="bar"><button class="btn l" onclick="AV259.close()">← '+avtB('返回','Back')+'</button><span class="sub">🎨 '+avtB('我的造型','My Look')+'</span><span class="sub">⭐ '+d.stars+'</span></div>';
  if(window.AV300) h+=AV300.row(avPrev.gender,avtB);
  h+=avPreview295(d,avSt);
+ if(window.HAIR392) h+=HAIR392.ui(d,avPrev);
  h+='<div class="avtabs">'+AVCATS.map(function(c){ return '<button class="avtab'+(avTab===c[0]?' on':'')+'" onclick="AV259.tab(\''+c[0]+'\')">'+avtB(c[1],c[2])+'</button>'; }).join('')+'</div>';
  h+='<div class="avgrid">';
  AVI.forEach(function(it){
@@ -19606,7 +19611,7 @@ function avTick(){
 try{ avCornerUpd(); }catch(e){}
 try{ avDailyUpd(); }catch(e){}
 try{ avImgLoad295(); }catch(e){} /* v2.97：角落主角要圖，開 app 就載（有快取） */
-try{ window.AV259._297={stage:avStage297,overlay:avOverlay297,anchors:AVA297,items:AVI,cats:AVCATS,showGlass:avShowGlass297,showAcc:avShowAcc297,data:avData,worn:avWorn,name:avName,note:avNote297,prev:function(){return avPrev},render:avRender,streakSync:avStreakSync}; }catch(e){}
+try{ window.AV259._297={stage:avStage297,overlay:avOverlay297,anchors:AVA297,items:AVI,cats:AVCATS,showGlass:avShowGlass297,showAcc:avShowAcc297,data:avData,worn:avWorn,name:avName,note:avNote297,prev:function(){return avPrev},render:avRender,corner:avCornerUpd,streakSync:avStreakSync}; }catch(e){}
 setInterval(function(){ try{avTick()}catch(e){} },2000);
 try{ window.AV259._timer292={tick:avTick,rollover:avRollover293,today:avToday,set:function(t,a){avLastT=t;avLastAct=a;},get:function(){return {lastTick:avLastT,lastAct:avLastAct};}}; }catch(e){}
 })();
