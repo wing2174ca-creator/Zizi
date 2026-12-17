@@ -17360,14 +17360,15 @@ try{
     var dCY=document.createElement('div');
     dCY.id='v2cyzone';
     dCY.innerHTML='<h3 class="sec">🎓 四字成語</h3><p>'+
-      '<button class="btn g" onclick="CY.open()">🎓 成語圖書館</button></p>'+
-      '<p class="sub">114 句四字成語，按級別分組：每句有由來故事、意思同英文。課程字撳得開字卡，未入課程嘅字有讀音意思小卡。</p>';
+      '<button class="btn g" onclick="CY.open()">🎓 成語圖書館</button> '+
+      '<button class="btn g" onclick="window.FAB391&&FAB391.list()">🦊 寓言故事</button></p>'+
+      '<p class="sub">113 句四字成語，按級別分組：每句有由來故事、意思同英文。課程字撳得開字卡，未入課程嘅字有讀音意思小卡。另有 13 則寓言故事。</p>';
     zlCY.appendChild(dCY);
   }
 }catch(e){}
 
 /* ---------- 數據（正本：成語-data.json） ---------- */
-var CY_DATA=[]; /* v169：114 句資料在 idioms385-data.js（頁尾同步載入、sw 核心預載） */
+var CY_DATA=[]; /* v169：114 項資料在 idioms385-data.js（頁尾同步載入、sw 核心預載）；v175：含《龜兔賽跑》寓言一項，成語介面過濾後 113 句 */
 var CY_ORDER=['N','K','K2','K3','A','P1','P2','P3','P4','P5','P6','P7','P8','P9','P10','P11','P12','P13','P14','P15','P16','SUP'];
 var CY_LVN={N:'牙牙班',K:'低班',K2:'中班',K3:'高班',A:'進階一',P1:'進階二',P2:'進階三',P3:'進階四',P4:'進階五',P5:'進階六',P6:'進階七',P7:'進階八',P8:'進階九',P9:'進階十',P10:'進階十一',P11:'進階十二',P12:'進階十三',P13:'進階十四',P14:'進階十五',P15:'進階十六',P16:'進階十七',SUP:'常用補充'};
 var CY_LVEN={N:'Nursery',K:'K1',K2:'K2',K3:'K3',A:'Advanced 1',P1:'Advanced 2',P2:'Advanced 3',P3:'Advanced 4',P4:'Advanced 5',P5:'Advanced 6',P6:'Advanced 7',P7:'Advanced 8',P8:'Advanced 9',P9:'Advanced 10',P10:'Advanced 11',P11:'Advanced 12',P12:'Advanced 13',P13:'Advanced 14',P14:'Advanced 15',P15:'Advanced 16',P16:'Advanced 17',SUP:'Everyday Extras'};
@@ -17427,27 +17428,47 @@ function CYsayYue(t){ try{ V26.sayYue(t); }catch(e){ try{ say(t); }catch(e2){} }
 function CYsayMand(t){ try{ V26.sayMand(t); }catch(e){ try{ twSpeak(t); }catch(e2){} } }
 function CYsayEn(t){ try{ spk(t,'en'); }catch(e){ try{ if(typeof en==='function') en(t); }catch(e2){} } }
 
+/* v175：CY_DATA 保留 114 項與原索引（龜兔賽跑索引 65，kind fable，錄音／備份／動畫鍵不搬）；
+   成語介面一律過濾寓言，顯示 113 句。 */
+function CYidiomIdx(){
+  var out=[];
+  CY_DATA.forEach(function(it,i){ if(it.kind!=='fable') out.push(i); });
+  return out;
+}
 function CYlevels(){
   var seen={}, out=[];
-  CY_DATA.forEach(function(it){ if(!seen[it.level]){ seen[it.level]=1; out.push(it.level); } });
+  CYidiomIdx().forEach(function(i){ var it=CY_DATA[i]; if(!seen[it.level]){ seen[it.level]=1; out.push(it.level); } });
   out.sort(function(a,b){ return CY_ORDER.indexOf(a)-CY_ORDER.indexOf(b); });
   return out;
 }
 function CYbyLevel(lv){
   var out=[];
-  CY_DATA.forEach(function(it,i){ if(it.level===lv) out.push(i); });
+  CY_DATA.forEach(function(it,i){ if(it.level===lv && it.kind!=='fable') out.push(i); });
   return out;
 }
 function CYhomePage(){
   CY._page={kind:'home'};
-  var h='<p class="sub">'+tCY('成語係四隻字組成嘅小故事。撳一個級別，睇嗰級嘅成語；學齊課程入面嘅字嗰句會出 ✅。','Idioms are tiny stories made of four characters. Tap a level to see its idioms; a ✅ means you have learned all its characters from the course.')+'</p>';
+  var h='<p class="sub"><b>'+ZZT('四字成語共 '+CYidiomIdx().length+' 句','四字成語共 '+CYidiomIdx().length+' 句',CYidiomIdx().length+' four-character idioms')+'</b> · '+tCY('成語係四隻字組成嘅小故事。撳一個級別，睇嗰級嘅成語；學齊課程入面嘅字嗰句會出 ✅。','Idioms are tiny stories made of four characters. Tap a level to see its idioms; a ✅ means you have learned all its characters from the course.')+'</p>'
+    +'<p><button class="btn g" style="font-size:19px" onclick="CY.all()">🎓 '+ZZT('睇全部 '+CYidiomIdx().length+' 句','看全部 '+CYidiomIdx().length+' 句','See all '+CYidiomIdx().length+' idioms')+'</button></p>';
   h+='<div class="grid">';
   CYlevels().forEach(function(lv){
     var n=CYbyLevel(lv).length;
     h+='<div class="cell" onclick="CY.level(\''+lv+'\')"><span class="e">🎓</span><span class="w">'+tCY(CY_LVN[lv]||lv, CY_LVEN[lv]||lv)+'</span><span class="n">'+n+' '+tCY('句','idioms')+'</span></div>';
   });
   h+='</div>';
-  CYzPage(tCY('成語圖書館','Idiom library'), h, "show('home')");
+  CYzPage(tCY('成語圖書館','Idiom library')+' · '+CYidiomIdx().length, h, "show('home')");
+}
+function CYallPage(){
+  CY._page={kind:'all'};
+  var h='<p class="sub">'+ZZT('全部 '+CYidiomIdx().length+' 句四字成語，按級別排好，撳一句就睇到。','全部 '+CYidiomIdx().length+' 句四字成語，按級別排好，按一句就可以看。','All '+CYidiomIdx().length+' idioms, grouped by level. Tap one to read it.')+'</p>';
+  CYlevels().forEach(function(lv){
+    h+='<h3 class="sec">'+tCY(CY_LVN[lv]||lv, CY_LVEN[lv]||lv)+' · '+CYbyLevel(lv).length+' '+tCY('句','idioms')+'</h3>';
+    CYbyLevel(lv).forEach(function(i){
+      var it=CY_DATA[i];
+      h+='<p><button class="btn" style="font-size:20px" onclick="CY.detail('+i+')">'+it.emoji+' '+escCY(it.idiom)+(CYlearned(it)?' ✅':'')+'</button></p>';
+    });
+  });
+  CYzPage(ZZT('全部四字成語','全部四字成語','All idioms')+' · '+CYidiomIdx().length, h, "CY.open()");
 }
 function CYlevelPage(lv){
   CY._page={kind:'level',arg:lv};
@@ -17464,7 +17485,7 @@ function CYdetailPage(i){
   CY._page={kind:'detail',arg:i};
   var h='';
   if(window.IDPIC)h+=window.IDPIC(it);
-  if(it.kind==='fable')h+='<div class="story">'+ZZT('寓言故事：《龜兔賽跑》係伊索寓言，唔係中國成語；放喺度一齊學堅持到底嘅道理。','寓言故事：《龜兔賽跑》是伊索寓言，不是中國成語；放在這裏一起學習堅持到底的道理。','A fable: The Tortoise and the Hare is one of Aesop\'s fables, not a Chinese idiom. It is here so we can learn about keeping going.')+'</div>';
+  if(it.kind==='fable')h+='<div class="story">'+ZZT('寓言故事：《龜兔賽跑》係伊索寓言，唔係中國成語；而家喺寓言故事區，一齊學堅持到底嘅道理。','寓言故事：《龜兔賽跑》是伊索寓言，不是中國成語；現在在寓言故事區，一起學習堅持到底的道理。','A fable: The Tortoise and the Hare is one of Aesop\'s fables, not a Chinese idiom. It lives with the fables now, so we can learn about keeping going.')+'</div>';
   if(CYlearned(it)) h+='<p class="sub">✅ '+tCY('呢句課程入面嘅字你都學過啦，好叻！','You have learned all the course characters in this idiom — well done!')+'</p>';
   /* 四隻大字：撳得開字卡，下面係讀音 */
   h+='<div style="display:flex;gap:8px;justify-content:center;text-align:center;margin:10px 0">';
@@ -17494,13 +17515,20 @@ function CYdetailPage(i){
   h+='<h3 class="sec">🇨🇦 English</h3>'+
      '<div class="story" style="border-left-color:var(--acc2)"><b>'+escCY(it.en)+'</b><br>'+escCY(it.enStory)+'<br>'+
      '<button class="btn" onclick="CY.sayEnIdx('+i+')">🔊 English</button></div>';
-  h+='<p class="sub">'+tCY('級別：','Level: ')+tCY((CY_LVN[it.level]||it.level)+' '+it.level,(CY_LVEN[it.level]||it.level))+' '+tCY('（按課程字入面最遲學嗰級；未入課程嘅字喺呢度學）','(set by the latest course character; characters not in the course can be learned here)')+'</p>';
-  /* v2.50：上一句／下一句（全表順序，兩端省略唔 disable） */
+  if(it.kind!=='fable')h+='<p class="sub">'+tCY('級別：','Level: ')+tCY((CY_LVN[it.level]||it.level)+' '+it.level,(CY_LVEN[it.level]||it.level))+' '+tCY('（按課程字入面最遲學嗰級；未入課程嘅字喺呢度學）','(set by the latest course character; characters not in the course can be learned here)')+'</p>';
+  /* v2.50 上一句／下一句；v175：成語在 113 句清單內移動（64↔66，跳過龜兔），
+     龜兔是寓言第 1 則，下一則去新寓言。 */
   var _nv='';
-  if(i>0)_nv+='<button class="btn l" onclick="CY.detail('+(i-1)+')">'+tCY('← 上一句','← Prev')+'</button> ';
-  if(i<CY_DATA.length-1)_nv+='<button class="btn l" onclick="CY.detail('+(i+1)+')">'+tCY('下一句 →','Next →')+'</button>';
+  if(it.kind==='fable'){
+    _nv+='<button class="btn l" onclick="window.FAB391&&FAB391.detail(1)">'+ZZT('下一則 →','下一則 →','Next fable →')+'</button>';
+  }else{
+    var _ids=CYidiomIdx(), _pos=_ids.indexOf(i);
+    if(_pos>0)_nv+='<button class="btn l" onclick="CY.detail('+_ids[_pos-1]+')">'+tCY('← 上一句','← Prev')+'</button> ';
+    if(_pos>=0&&_pos<_ids.length-1)_nv+='<button class="btn l" onclick="CY.detail('+_ids[_pos+1]+')">'+tCY('下一句 →','Next →')+'</button>';
+  }
   if(_nv)h+='<p style="text-align:center;margin-top:10px">'+_nv.replace(/\s+$/,'')+'</p>';
-  CYzPage(tCY('四字成語 · '+it.idiom,'Idiom · '+it.idiom), h, "CY.level('"+it.level+"')");
+  if(it.kind==='fable')CYzPage(ZZT('寓言故事 · '+it.idiom,'寓言故事 · '+it.idiom,'Fable · The Tortoise and the Hare'), h, "window.FAB391&&FAB391.list()");
+  else CYzPage(tCY('四字成語 · '+it.idiom,'Idiom · '+it.idiom), h, "CY.level('"+it.level+"')");
 }
 
 /* togEB 包裝：轉語言嗰陣重畫而家嗰頁（同 V236 做法一樣） */
@@ -17527,6 +17555,7 @@ window.CY={
     try{ show('home'); }catch(e){}
   },
   level:function(lv){ CYlevelPage(lv); },
+  all:function(){ CYallPage(); },
   detail:function(i){ CYdetailPage(i); },
   openChar:function(c){ try{ V26.openChar(c); }catch(e){} },
   /* v169 表外字同頁小卡：只顯示讀音意思同朗讀，不跳轉、不寫進度、不派星 */
@@ -17569,11 +17598,13 @@ window.CY={
   _renderPage:function(){
     var p=CY._page; if(!p) return;
     if(p.kind==='home') CYhomePage();
+    else if(p.kind==='all') CYallPage();
     else if(p.kind==='level') CYlevelPage(p.arg);
     else if(p.kind==='detail') CYdetailPage(p.arg);
   },
   /* 測試接口 */
-  count:function(){ return CY_DATA.length; },
+  count:function(){ return CYidiomIdx().length; }, /* v175：成語 113；原始登記表長度見 rawCount */
+  rawCount:function(){ return CY_DATA.length; },
   levels:function(){ return CYlevels(); },
   byLevel:function(lv){ return CYbyLevel(lv).length; },
   found:function(idiom){
@@ -21288,7 +21319,8 @@ try{
     PEN['🔠 英文生字']='🔠 English Words'; PEN['英文生字']='English Words';
     PEN['🎓 四字成語']='🎓 Idioms'; PEN['四字成語']='Idioms';
     PEN['🎓 成語圖書館']='🎓 Idiom library'; PEN['成語圖書館']='Idiom library';
-    PEN['114 句四字成語，按級別分組：每句有由來故事、意思同英文。課程字撳得開字卡，未入課程嘅字有讀音意思小卡。']='114 four-character idioms, grouped by level: each has an origin story, a meaning and English. Course characters open their cards; characters not in the course have a small pronunciation and meaning card.';
+    PEN['113 句四字成語，按級別分組：每句有由來故事、意思同英文。課程字撳得開字卡，未入課程嘅字有讀音意思小卡。另有 13 則寓言故事。']='113 four-character idioms, grouped by level: each has an origin story, a meaning and English. Course characters open their cards; characters not in the course have a small pronunciation and meaning card. There are also 13 fables.';
+    PEN['🦊 寓言故事']='🦊 Fables'; PEN['寓言故事']='Fables';
     PEN['🌨️ 冬天生活']='🌨️ Winter life'; PEN['冬天生活']='Winter life';
   }
 }catch(e){}
@@ -22103,12 +22135,12 @@ try{
 (function(){
 'use strict';
 var MODULES=[
-['AV297LIB','avatar297.js',1],['CY_DATA','idioms385-data.js',0],['IDIOM304_open','idiom304.js',0],
+['AV297LIB','avatar297.js',1],['CY_DATA','idioms385-data.js',0],['FAB391_DATA','fables391-data.js',0],['IDIOM304_open','idiom304.js',0],
 ['MS308','mission308.js',0],['P308','print308.js',1],['IDIOM310_open','idiom310.js',0],
 ['ENTRY368','entry368.js'],['STORY380_A','story380-a.js'],['STORY380_B','story380-b.js'],
 ['FEAT363','feat363.js',1],['SCI369','science369.js'],['ZZ371_IMG','img371.js'],
 ['ZZ371_SPORTS','sports371.js'],['DIVERSITY386','diversity386.js'],['ZZ371_STORY','story371.js'],
-['WHY373','why373.js'],['ZZ371_REC','rec371.js'],['DICT374','dict374.js'],['RPG374','rpg374.js'],
+['WHY373','why373.js'],['ZZ371_REC','rec371.js'],['FAB391','fables391.js'],['DICT374','dict374.js'],['RPG374','rpg374.js'],
 ['ZZ371','unify371.js'],['BACK370','back370.js'],['IDIOMS385','idioms385.js'],['ZZ372','fix372.js'],
 ['PRINT373','print373.js'],['LANG375','lang375.js'],['ENS686','ens686.js'],['FONT376','font376.js'],
 ['VOICE376','voice376.js'],['ROUTES376','routes376.js'],['ART376','art376.js'],['ART377','art377.js'],
@@ -22116,7 +22148,7 @@ var MODULES=[
 ['LANG377','lang377.js'],['SAFETY377','safety377.js'],['ART381T','art381t.js'],['LESSON382','lesson382.js'],
 ['SONGS384','songs384.js']];
 ZZLOAD.modules=MODULES.map(function(m){return m[1]});
-function ready(m){return !!window[m[0]]}
+function ready(m){var v=window[m[0]];return Array.isArray(v)?v.length>0:!!v} /* v175：CY_DATA=[] 佔位不再誤判就緒，同步檔失敗會真重試 */
 function once(m){return new Promise(function(res){
  if(ready(m)){res(true);return}
  var s=document.createElement('script'),done=false;
