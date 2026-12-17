@@ -1,4 +1,4 @@
-/* 《字字有故事》v169 新成語 48 句主圖：版本化圖包 idioms385a-img.json／idioms385b-img.json 按需載入（獨立驗證時單包 5.38 MB 超過 GitHub 推送上限，拆為兩包，圖像位元組不變）。
+/* 《字字有故事》新成語 48 句主圖（v178：16 張曾縮小加羽化柔邊的圖恢復清晰原圖，其餘 32 張位元組不變；版本化圖包 idioms394a-img.json／idioms394b-img.json 按需載入，拆兩包因推送上限）。
    共用進行中請求；失敗按 600／1500／3000 毫秒重試三次，仍失敗清走進行中狀態
    並冷卻 30 秒（避免畫面觀察器頻密重打），冷卻後再入頁可再試。
    詳情失敗移除佔位只留文字；不改進度、星星、錄音或備份格式，不覆蓋舊圖包。 */
@@ -21,7 +21,7 @@ function swap(){
 function drop(){document.querySelectorAll('.idiompic385[data-idiom385]').forEach(function(e){e.remove()})}
 function attempt(n){
  attempts++;
- return Promise.all(['idioms385a-img.json','idioms385b-img.json'].map(function(u){
+ return Promise.all(['idioms394a-img.json','idioms394b-img.json'].map(function(u){
     return fetch(u).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})}))
   .then(function(a){var j={};a.forEach(function(x){if(!x||typeof x!=='object')throw new Error('empty');
     Object.keys(x).forEach(function(k){j[k]=x[k]})});

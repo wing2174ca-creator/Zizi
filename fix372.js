@@ -454,6 +454,7 @@ try{
  var st=document.createElement('style');st.id='c372css';
  st.textContent='@media screen{'
  +'.c372-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin:0 0 8px;background:#f3e3cb}'
+ +'.c372-idiom .c372-img{aspect-ratio:1!important;object-fit:contain!important}' /* v178：成語縮圖正方形完整顯示，不再 4:3 裁走頭腳（舊圖近正方形，只留極窄邊） */
  +'.c372-ce{display:block;font-size:0;line-height:0;margin:0 0 8px}'
  +'.c372-ce img{display:block;width:100%!important;height:auto!important;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:#f3e3cb}'
  +'.c372-card{background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--line)!important;'
