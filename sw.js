@@ -1,4 +1,4 @@
-/* 《字字有故事》v182（加拿大區自動朗讀跟隨語言模式：主題卡中文模式讀中文詞＋講解句、對照模式中英並讀、純英文模式讀英文；歌卡補回自動朗讀；小測驗中文題在純英文模式改播英文）。更新機制沿用 v176 救援版，全部保留。
+/* 《字字有故事》v183（兒歌版權處理：更換 4 首有可靠來源版本、移除 5 首及農場歌中文一節，兒歌共 13 首；其餘沿用 v182）基於 v182（加拿大區自動朗讀跟隨語言模式：主題卡中文模式讀中文詞＋講解句、對照模式中英並讀、純英文模式讀英文；歌卡補回自動朗讀；小測驗中文題在純英文模式改播英文）。更新機制沿用 v176 救援版，全部保留。
    為甚麼改：舊版 install 用 cache.addAll 一次預載 45 項（「./」與 index.html 同一份
    約 5 MB 主檔下載及儲存兩次，核心合共約 11.9 MB），任何一檔失敗、網絡中斷或
    儲存配額不足，整個新版安裝靜默失敗、舊版繼續，使用者重開多次仍是舊版。
@@ -16,9 +16,9 @@
    5. 離線：導航出已核實齊全的核心主檔；未載過的圖包回 504，應用程式本身有後備。
    維護注意：CORE 雜湊是本版核心的精確清單；日後改任何核心檔，必須同批更新
    本檔版本與雜湊，否則安裝會因雜湊不符而安全地停留在舊版。 */
-var V='zzyg-v182',IMG='zzyg-img';
+var V='zzyg-v183',IMG='zzyg-img';
 var CORE={
-"./index.html": "a8addc572ce82b18a772a5196935d689e16d05737542a302d4d9e938af4921c6",
+"./index.html": "0e8a9c03c0efb76d65e494fdd428ebbf436057b38e6f2572b7f6e32ff1d41132",
 "./manifest.webmanifest": "5801df51d195ec465cf9fa2c5c9771f1cc135ffbfeff9abad20ed6ee4eaaad12",
 "./hair392.js": "e264217024f30389e9a41ec38a04c5812b73d728163f2812ffd95dae32463d3d",
 "./avatar297.js": "0ac8282eaf54dd2a576ccb77703391d890ab59606d456c6ac24211196f97b35f",
@@ -62,7 +62,7 @@ var CORE={
 "./safety377.js": "6391324a00ce8eb4bad6526b34d4b9e9c23c005207a7a479729c2f327253be3e",
 "./art381t.js": "0003fa8992cb88c26b9dd8591a600021b0efc76dea51f484f22136f6a35b51c8",
 "./lesson382.js": "086444f7a9a93f425791c99091f84a4b06e531df86a82c250f56988e6da1446d",
-"./songs384.js": "29f050890505e82c4e0165d53305954f6a23a4cb432a3c7b48b45b0fb167611a"
+"./songs384.js": "21cf4248bf5d5dcc7e6f9ad05b11b6d96d833841a8f0d345bd23825948b4c978"
 };
 var F2=["./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./privacy.html", "./ARPHICPL.TXT", "./entry368-img.json"];
 var OBSOLETE=/(?:voice376-k1|voice383-k3|voice387-p2|voice390-(?:p12|p13|p14|p15|p16|sup))\.json$/;
