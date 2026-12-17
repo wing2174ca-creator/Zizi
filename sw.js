@@ -1,4 +1,4 @@
-/* 《字字有故事》v178（16 張四字成語主圖恢復清晰原圖 idioms394 按需圖包＋成語縮圖正方形完整顯示；內容數目不回歸：四字成語 113 句／寓言 13 則）。更新機制沿用 v176 救援版，全部保留。
+/* 《字字有故事》v179（答案選項與幼稚園主題文字回復普通純文字、整句選項全寬單欄；題目、答案、星星、進度與圖包不變，內容數目不回歸）。更新機制沿用 v176 救援版，全部保留。
    為甚麼改：舊版 install 用 cache.addAll 一次預載 45 項（「./」與 index.html 同一份
    約 5 MB 主檔下載及儲存兩次，核心合共約 11.9 MB），任何一檔失敗、網絡中斷或
    儲存配額不足，整個新版安裝靜默失敗、舊版繼續，使用者重開多次仍是舊版。
@@ -16,9 +16,9 @@
    5. 離線：導航出已核實齊全的核心主檔；未載過的圖包回 504，應用程式本身有後備。
    維護注意：CORE 雜湊是本版核心的精確清單；日後改任何核心檔，必須同批更新
    本檔版本與雜湊，否則安裝會因雜湊不符而安全地停留在舊版。 */
-var V='zzyg-v178',IMG='zzyg-img';
+var V='zzyg-v179',IMG='zzyg-img';
 var CORE={
-"./index.html": "95268a00ef88386814e6875cb0c5a4622ac5d7752d43572af257a6c20ddd56b6",
+"./index.html": "99caba3256b24f51fe03f638d5111eb2c3525167921942f1517cfb8c55cee25a",
 "./manifest.webmanifest": "5801df51d195ec465cf9fa2c5c9771f1cc135ffbfeff9abad20ed6ee4eaaad12",
 "./hair392.js": "e264217024f30389e9a41ec38a04c5812b73d728163f2812ffd95dae32463d3d",
 "./avatar297.js": "0ac8282eaf54dd2a576ccb77703391d890ab59606d456c6ac24211196f97b35f",
@@ -45,7 +45,7 @@ var CORE={
 "./back370.js": "226e0ea7a1c3b98462fb5d9cc0b5650923dfdc614a660a72c963bf1aa0491983",
 "./idioms385-data.js": "21fcb4281c7152b17701d72c238771d53cffb8cb638b5fb605c0317c0aac44f5",
 "./idioms385.js": "bc2888ea079b36b9649092260ff159b7ea03d342ff4fafddbc6f4096f7619538",
-"./fix372.js": "4454259132b863015e4a970c66ee9d2e7acdbc961459c33feeadf17abe98beaa",
+"./fix372.js": "533992d41a9854b8d12e8758b03187e3f0a36a9b9fb7bc967159c620767d036f",
 "./print373.js": "3190c55329c045d694b97d909b155c4f9f5e0d2dbbe84f0b5ed03e8f154250a2",
 "./lang375.js": "feea0e6d32c1e0b3bd5b730a980ee69c549cf4dd5aec52dee5500942bc7887f7",
 "./ens686.js": "966c1ecb5d275b2ec1e5ae2d907b4107a31e273d6c2eb4c350d1a0f83ef15d32",

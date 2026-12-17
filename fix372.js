@@ -1009,3 +1009,66 @@ try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:tru
 chips();
 window.ZZ372_G={chips:chips,hero:hero};
 })();
+
+/* ===== v179 長答案選項易讀版面 =====
+   根因：舊 .opt 為 46px 字磚字體，fix372 共用規則又把同一段落內多個 .btn
+   等寬排成約 42% 窄欄；整句安全／交通選項因此被夾窄拉長（動物安全與
+   上學情境早已自備單欄 .nopt，新模組小百科／運動／多元亦自備單欄）。
+   本層只標記「整句」答案按鈕：中文至少 6 字、英文至少 4 詞或總長至少
+   28 字元；單字／詞語／數字／重組字磚／配對磚不入選，短選項網格不變。
+   長選項父容器改單欄全寬、20px 正常行距、靠左；中英對照英文對照行
+   縮細一級。只加類別，不改文字、答案、星星、進度或朗讀；變動觀察器
+   防抖且冪等，語言層之後加入英文對照亦會重新判定。
+   底部空間：既有 body padding-bottom 132px 實測捲到底選項在固定導覽
+   之上，本層再保證問題大卡尾有緩衝，不改全應用程式版面。 */
+(function(){
+'use strict';
+if(window.__ZZ179)return;window.__ZZ179=true;
+try{
+ var st=document.createElement('style');st.id='zz179css';
+ st.textContent='@media screen{'
+ +'.zz179-longopts{display:flex!important;flex-direction:column!important;grid-template-columns:1fr!important;gap:12px!important;align-items:stretch!important}'
+ +'.zz179-longopts>.zz179-longopt,button.zz179-longopt{display:block!important;width:100%!important;max-width:100%!important;flex:0 0 auto!important;box-sizing:border-box;'
+ +'font-size:20px!important;line-height:1.5!important;font-weight:800;text-align:left;white-space:normal;overflow-wrap:break-word;'
+ +'padding:14px 18px!important;margin:0!important;min-height:60px}'
+ +'button.zz179-longopt .pen,button.zz179-longopt .sub,button.zz179-longopt span[style*="acc2"]{display:block;font-size:15px!important;line-height:1.4;font-weight:400;margin-top:4px}'
+ +'#nw .big,#v2zone .big{scroll-margin-bottom:140px}'
+ +'@media(max-width:359px){#v231nav{max-width:calc(100vw - 12px)!important;box-sizing:border-box}#v231nav .btn{padding:6px 10px!important;font-size:14px!important;min-width:0!important}}'
+ +'}';
+ document.head.appendChild(st);
+}catch(e){}
+function isLong(b){
+ if(b.classList.contains('e'))return false; /* 圖片／表情選項 */
+ var t=(b.textContent||'').replace(/\s+/g,' ').trim();
+ if(!t)return false;
+ var cjk=(t.match(/[㐀-鿿]/g)||[]).length;
+ var words=(t.match(/[A-Za-z]{2,}/g)||[]).length;
+ return cjk>=6||words>=4||t.length>=28;
+}
+function apply(){
+ try{
+  if(typeof EB!=='undefined'&&EB===2){ /* 主題標題列是操作文字，純英文不可留中文；卡內正在學習的字詞與例句不動 */
+   var bars={'五感':'Five senses','身體部位':'Body parts','身體歌':'Body song','社區地方':'Places in town','我的家':'My family','我的一家人':'My family','交通工具':'Transport'};
+   document.querySelectorAll('.bar .sub,.bar span').forEach(function(e){
+    if(e.children.length)return;var t=e.textContent;
+    Object.keys(bars).forEach(function(k){t=t.split(k).join(bars[k])});
+    if(t!==e.textContent)e.textContent=t;});
+  }
+  var parents=[];
+  document.querySelectorAll('button.opt,button.nopt,button[onclick*="transTalkAns"]').forEach(function(b){
+   if(!isLong(b))return;
+   var p=b.parentElement;if(p&&parents.indexOf(p)<0)parents.push(p);
+  });
+  parents.forEach(function(p){ /* 同一題只要有整句選項，全部選項同寬同字級，避免一項短句留窄欄大字 */
+   if(!p.classList.contains('zz179-longopts'))p.classList.add('zz179-longopts');
+   p.querySelectorAll(':scope > button').forEach(function(b){
+    if(!b.classList.contains('zz179-longopt'))b.classList.add('zz179-longopt')});
+  });
+ }catch(e){}
+}
+var t=0;
+function soon(){if(t)return;t=setTimeout(function(){t=0;apply()},60)}
+try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+apply();
+window.ZZ179={apply:apply,isLong:isLong};
+})();
