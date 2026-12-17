@@ -194,6 +194,8 @@ function chosen(){
 function showPage(html){
  var z=el('v2zone');
  if(!z){z=document.createElement('div');z.id='v2zone';document.body.appendChild(z)}
+ /* 讀曬成本進行中而今次重畫唔係朗讀鏈自己翻頁 → 即停鏈（離頁／轉頁／開其他頁都唔准殘留聲音） */
+ try{if(typeof BK!=='undefined'&&BK&&BK.active&&!BK.nav)bkStop(true)}catch(e){}
  z.innerHTML=html;
  try{show('v2zone')}catch(e){z.classList.remove('hide')}
  try{window.scrollTo(0,0)}catch(e){}
@@ -550,7 +552,11 @@ function storyRefresh367(){
  var y=0;try{y=window.scrollY||0}catch(e){}
  if(storyView366==='shelf')shelfPage(storyMsg367);
  else if(storyView366==='step'&&SB&&SB.step!=null)stepPage();
- else if(storyView366==='reader'&&SB&&SB.b)readerPage();
+ else if(storyView366==='reader'&&SB&&SB.b){
+  /* 讀曬成本進行中：圖遲到補畫只准換圖，唔准停朗讀鏈（經 BK.nav 放行 showPage 守衛） */
+  if(typeof BK!=='undefined'&&BK&&BK.active){BK.nav=true;try{readerPage()}finally{BK.nav=false}}
+  else readerPage();
+ }
  else return;
  try{if(y)window.scrollTo(0,y)}catch(e){}
 }
@@ -1140,7 +1146,7 @@ function readerPage(){
   +'<div class="f363c-nav">'
   +'<button class="btn" '+(SB.page?'':'disabled ')+'onclick="FEAT363.turnPage(-1)">← '+T(U3.prev)+'</button>'
   +'<button class="btn l" onclick="FEAT363.sayPage()">🔊 '+T(U3.readpage)+'</button>'
-  +'<button class="btn l" onclick="FEAT363.sayBook()">🔊 '+T(U3.readall)+'</button>'
+  +'<button class="btn l" id="f363csaybook" onclick="FEAT363.sayBook()">🔊 '+T(U3.readall)+'</button>'
   +'<button class="btn g" '+(last?'disabled ':'')+'onclick="FEAT363.turnPage(1)">'+T(U3.nextp)+' →</button></div>'
   +'<div class="f363c-nav f363c-nav2">'
   +(SB.draft?'<button class="btn g f363c-big" id="f363csave" onclick="FEAT363.saveBook()">💾 '+T(U3.save)+'</button>':'')
@@ -1185,6 +1191,80 @@ function sayText(t){ /* t=[粵,國,EN]；EB2 英文（剔走中文字元，例�
   if(eb()===2){if(typeof spk==='function')spk(t[2].replace(/[一-鿿]+/g,'').replace(/\s+/g,' '),'en')}
   else if(typeof say==='function')say(zh(t));
  }catch(e){}
+}
+/* ---- 讀曬成本（逐頁同步版）：舊版 sayBook 將全書每頁文字併成一句 sayText，
+   畫面由頭到尾唔翻頁，同朗讀完全脫節（Wing 2026-12-17 實報）。
+   新版跟 story371 朗讀引擎範式：由封面起逐頁翻頁＋逐頁一句朗讀，
+   u.onend 接下一頁；睇門狗兜底（個別聲線／引擎唔觸發 onend 都唔會掛死）；
+   epoch 令舊鏈失效；離開閱讀頁、轉去其他頁、撳上一／下一頁或讀呢一頁即停，
+   唔殘留聲音。讀完停喺最後一頁。揀聲跟 sayText 完全一致（EB2 英文、
+   國語 zh-TW、廣東話 zh-HK；rate／pitch 同中央 say）。 ---- */
+var BK={epoch:0,active:false,i:-1,book:null,timer:0,nav:false};
+function bkStop(cancel){
+ BK.epoch++;BK.active=false;BK.i=-1;BK.book=null;
+ if(BK.timer){clearInterval(BK.timer);clearTimeout(BK.timer);BK.timer=0}
+ if(cancel){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+}
+function bkPair(t){ /* 回 [文字, lang]，揀法同 sayText */
+ if(eb()===2)return [String((t&&t[2])||'').replace(/[一-鿿]+/g,'').replace(/\s+/g,' ').trim(),'en-CA'];
+ return [String(zh(t)||'').trim(),cmn()?'zh-TW':'zh-HK'];
+}
+function bkGone(){ /* 已離開閱讀頁／本區被隱藏／閱讀頁已被其他畫面取代 → 真 */
+ try{
+  if(!SB||SB.b!==BK.book||storyView366!=='reader')return true;
+  var z=el('v2zone');
+  if(!z||z.classList.contains('hide'))return true;
+  if(!el('f363csaybook'))return true;
+ }catch(e){return true}
+ return false;
+}
+function bkStart(){
+ bkStop(false);
+ if(!SB||!SB.b)return;
+ BK.book=SB.b;BK.i=-1;BK.active=true;
+ bkStep(BK.epoch);
+}
+function bkStep(ep){
+ if(ep!==BK.epoch||!BK.active)return;
+ if(bkGone()){bkStop(true);return}
+ var ps=bookPages(BK.book);
+ BK.i++;
+ if(BK.i>=ps.length){bkStop(false);return} /* 讀完：SB.page 停喺最後一頁 */
+ SB.page=BK.i;SB.msg='';
+ BK.nav=true;try{readerPage()}finally{BK.nav=false}
+ if(bkGone()){bkStop(true);return}
+ bkSpeak(ps[BK.i].t,ep);
+}
+function bkSpeak(t,ep){
+ var pr=bkPair(t),text=pr[0];
+ if(!text){bkStep(ep);return} /* 空文字頁即跳下一頁，唔好掛死 */
+ var ss=window.speechSynthesis;
+ if(!ss||typeof SpeechSynthesisUtterance==='undefined'){
+  BK.timer=setTimeout(function(){bkStep(ep)},Math.min(6000,1500+text.length*200));return;
+ }
+ var u=new SpeechSynthesisUtterance(text);
+ u.lang=pr[1];u.rate=.8;u.pitch=1.1; /* 同中央 say／spk 一致，唔 set voice */
+ var finished=false,t0=Date.now(),
+     cap=(pr[1]==='en-CA'?2500+text.length*140:3000+text.length*520)+8000;
+ function fin(){if(finished)return;finished=true;
+  if(BK.timer){clearInterval(BK.timer);BK.timer=0}
+  bkStep(ep)}
+ u.onend=fin;
+ u.onerror=function(ev){
+  if(ev&&(ev.error==='canceled'||ev.error==='interrupted')){finished=true;
+   if(BK.timer){clearInterval(BK.timer);BK.timer=0}return}
+  /* 其他錯誤唔即刻跳頁：SPK272 會保留 onend 重試一次；再唔得由睇門狗收尾 */
+ };
+ BK.timer=setInterval(function(){
+  if(ep!==BK.epoch){if(BK.timer){clearInterval(BK.timer);BK.timer=0}return}
+  if(bkGone()){bkStop(true);return} /* 中途離頁：500ms 內察覺即停聲 */
+  var el2=Date.now()-t0;
+  if(el2>cap){fin();return}
+  /* SPK272 最遲約 90+2500+150ms 先重試；4 秒後引擎仲係閒＝呢頁已經完／冇聲，行下一頁 */
+  if(el2>4000&&!ss.speaking&&!ss.pending)fin();
+ },500);
+ if(window.SPK272&&SPK272.speak)SPK272.speak(u); /* 中央：cancel 上一句、冷啟動重試、冇聲橫額 */
+ else{try{if(ss.speaking||ss.pending)ss.cancel()}catch(e){}ss.speak(u)}
 }
 function printBook(){
  if(!SB||!SB.b)return;
@@ -1539,10 +1619,9 @@ window.FEAT363={
   readerPage()},
  readBook:function(i){var p=prof();if(!p)return;var b=booksOf(p)[i];if(!b)return;
   SB={b:b,page:0,draft:0,step:null,msg:'',idx:i};readerPage();loadStory366()},
- turnPage:function(n){if(!SB)return;SB.page+=n;SB.msg='';readerPage()},
- sayPage:function(){if(!SB)return;sayText(bookPages(SB.b)[SB.page].t)},
- sayBook:function(){if(!SB)return;var ps=bookPages(SB.b);
-  sayText([0,1,2].map(function(i){return ps.map(function(p){return p.t[i]}).join(i===2?' ':'')}))},
+ turnPage:function(n){if(!SB)return;bkStop(true);SB.page+=n;SB.msg='';readerPage()},
+ sayPage:function(){if(!SB)return;bkStop(false);sayText(bookPages(SB.b)[SB.page].t)},
+ sayBook:function(){if(!SB||!SB.b)return;bkStart()},
  saveBook:function(){var p=prof();if(!p||!SB||!SB.draft)return;
   var books=booksOf(p);
   if(books.length>=30){SB.msg=T(U3.full);readerPage();return}
