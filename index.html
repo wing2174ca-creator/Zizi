@@ -15879,11 +15879,14 @@ function pickPlan(){
   if(!cand.length)cand=keys;
   var n0=0;for(var j=0;j<dk(0).length;j++)n0+=dk(0).charCodeAt(j);
   var ca=cand.length?cand[n0%cand.length]:null;
-  return {n:nw,r:rev,w:weak,ca:ca,cab:ca?(done[ca]||0):0};
+  var _pl={n:nw,r:rev,w:weak,ca:ca,cab:ca?(done[ca]||0):0};
+  if(window.PW393&&PW393.filterPlan)PW393.filterPlan(_pl,done);
+  return _pl;
 }
 function plan(){
   var dd=day(null,true);if(!dd)return null;
   if(!dd.plan)dd.plan=pickPlan();
+  if(window.PW393&&PW393.filterPlan&&dd.plan)PW393.filterPlan(dd.plan,np());
   save();return dd.plan;
 }
 function dIdx(c){for(var i=0;i<D.length;i++)if(D[i].c===c)return i;return -1;}
@@ -22169,7 +22172,7 @@ var MODULES=[
 ['VOICE376','voice376.js'],['ROUTES376','routes376.js'],['ART376','art376.js'],['ART377','art377.js'],
 ['ART378','art378.js'],['ART379','art379.js'],['ART380C','art380c.js'],['ART381S','art381s.js'],
 ['LANG377','lang377.js'],['SAFETY377','safety377.js'],['ART381T','art381t.js'],['LESSON382','lesson382.js'],
-['SONGS384','songs384.js']];
+['SONGS384','songs384.js'],['PW393','paywall393.js']];
 ZZLOAD.modules=MODULES.map(function(m){return m[1]});
 function ready(m){var v=window[m[0]];return Array.isArray(v)?v.length>0:!!v} /* v175：CY_DATA=[] 佔位不再誤判就緒，同步檔失敗會真重試 */
 function once(m){return new Promise(function(res){
