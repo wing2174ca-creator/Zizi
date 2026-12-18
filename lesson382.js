@@ -51,9 +51,15 @@ var BYC=null;
 function byc(){if(!BYC){BYC={};(window.D||[]).forEach(function(d){BYC[d.c]=d})}return BYC}
 function Dof(c){return byc()[c]||null}
 /* ---- 可用內容邊界（現在全開；將來付費牆只改這裏） ---- */
-function availableChar(d,purpose){return !!d}
-function availableLevels(purpose){return LV.slice()}
-function availableFeature(name){return true}
+function availableChar(d,purpose){if(!d)return false;
+ if(window.PW393&&PW393.active&&PW393.active())return PW393.charObjFree(d);
+ return true}
+function availableLevels(purpose){
+ if(window.PW393&&PW393.active&&PW393.active())return LV.filter(function(l){return PW393.FREE_LEVELS.indexOf(l)>=0});
+ return LV.slice()}
+function availableFeature(name){
+ if(window.PW393&&PW393.active&&PW393.active()&&PW393.featureFree)return PW393.featureFree(name);
+ return true}
 function wordOf(d){if(!d)return '';var alts=String(d.w||'').split(/[／\/]/);
  for(var i=0;i<alts.length;i++){var x=alts[i].replace(/[^㐀-鿿]/g,'');
   if(x.length>1&&x.indexOf(d.c)>=0)return x}return ''}
