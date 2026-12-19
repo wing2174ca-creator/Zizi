@@ -48,7 +48,7 @@ var css='@media screen{'
 +'#v231nav button{font-size:16px!important;min-height:50px!important}'
 +'.avit,.avit .avpr,.avit .avown,.avit .avstk,.avcolname295,.avnote295{font-size:14px!important}'
 +'.sci369-word small,.why373-word small{font-size:14px}'
-+'body{padding-bottom:104px}'
++'body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}'
 /* 平板及以上：圖片放大，文字同步放大 */
 +'@media(min-width:640px){'
 +'body{font-size:19px}'
