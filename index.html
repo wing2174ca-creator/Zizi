@@ -5479,12 +5479,15 @@ PRE.push.apply(PRE,PRE15);
 
 /* ---------- 3. decL：原檔 part 3 嘅 decL 喺 EB=1 同 EB=2 都係「中文 · 英文」，
    換成 EB=2 只顯示英文、EB=1 中文 · 英文、EB=0 中文。
-   還原中文靠 LBL 反查表（EB=2 嗰陣節點得返英文）。 ---------- */
+   還原中文靠 LBL 反查表（EB=2 嗰陣節點得返英文）。
+   v190：改用 querySelectorAll 逐一處理全部符合元素（舊版只取首個，
+   .big 內英文朗讀小掣會令聽一聽掣永遠處理不到）；上下頁與聽一聽的
+   標籤殘留另由 lang375 的 navLbl390 按當前模式統一校正。 ---------- */
 var LBLR215={};
 Object.keys(LBL).forEach(function(k){ LBLR215[LBL[k]]=k; });
 decL=function(){
   ['#t0 small','#t1 small','#t2 small','#pb','#wb','#detail .big .btn'].forEach(function(q){
-    var n=document.querySelector(q); if(!n) return;
+    Array.prototype.forEach.call(document.querySelectorAll(q),function(n){
     var cur=n.textContent, zh;
     if(cur.indexOf(' · ')>=0) zh=cur.split(' · ')[0];
     else if(LBLR215[cur]) zh=LBLR215[cur];
@@ -5493,6 +5496,7 @@ decL=function(){
     if(EB===2) n.textContent=en;
     else if(EB===1) n.textContent=zh+' · '+en;
     else n.textContent=zh;
+    });
   });
 };
 
