@@ -926,7 +926,7 @@ window.__fx372Afix=fix; /* 測試／整合可即時再行；正常靠 observer *
 if(window.__G372)return;window.__G372=true;
 try{
  var st=document.createElement('style');st.id='g372css';
- st.textContent='@media screen{body{padding-bottom:104px!important}'
+ st.textContent='@media screen{body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}'
  +'.g372-hero{display:block;width:100%;max-width:560px;aspect-ratio:4/3;object-fit:cover;border-radius:20px;margin:8px 0 14px;background:#f3e3cb;box-shadow:0 5px 14px rgba(155,95,43,.14)}'
  +'.g372-hero-ce{display:block;max-width:560px;margin:8px 0 14px;font-size:0;line-height:0}'
  +'.g372-hero-ce img{display:block;width:100%!important;height:auto!important;aspect-ratio:4/3;object-fit:cover;border-radius:20px;background:#f3e3cb}'
