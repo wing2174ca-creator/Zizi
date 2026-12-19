@@ -6158,8 +6158,9 @@ function renderVoice217(){
   h+=_statusLine217('yue',st);
   h+=_statusLine217('cmn',st);
   var _noZh217 = st.loaded && !st.yue.voice && !st.cmn.voice;
+  var _vbIos217=false; try{ _vbIos217=(window.vbPlat&&vbPlat()==='ios'); }catch(e){}
   if(_noZh217){
-    h+='<p>📢 '+_P217('呢部裝置未裝中文語音，㩒粵語／國語朗讀會冇聲。請去：設定 → 文字轉語音（Text-to-speech）→ 揀「Google 文字轉語音」→ 齒輪／安裝語音資料 → 下載「粵語（香港）」，裝完返嚟就會有聲。','No Chinese voice is installed on this device, so Cantonese / Mandarin read-aloud will be silent. Go to: Settings → Text-to-speech → choose Google Text-to-speech → Install voice data → download Cantonese (Hong Kong), then come back and it will work.')+'</p>';
+    h+='<p>📢 '+(_vbIos217?_P217('呢部裝置未裝中文語音，㩒粵語／國語朗讀會冇聲。請去：設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文，下載粵語聲音（例如「粵語（香港）」），裝完返嚟就會有聲。','No Chinese voice is installed on this device, so Cantonese / Mandarin read-aloud will be silent. Go to: Settings → Accessibility → Spoken Content → Voices → Chinese, and download a Cantonese voice (for example Cantonese (Hong Kong)), then come back and it will work.'):_P217('呢部裝置未裝中文語音，㩒粵語／國語朗讀會冇聲。請去：設定 → 文字轉語音（Text-to-speech）→ 揀「Google 文字轉語音」→ 齒輪／安裝語音資料 → 下載「粵語（香港）」，裝完返嚟就會有聲。','No Chinese voice is installed on this device, so Cantonese / Mandarin read-aloud will be silent. Go to: Settings → Text-to-speech → choose Google Text-to-speech → Install voice data → download Cantonese (Hong Kong), then come back and it will work.'))+'</p>';
   }
   h+='<p><button class="btn" onclick="V217.testSpeak()">'+_L217('🔊 測試朗讀','🔊 Test read-aloud')+'</button></p>';
   if(st.hasSS && (!st.yue.ideal || !st.cmn.ideal)){
@@ -19691,6 +19692,36 @@ function vbBtn(zh,en){
   var e=0; try{ e=(typeof EB!=='undefined')?EB:0; }catch(err){}
   return e===2?en:zh;
 }
+/* v189：平台偵測（iOS 包以 ZiziNative 為準，其次 UA／iPad 觸控偵測） */
+window.vbPlat=function(){ try{
+  if(window.ZiziNative&&window.ZiziNative.isIOSApp) return 'ios';
+  var ua=(navigator.userAgent||'');
+  if(/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+  if(navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1) return 'ios';
+  if(/Android/i.test(ua)) return 'android';
+ }catch(e){} return 'other'; };
+var VBfitPrev=null, VBfitBase=0;
+window.vbFit=function(){ try{ var d=document.getElementById('v265vb'); if(!d) return;
+  if(VBfitPrev===null){ VBfitPrev=document.body.style.paddingTop||''; VBfitBase=parseFloat(getComputedStyle(document.body).paddingTop)||0; }
+  document.body.style.paddingTop=(VBfitBase+(d.offsetHeight||0))+'px';
+ }catch(e){} };
+window.vbUnfit=function(){ try{ if(VBfitPrev!==null){ document.body.style.paddingTop=VBfitPrev; VBfitPrev=null; } }catch(e){} };
+var VBwatchOn=false;
+window.vbWatch=function(){ if(VBwatchOn) return; VBwatchOn=true;
+ function chk(){ try{
+   var d=document.getElementById('v265vb'); if(!d) return;
+   var kind=d.getAttribute('data-vbkind')||'', hide=false;
+   if(kind==='fail'){ var vs=[]; try{ vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[]; }catch(e){} if(vs.length) hide=true; }
+   else { var r=vbNoZh(); if(r.known&&!r.noZh) hide=true; }
+   if(hide){ try{ sessionStorage.removeItem('v265vb'); }catch(e){}
+     try{ sessionStorage.removeItem('v272vb'); }catch(e){}
+     try{ if(window.SPK272) SPK272._fbShown=false; }catch(e){}
+     if(window.V265VB) V265VB.hide(); }
+  }catch(e){} }
+ try{ if(window.speechSynthesis&&speechSynthesis.addEventListener)
+   speechSynthesis.addEventListener('voiceschanged', function(){ setTimeout(chk,300); }); }catch(e){}
+ var n=0, iv=setInterval(function(){ n++; chk(); if(!document.getElementById('v265vb')||n>=40) clearInterval(iv); },1500);
+};
 function vbNoZh(){
   try{
     if(window.V217 && typeof V217.voiceStatus==='function'){
@@ -19713,7 +19744,7 @@ function vbShow(){
     if(!document.getElementById('v265vbsty')){
       var st=document.createElement('style');
       st.id='v265vbsty';
-      st.textContent='#v265vb{position:fixed;top:0;left:0;right:0;z-index:9960;background:#fff3cd;color:#664d03;border-bottom:2px solid #ffca2c;padding:10px 12px;font-size:15px;line-height:1.45;display:flex;gap:10px;align-items:flex-start;box-shadow:0 2px 8px rgba(0,0,0,.18)}#v265vb .vb-t{flex:1}#v265vb button{flex:none;margin:0}';
+      st.textContent='#v265vb{position:fixed;top:0;left:0;right:0;z-index:9960;background:#fff3cd;color:#664d03;border-bottom:2px solid #ffca2c;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;font-size:15px;line-height:1.45;display:flex;gap:10px;align-items:flex-start;box-shadow:0 2px 8px rgba(0,0,0,.18)}#v265vb .vb-t{flex:1}#v265vb button{flex:none;margin:0}';
       document.head.appendChild(st);
     }
     var d=document.createElement('div');
@@ -19721,7 +19752,9 @@ function vbShow(){
     d.innerHTML='<div class="vb-t">\u{1F507} '+vbL('呢部裝置未裝中文語音，朗讀會冇聲。請家長去家長區睇安裝教學。','No Chinese voice is installed on this device, so read-aloud will be silent. Parents: see the voice install guide in the Parent Zone.')+'</div>'
       +'<button class="btn" onclick="V265VB.go()">'+vbBtn('去家長區','Parent Zone')+'</button>'
       +'<button class="btn l" onclick="V265VB.hide()" aria-label="close">\u2715</button>';
+    d.setAttribute('data-vbkind','nozh');
     document.body.appendChild(d);
+    try{ window.vbFit(); window.vbWatch(); }catch(e){}
   }catch(e){}
 }
 function vbCheck(){
@@ -19742,8 +19775,8 @@ function vbCheck(){
   }
 }
 window.V265VB={
-  hide:function(){ var d=document.getElementById('v265vb'); if(d) d.remove(); },
-  go:function(){ var d=document.getElementById('v265vb'); if(d) d.remove(); try{ if(typeof gate==='function') gate(); }catch(e){} },
+  hide:function(){ var d=document.getElementById('v265vb'); if(d) d.remove(); try{ window.vbUnfit(); }catch(e){} },
+  go:function(){ var d=document.getElementById('v265vb'); if(d) d.remove(); try{ window.vbUnfit(); }catch(e){} try{ if(typeof gate==='function') gate(); }catch(e){} },
   check:vbCheck
 };
 function wrapZh(name){
@@ -20580,7 +20613,7 @@ function stopAud271(){
  if(_audUrl){try{URL.revokeObjectURL(_audUrl);}catch(e){}_audUrl=null;}
  try{_aud.removeAttribute('src');}catch(e){}
 }
-function cancelTTS271(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
+function cancelTTS271(){try{if(window.SPK272&&SPK272.nativeStop)SPK272.nativeStop();}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
 function playRec271(c,fallback){
  cancelTTS271();stopAud271();
  dbGet271(c).then(function(v){
@@ -21156,18 +21189,21 @@ function fail(){
  try{
   if(!document.getElementById('v265vbsty')){
    var st=document.createElement('style');st.id='v265vbsty';
-   st.textContent='#v265vb{position:fixed;top:0;left:0;right:0;z-index:9960;background:#fff3cd;color:#664d03;border-bottom:2px solid #ffca2c;padding:10px 12px;font-size:15px;line-height:1.45;display:flex;gap:10px;align-items:flex-start;box-shadow:0 2px 8px rgba(0,0,0,.18)}#v265vb .vb-t{flex:1}#v265vb button{flex:none;margin:0}';
+   st.textContent='#v265vb{position:fixed;top:0;left:0;right:0;z-index:9960;background:#fff3cd;color:#664d03;border-bottom:2px solid #ffca2c;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;font-size:15px;line-height:1.45;display:flex;gap:10px;align-items:flex-start;box-shadow:0 2px 8px rgba(0,0,0,.18)}#v265vb .vb-t{flex:1}#v265vb button{flex:none;margin:0}';
    document.head.appendChild(st);
   }
   var old=document.getElementById('v265vb');if(old)old.remove();
   var e=0;try{e=EB;}catch(_){}
-  var zh='🔊 朗讀暫時冇聲？唔使擔心，唔一定係部機壞咗。可以試吓：完全關閉 App 再開過；或者去 Android 設定 → 文字轉語音，揀「Google 文字轉語音」，再下載粵語語音。';
-  var en='No sound from read-aloud right now? It may not be your device. Try fully closing and reopening the app, or check Android Settings → Text-to-speech (for example, choose Google Text-to-speech and download a Cantonese voice).';
+  var _ios=false; try{ _ios=(window.vbPlat&&vbPlat()==='ios'); }catch(e){}
+  var zh=_ios?'🔊 朗讀暫時冇聲？唔使擔心，唔一定係部機壞咗。可以試吓：完全關閉 App 再開過；或者去「設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文」，下載粵語聲音，再返嚟試。':'🔊 朗讀暫時冇聲？唔使擔心，唔一定係部機壞咗。可以試吓：完全關閉 App 再開過；或者去 Android 設定 → 文字轉語音，揀「Google 文字轉語音」，再下載粵語語音。';
+  var en=_ios?'No sound from read-aloud right now? It may not be your device. Try fully closing and reopening the app, or go to Settings → Accessibility → Spoken Content → Voices → Chinese and download a Cantonese voice, then try again.':'No sound from read-aloud right now? It may not be your device. Try fully closing and reopening the app, or check Android Settings → Text-to-speech (for example, choose Google Text-to-speech and download a Cantonese voice).';
   var d=document.createElement('div');d.id='v265vb';
   d.innerHTML='<div class="vb-t">'+(e===2?en:(e===1?zh+'<br><span style="font-size:13px;opacity:.85">'+en+'</span>':zh))+'</div>'
   +'<button class="btn" onclick="V265VB.go()">'+(e===2?'Parent Zone':'去家長區')+'</button>'
   +'<button class="btn l" onclick="V265VB.hide()" aria-label="close">✕</button>';
+  d.setAttribute('data-vbkind','fail');
   document.body.appendChild(d);
+  try{window.vbFit();window.vbWatch();}catch(e){}
  }catch(e){}
 }
 var emptyArmed=false;
@@ -21209,8 +21245,26 @@ function recover(u,isRetry){
   api.last=nu;attempt(nu,true);
  },150);
 }
+/* v189：iOS 外殼原生朗讀分流。WKWebView 內 speechSynthesis 靜默失敗（真機回報），
+   外殼已備原生朗讀橋接（ZiziNative.speak），但網頁層從未呼叫。橋接檔在本主檔之後
+   載入，故偵測一律在呼叫時做。停止：優先 ZiziNative.stopSpeak，其次向橋接發
+   speakStop 訊息；另包裝 speechSynthesis.cancel，令各模組既有停止呼叫一併轉發。 */
+function ntts(){try{var n=window.ZiziNative;if(n&&n.isIOSApp&&typeof n.speak==='function')return n;}catch(e){}return null;}
+function nstop(){try{var n=ntts();if(!n)return;
+ if(typeof n.stopSpeak==='function'){n.stopSpeak();return;}
+ window.webkit.messageHandlers.ziziBridge.postMessage({type:'speakStop'});}catch(e){}}
+var _stopWrapped=false;
+function wrapCancel(){if(_stopWrapped)return;_stopWrapped=true;
+ try{var ss=window.speechSynthesis;if(!ss||typeof ss.cancel!=='function')return;
+ var oc=ss.cancel.bind(ss);
+ ss.cancel=function(){nstop();return oc();};}catch(e){}}
 function speak(u){
- if(!window.speechSynthesis||!u)return;
+ if(!u)return;
+ var n=ntts();
+ if(n){api.last=u;wrapCancel();nstop();
+  try{n.speak(String(u.text||''),String(u.lang||''));}catch(e){}
+  return;}
+ if(!window.speechSynthesis)return;
  api.last=u;
  var ss=speechSynthesis;
  if(ss.speaking||ss.pending){try{ss.cancel();}catch(e){}setTimeout(function(){if(api.last!==u)return;attempt(u,false);},90);}
@@ -21226,7 +21280,7 @@ function chainEn(t){
  var est=1200+((u0.text||'').length)*260;if(est>6000)est=6000;
  setTimeout(go,est);
 }
-api.speak=speak;api.chainEn=chainEn;api.fail=fail;api.attempt=attempt;
+api.speak=speak;api.chainEn=chainEn;api.fail=fail;api.attempt=attempt;api.nativeStop=nstop;api.nativeNative=ntts;
 return api;
 })();
 
