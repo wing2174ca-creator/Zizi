@@ -239,6 +239,29 @@ function tr(s){
  return s;
 }
 var busy=false;
+/* v190：字卡頁靜態按鈕標籤校正。模式切換後 decP 寫入的雙語／英文後綴會
+   殘留在上下頁與聽一聽按鈕（該等按鈕的文字節點被換出後 decP 的還原表失效，
+   decL 又只處理首個符合元素且不涵蓋上下頁）。每次 apply 按當前 EB 統一
+   重設三個按鈕的標準標籤；文字已正確時不觸碰，避免無謂觸發觀察器。
+   英文形態與 decP／decL 既有輸出一致（EB=1 中文 · 英文、EB=2 英文）。 */
+function navLbl390(){
+ try{
+  var d=document.getElementById('detail');if(!d)return;
+  var e=eb();
+  var jobs=[
+   ['button[onclick="sayB()"]',['🔊 聽一聽','🔊 聽一聽 · Listen','🔊 Listen'],/聽一聽|Listen/],
+   ['button[onclick="nav(-1)"]',['← 上一個','← 上一個 · Previous','← Previous'],/上一個|Previous/],
+   ['button[onclick="nav(1)"]',['下一個 →','下一個 → · Next','Next →'],/下一個|Next/]
+  ];
+  jobs.forEach(function(j){
+   var b=d.querySelector(j[0]);if(!b)return;
+   var t=(b.textContent||'').replace(/\s+/g,' ').trim();
+   if(!j[2].test(t))return;
+   if(t!==j[1][e])b.textContent=j[1][e];
+  });
+ }catch(err){}
+}
+window.ZZNAV390=navLbl390;
 function apply(root){
  if(busy)return;busy=true;
  try{
@@ -267,7 +290,7 @@ function apply(root){
     e.tagName==='INPUT'?'Search':/^tc\(/.test(oc)?'Maths choice':'Open';
    e.setAttribute('aria-label',eb()===2?lab:(eb()===1?lab+' / 操作':'操作'));
   });
-  detail();idiom();
+  detail();idiom();navLbl390();
  }catch(e){}
  busy=false;
 }
@@ -295,7 +318,7 @@ function detail(){
     if(sc0)sc0.insertAdjacentElement('afterend',mp);else d.insertBefore(mp,d.children[1]||null);
    }
   }catch(e){}
-  if(old&&old.dataset.key===key){['sc','rh','dse','ds'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});return}
+  if(old&&old.dataset.key===key){['sc','dse','ds'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});return}
   if(old)old.remove();
   var x=document.createElement('div');x.id='lang375-detail';x.setAttribute('data-lang375','1');x.dataset.key=key;
   x.style.cssText='margin:8px auto;max-width:560px;text-align:left;line-height:1.55';
@@ -303,7 +326,7 @@ function detail(){
    (ens?'<p>'+ens+'</p>':'<p class="sub">English meaning and pronunciation are shown above. A longer English explanation for this character is still being prepared.</p>')+
    '<p class="sub">Chinese learning sentence: '+(vm()==='cmn'?(cur.sw||cur.s):cur.s)+'</p>';
   var ds2=document.getElementById('ds');
-  ['sc','rh','dse'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
+  ['sc','dse'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
   if(ds2){ds2.style.display='none';ds2.insertAdjacentElement('afterend',x)}else d.appendChild(x);
  }catch(e){}
 }
