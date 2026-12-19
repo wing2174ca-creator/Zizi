@@ -44,7 +44,7 @@ try{
  var st=document.createElement('style');st.id='routes376css';
  st.textContent='@media screen{'
  /* 底部固定導覽約 70px＋下距：原行內 padding 70px 不夠，最後一排被遮 */
- +'body{padding-bottom:132px!important}'
+ +'body{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}'
  +'#v231nav{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}'
  +'.r376-bar{display:flex;align-items:center;gap:10px;margin:4px 0 10px}'
  +'.r376-bar .sp{flex:1}'
