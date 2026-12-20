@@ -442,3 +442,181 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
   window.__zzRotHeal191=heal;
  }catch(e){}
 })();
+
+/* v192 朗讀缺聲收尾＋家長朗讀聲音檢查（獨立 IIFE；Wing 2026-12-20 批准）：
+   背景：建置 8 真機——太太 iPhone「一齊唱」有聲，Mona 已更新至 1.0 (8)、
+   真人錄音有聲，但「一齊唱」仍無聲（其裝置未確認已下載粵語系統聲音）。
+   產品決定：外國用家不會自行下載中文聲音，程式不可靜默失敗。
+   本模組做三件事（不改既有朗讀後備鏈邏輯，只在其失敗盡頭加提示）：
+   (1) 定義網頁層 window.ZiziVoiceMissing(lang)：顯示可關閉的小提示（不全屏、
+       不阻擋操作），每 session 最多一次（sessionStorage 鍵 v192vm，與 iOS
+       橋接預設提示共用同一節流與同一橫額元素 #v192vb，不雙重彈出）。
+       iOS 原生後備鏈盡頭呼叫此掛鉤；網頁路徑則由下方 speechSynthesis.speak
+       包裝偵測「要求中文＋清單已載入＋完全無中文聲音」時呼叫。
+   (2) 家長頁（#pg，家長鎖之後）加「朗讀聲音檢查」小區，置於既有 v2.17
+       語音測試區之後（同屬「設定」分頁）：按鈕檢查可用中文聲音——iOS 包內
+       用原生 ZiziNative.checkVoices 介面，其餘用 speechSynthesis.getVoices()
+       （處理 voiceschanged 非同步）；結果純文字三種：有粵語／有其他中文
+       後備／完全沒有（附 iOS 與 Android 下載步驟）。三種語言模式文字齊全。
+   (3) 原生介面不可用或逾時未回應時，自動退回網頁層 getVoices() 檢查。 */
+(function(){
+ try{
+  if(window.__zzV192)return; window.__zzV192=1;
+  function eb(){try{return (typeof EB!=='undefined')?EB:0}catch(e){return 0}}
+  function L3(zh,en){var e=eb();return e===2?en:(e===1?zh+' / '+en:zh)}
+  function LP(zh,en){var e=eb();return e===2?en:(e===1?zh+'<br><span class="sub">'+en+'</span>':zh)}
+
+  /* ---------- (1) 缺聲提示 ---------- */
+  function vmShown(){try{return !!sessionStorage.getItem('v192vm')}catch(e){return !!window.__v192vmShown}}
+  /* 節流與既有無聲橫額（SPK272 fail 鍵 v272vb、V265VB 鍵 v265vb）共用：
+     本提示顯示後同時標記該兩鍵，令既有橫額不再於同一 session 重複彈出；
+     反之既有橫額已顯示時，本提示亦只標記不重複顯示（見 showVM）。 */
+  function vmMark(){try{sessionStorage.setItem('v192vm','1');sessionStorage.setItem('v272vb','1');sessionStorage.setItem('v265vb','1')}catch(e){} window.__v192vmShown=true;}
+  function showVM(lang){
+   if(vmShown())return; vmMark();
+   try{
+    if(document.getElementById('v192vb')||document.getElementById('v265vb'))return;
+    if(!document.getElementById('v192vbsty')){
+     var st=document.createElement('style');st.id='v192vbsty';
+     st.textContent='#v192vb{position:fixed;top:0;left:0;right:0;z-index:9961;background:#fff3cd;color:#664d03;border-bottom:2px solid #ffca2c;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;font-size:15px;line-height:1.45;display:flex;gap:10px;align-items:flex-start;box-shadow:0 2px 8px rgba(0,0,0,.18)}#v192vb .vb-t{flex:1}#v192vb button{flex:none;margin:0}';
+     document.head.appendChild(st);
+    }
+    var plat='other'; try{plat=(window.vbPlat&&vbPlat())||'other'}catch(e){}
+    var zh,en;
+    if(plat==='ios'){
+     zh='🔇 此裝置尚未下載中文朗讀聲音，粵語／國語朗讀會無聲。請到「設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文」下載粵語或國語聲音（免費，只需一次）。';
+     en='No Chinese read-aloud voice is downloaded on this device yet, so Cantonese / Mandarin read-aloud will be silent. Go to Settings → Accessibility → Spoken Content → Voices → Chinese and download a Cantonese or Mandarin voice (free, one time only).';
+    }else if(plat==='android'){
+     zh='🔇 此裝置尚未下載中文朗讀聲音，粵語／國語朗讀會無聲。請到「設定 → 文字轉語音 → 安裝語音資料」下載粵語（香港）或國語聲音（免費，只需一次）。';
+     en='No Chinese read-aloud voice is downloaded on this device yet, so Cantonese / Mandarin read-aloud will be silent. Go to Settings → Text-to-speech → Install voice data and download Cantonese (Hong Kong) or Mandarin (free, one time only).';
+    }else{
+     zh='🔇 此裝置尚未下載中文朗讀聲音，粵語／國語朗讀會無聲。iPhone／iPad 請到「設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文」下載；Android 請到「設定 → 文字轉語音 → 安裝語音資料」下載粵語或國語聲音（免費，只需一次）。';
+     en='No Chinese read-aloud voice is downloaded on this device yet, so Cantonese / Mandarin read-aloud will be silent. On iPhone / iPad: Settings → Accessibility → Spoken Content → Voices → Chinese. On Android: Settings → Text-to-speech → Install voice data. Download a Cantonese or Mandarin voice (free, one time only).';
+    }
+    var e=eb();
+    var d=document.createElement('div');d.id='v192vb';
+    d.innerHTML='<div class="vb-t">'+(e===2?en:(e===1?zh+'<br><span style="font-size:13px;opacity:.85">'+en+'</span>':zh))+'</div>';
+    var btn=document.createElement('button');btn.className='btn l';btn.setAttribute('aria-label','close');btn.textContent='✕';
+    btn.onclick=function(){try{d.remove()}catch(x){}};
+    d.appendChild(btn);
+    document.body.appendChild(d);
+   }catch(e){}
+  }
+  window.ZiziVoiceMissing=showVM;
+  window.__zzVoiceMissing192=showVM;
+
+  /* ---------- (2) 聲音檢查 ---------- */
+  function zhOf(vs){
+   var yue=null,any=null;
+   for(var i=0;i<(vs||[]).length;i++){
+    var l=((vs[i]&&vs[i].lang)||'').toLowerCase();
+    if(!any&&/^(zh|yue|cmn)/.test(l))any=vs[i];
+    if(!yue&&/^(zh-hk|yue)/.test(l))yue=vs[i];
+   }
+   return {yue:yue,any:any};
+  }
+  function classifyWeb(vs){var z=zhOf(vs);return z.yue?1:(z.any?2:3)}
+  function classifyNative(st){
+   if(!st)return 0;
+   var cf=st.chosenFor||{},hk=cf['zh-HK'];
+   if(hk&&/hk|yue/i.test(String(hk)))return 1;
+   if(st.hasChinese||hk||cf['zh-TW']||cf['zh-CN'])return 2;
+   return 3;
+  }
+  function voicesAsync(cb){
+   var ss=window.speechSynthesis;
+   if(!ss||typeof ss.getVoices!=='function'){cb([]);return}
+   var vs=[]; try{vs=ss.getVoices()||[]}catch(e){}
+   if(vs.length){cb(vs);return}
+   var done=false;
+   function fin(){if(done)return;done=true;var v=[];try{v=ss.getVoices()||[]}catch(e){}cb(v)}
+   try{ss.addEventListener('voiceschanged',function(){setTimeout(fin,50)})}catch(e){}
+   setTimeout(fin,1200);
+  }
+  function doCheck(done){
+   var nat=null; try{nat=window.ZiziNative}catch(e){}
+   if(nat&&nat.isIOSApp&&typeof nat.checkVoices==='function'){
+    var called=false;
+    try{
+     nat.checkVoices(function(st){
+      if(called)return; called=true;
+      var c=classifyNative(st);
+      if(c)done(c); else voicesAsync(function(vs){done(classifyWeb(vs))});
+     });
+    }catch(e){}
+    setTimeout(function(){if(!called){called=true;voicesAsync(function(vs){done(classifyWeb(vs))})}},3600);
+    return;
+   }
+   voicesAsync(function(vs){done(classifyWeb(vs))});
+  }
+  function resultText(c){
+   if(c===1)return LP('✅ 已找到粵語聲音，朗讀會用粵語。','Cantonese voice found — read-aloud will use Cantonese.');
+   if(c===2)return LP('⚠️ 未有粵語聲音，會用其他中文聲音（國語）後備朗讀，不會無聲。','No Cantonese voice — another Chinese (Mandarin) voice will be used as a fallback, so read-aloud will not be silent.');
+   return LP('❌ 未找到任何中文聲音，粵語／國語朗讀會無聲。','No Chinese voice found — Cantonese / Mandarin read-aloud will be silent.')
+    +'<br>'+LP('iPhone／iPad：設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文，下載粵語或國語聲音（免費，只需一次）。Android：設定 → 文字轉語音 → 安裝語音資料，下載粵語（香港）或國語聲音。','iPhone / iPad: Settings → Accessibility → Spoken Content → Voices → Chinese, download a Cantonese or Mandarin voice (free, one time only). Android: Settings → Text-to-speech → Install voice data, download Cantonese (Hong Kong) or Mandarin.');
+  }
+  window.V192CHK={
+   check:function(){
+    var r=document.getElementById('v192vchk-res');
+    if(r)r.textContent=L3('檢查緊…','Checking…');
+    doCheck(function(c){var rr=document.getElementById('v192vchk-res');if(rr)rr.innerHTML=resultText(c);});
+   },
+   _classifyWeb:classifyWeb,_classifyNative:classifyNative,_doCheck:doCheck
+  };
+
+  /* ---------- 家長頁區塊注入（只入 #pg，家長鎖之後） ---------- */
+  function blockHtml(){
+   return '<h3 class="sec">🔊 '+L3('朗讀聲音檢查','Read-aloud voice check')+'</h3><div class="story">'
+    +'<p>'+LP('檢查這部裝置有沒有可用的中文朗讀聲音。','Check whether this device has a Chinese read-aloud voice available.')+'</p>'
+    +'<p><button class="btn" onclick="V192CHK.check()">🔊 '+L3('檢查朗讀聲音','Check read-aloud voices')+'</button></p>'
+    +'<p id="v192vchk-res" class="sub"></p></div>';
+  }
+  function ensureBlock(){
+   try{
+    var pg=document.getElementById('pg'); if(!pg)return;
+    if(document.getElementById('v192vchk'))return;
+    var v217=document.getElementById('v217voice'); if(!v217||!v217.parentNode)return;
+    var d=document.createElement('div'); d.id='v192vchk'; d.innerHTML=blockHtml();
+    v217.parentNode.insertBefore(d,v217.nextSibling);
+   }catch(e){}
+  }
+  try{
+   if(typeof drawP==='function'&&!drawP._v192){
+    var _dp192=drawP;
+    var _dpW192=function(){_dp192();setTimeout(ensureBlock,30)};
+    _dpW192._v192=true; drawP=_dpW192;
+   }
+  }catch(e){}
+  try{
+   var pg0=document.getElementById('pg');
+   if(pg0)new MutationObserver(function(){setTimeout(ensureBlock,40)}).observe(pg0,{childList:true});
+  }catch(e){}
+  try{
+   if(typeof togEB==='function'&&!togEB._v192){
+    var _te192=togEB;
+    var _teW192=function(){_te192();var d=document.getElementById('v192vchk');if(d)d.remove();setTimeout(ensureBlock,80)};
+    _teW192._v192=true; togEB=_teW192;
+   }
+  }catch(e){}
+
+  /* ---------- (3) 網頁路徑缺聲偵測：包裝 speechSynthesis.speak ---------- */
+  try{
+   var ss2=window.speechSynthesis;
+   if(ss2&&typeof ss2.speak==='function'&&!ss2.speak._v192){
+    var _sp192=ss2.speak.bind(ss2);
+    var _spW192=function(u){
+     try{
+      var l=((u&&u.lang)||'').toLowerCase();
+      if(/^(zh|yue|cmn)/.test(l)){
+       var vs=(typeof ss2.getVoices==='function')?ss2.getVoices():[];
+       if(vs&&vs.length&&classifyWeb(vs)===3)showVM(u.lang);
+      }
+     }catch(e){}
+     return _sp192(u);
+    };
+    _spW192._v192=true;
+    ss2.speak=_spW192;
+   }
+  }catch(e){}
+ }catch(e){}
+})();
