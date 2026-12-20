@@ -15996,21 +15996,22 @@ function reportHtml(){
   return h;
 }
 (function(){
-  var busy=false;
+  var busy=false,ob=null;
   function inject(){
     if(busy)return;busy=true;
     try{
       var pg=$$('pg');if(!pg)return;
+      if(ob)ob.disconnect();
       var w=$$('v2weekly');
       var old=$$('v222rep');if(old&&old.getAttribute('data-eb')==String(EB)+'|'+VM&&old.previousElementSibling===w)return;
       if(old)old.remove();
       if(!w)return;
-      var d=document.createElement('div');d.id='v222rep';d.setAttribute('data-eb',String(EB));d.innerHTML=reportHtml();
+      var d=document.createElement('div');d.id='v222rep';d.setAttribute('data-eb',String(EB)+'|'+VM);d.innerHTML=reportHtml();
       w.parentNode.insertBefore(d,w.nextSibling);
-    }catch(e){}finally{busy=false;}
+    }catch(e){}finally{busy=false;if(ob){var pg2=$$('pg');if(pg2)ob.observe(pg2,{childList:true,subtree:true});}}
   }
   var pg=$$('pg');
-  if(pg)new MutationObserver(function(){setTimeout(inject,30);}).observe(pg,{childList:true,subtree:true});
+  if(pg){ob=new MutationObserver(function(){setTimeout(inject,30);});ob.observe(pg,{childList:true,subtree:true});}
   try{var _t2=togEB;togEB=function(){_t2();setTimeout(inject,120);};}catch(e){}
   window.V222.injectReport=inject;
 })();
@@ -16171,15 +16172,16 @@ try{
     ['家長頁分成「進度／加拿大／錦囊／列印／設定」五頁；首頁工具列收進 ⚙️；進階一同進階二按主題摺疊。','The parent page now has five tabs (Progress, Canada, Tips, Print, Settings); the home toolbar moved into a gear menu; Advanced 1 and 2 fold by theme.'],
     ['分級故事題目可以聽，幼兒班可隱藏文字。','Story questions can be read aloud; the text can be hidden for the youngest levels.']
   ];
-  var busy=false;
+  var busy=false,ob=null;
   function inject(){
     if(busy)return;busy=true;
     try{
       var pg=$$('pg');if(!pg)return;
+      if(ob)ob.disconnect();
       var b=pg.querySelector('button[onclick*="togglePolicy"]');if(!b)return;
       var anchor=b.closest('p')||b.parentNode;
       var old=$$('v222about');
-      if(old&&old.getAttribute('data-eb')==String(EB)&&old.previousElementSibling===anchor)return;
+      if(old&&old.getAttribute('data-eb')==String(EB)+'|'+VM&&old.previousElementSibling===anchor)return;
       if(old)old.remove();
       var h='<h3 class="sec">'+ZZT('應用程式資料／歷史更新','應用程式資料／歷史更新','App information / historical notes')+' · '+VER+'</h3><p class="sub">'+ZZT('以下係早期版本嘅歷史紀錄，唔代表而家全部功能；現行內容以應用程式入面見到嘅為準。','以下是早期版本的歷史紀錄，不代表目前全部功能；現行內容以應用程式內所見為準。','The notes below are historical and do not list everything in the current app. Please rely on what you see in the app.')+'</p><div class="story"><ul style="margin:0;padding-left:18px">';
       LOG.forEach(function(x){h+='<li>'+T(esc(x[0]),esc(x[1]))+'</li>';});
@@ -16189,10 +16191,10 @@ try{
       }
       var d=document.createElement('div');d.id='v222about';d.setAttribute('data-eb',String(EB)+'|'+VM);d.innerHTML=h;
       anchor.parentNode.insertBefore(d,anchor.nextSibling);
-    }catch(e){}finally{busy=false;}
+    }catch(e){}finally{busy=false;if(ob){var pg2=$$('pg');if(pg2)ob.observe(pg2,{childList:true,subtree:true});}}
   }
   var pg=$$('pg');
-  if(pg)new MutationObserver(function(){setTimeout(inject,40);}).observe(pg,{childList:true,subtree:true});
+  if(pg){ob=new MutationObserver(function(){setTimeout(inject,40);});ob.observe(pg,{childList:true,subtree:true});}
   try{var _t3=togEB;togEB=function(){_t3();setTimeout(inject,150);};}catch(e){}
 })();
 })();
@@ -17188,10 +17190,11 @@ function update(){
     var back=topBack(cur);
     $$('v231back')._t=back;
     $$('v231back').style.display=back?'':'none';
-    $$('v231back').textContent='← '+lab('返回','Back');
-    $$('v231home').textContent='🏠 '+lab('主頁','Home');
+    var _bt194='← '+lab('返回','Back'),_ht194='🏠 '+lab('主頁','Home');
+    if($$('v231back').textContent!==_bt194)$$('v231back').textContent=_bt194;
+    if($$('v231home').textContent!==_ht194)$$('v231home').textContent=_ht194;
     b.style.display='flex';
-    document.body.style.paddingBottom='70px';
+    if(document.body.style.paddingBottom!=='70px')document.body.style.paddingBottom='70px';
   }catch(e){}
 }
 setInterval(update,400);
