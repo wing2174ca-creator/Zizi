@@ -401,3 +401,44 @@ setTimeout(transform,300);
 window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
  _test:{state:function(){return JSON.parse(JSON.stringify(S))},pageKey:pageKey,visId:visId}};
 })();
+
+/* v191 家長區旋轉自癒（獨立 IIFE，唔依賴上面模組狀態）：
+   真機證據（建置 7，iPhone）：家長區使用期間旋轉至橫向後，內容層整片空白、
+   只剩浮動「主頁／返回」掣，多次按返回無反應，須強制結束程式先回復；同一流程
+   喺無頭 Chromium（暫存／組裝副本、直向／橫向／旋轉來回、多個分頁與捲動位置）
+   DOM 與版面全部正常，指向 WKWebView 旋轉後內容合成層停頓，唔係 DOM 被破壞。
+   處理：方向翻轉（resize／orientationchange 去抖）後——
+   (1) 對家長頁容器做一次合成層重繪提示（transform 切換一幀），逼 WebView 重畫；
+   (2) 以目前捲動位置 scrollTo 一次，重新同步捲動視圖；
+   (3) 家長頁可見時以目前分頁 V222.ptab(zone) 冪等重畫一次（applyP 重新決定
+       每個子元素顯示狀態）；健康時版面不變，代價只係捲動回到頂部。 */
+(function(){
+ try{
+  if(window.__zzRot191)return; window.__zzRot191=1;
+  var land=(window.innerWidth>window.innerHeight),tm=0;
+  function heal(){
+   var par=document.getElementById('parent'); if(!par||par.classList.contains('hide'))return;
+   var pg=document.getElementById('pg'); if(!pg)return;
+   try{ pg.style.transform='translateZ(0)';
+        requestAnimationFrame(function(){ pg.style.transform=''; }); }catch(e){}
+   try{ window.scrollTo(window.scrollX||0,window.scrollY||0); }catch(e){}
+   /* 家長頁可見時一律以目前分頁冪等重畫一次：applyP 會按目前分頁重新決定
+      每個子元素嘅顯示狀態，任何「全部隱藏／顯示狀態錯亂」都可即時復原；
+      健康時只係重選目前分頁，版面不變（捲動會回到頂部，屬可接受取捨）。 */
+   if(window.V222&&V222.ptab){
+    var z='prog';
+    try{ var pz=window.ZZ371&&ZZ371._test&&ZZ371._test.pCur&&ZZ371._test.pCur(); if(pz)z=pz; }catch(e){}
+    try{ V222.ptab(z); }catch(e){}
+   }
+  }
+  function chk(){
+   var l=(window.innerWidth>window.innerHeight);
+   if(l===land)return; land=l;
+   clearTimeout(tm); tm=setTimeout(heal,350);
+   setTimeout(heal,1100);
+  }
+  window.addEventListener('resize',chk);
+  window.addEventListener('orientationchange',chk);
+  window.__zzRotHeal191=heal;
+ }catch(e){}
+})();
