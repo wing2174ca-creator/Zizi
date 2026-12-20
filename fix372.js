@@ -930,7 +930,7 @@ try{
  +'.g372-hero{display:block;width:100%;max-width:560px;aspect-ratio:4/3;object-fit:cover;border-radius:20px;margin:8px 0 14px;background:#f3e3cb;box-shadow:0 5px 14px rgba(155,95,43,.14)}'
  +'.g372-hero-ce{display:block;max-width:560px;margin:8px 0 14px;font-size:0;line-height:0}'
  +'.g372-hero-ce img{display:block;width:100%!important;height:auto!important;aspect-ratio:4/3;object-fit:cover;border-radius:20px;background:#f3e3cb}'
- +'#v231nav{transition:opacity .25s}#v231nav.g372-scrolling{opacity:.78}'
+ +'#v231nav{opacity:1}'
  +'.u371-chip span[style*="acc2"]{display:none!important}}';
  document.head.appendChild(st);
 }catch(e){}
@@ -996,13 +996,9 @@ function install(){
  try{wrap(window.V230,'song','SONGS230',/V230\.rhymes/)}catch(e){}
 }
 install();
-/* (c) 捲動半透明 */
-var stT=0;
-try{addEventListener('scroll',function(){
- var n=document.getElementById('v231nav');if(!n)return;
- n.classList.add('g372-scrolling');
- clearTimeout(stT);stT=setTimeout(function(){n.classList.remove('g372-scrolling')},650);
-},{passive:true})}catch(e){}
+/* (c) 捲動半透明——v193 已移除（Claude 第三輪判讀 B 項）：#v231nav 於捲動
+   時切換透明度並帶 transition，是 WebKit 捲動繪製錯誤的觸發因素之一。
+   浮動掣本身保留，恆定不透明；不再裝捲動監聽、不再切換 g372-scrolling。 */
 var t=0;
 function soon(){if(t)return;t=setTimeout(function(){t=0;chips();install()},140)}
 try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
