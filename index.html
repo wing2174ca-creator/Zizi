@@ -2811,13 +2811,13 @@ function speakMandarin(t){
   if(!window.speechSynthesis) return;
   if(speechSynthesis.speaking||speechSynthesis.pending) speechSynthesis.cancel();
   var u=new SpeechSynthesisUtterance(t);
-  u.lang='zh-CN';
+  u.lang='zh-TW'; /* v191：跟全域國語映射（twSpeak）統一台灣國語，唔再用 zh-CN */
   var vs=speechSynthesis.getVoices()||[];
   var v=null;
-  for(var i=0;i<vs.length;i++){ if(/zh[-_](CN|TW)/i.test(vs[i].lang) && !/HK|yue/i.test(vs[i].lang)){ v=vs[i]; break; } }
+  for(var i=0;i<vs.length;i++){ if(/zh[-_]TW/i.test(vs[i].lang)){ v=vs[i]; break; } }
   if(!v){ for(var j=0;j<vs.length;j++){ if(/Mandarin|\u666e\u901a\u8bdd|\u570b\u8a9e|\u56fd\u8bed/i.test(vs[j].name||'')){ v=vs[j]; break; } } }
-  if(!v){ for(var k=0;k<vs.length;k++){ if(/^zh/i.test(vs[k].lang||'')||/cmn/i.test(vs[k].lang||'')){ v=vs[k]; break; } } } /* v2.17：任何中文語音兜底 */
-  if(v&&v.localService&&/^zh[-_]CN$/i.test(v.lang||'')) u.voice=v;
+  if(!v){ for(var k=0;k<vs.length;k++){ if(/^(cmn|zh[-_](CN|Hans))/i.test(vs[k].lang||'')){ v=vs[k]; break; } } } /* 國語系語音兜底（不取粵語 zh-HK／yue） */
+  if(v&&v.localService) u.voice=v;
   u.rate=.8; u.pitch=1.1;
   if(window.SPK272)SPK272.speak(u);else speechSynthesis.speak(u);
 }
@@ -3273,12 +3273,12 @@ function speakMandarin(t){
   try{
     if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(t);
-    u.lang='zh-CN';
+    u.lang='zh-TW'; /* v191：跟全域國語映射（twSpeak）統一台灣國語，唔再用 zh-CN */
     var vs=speechSynthesis.getVoices()||[],v=null,i;
-    for(i=0;i<vs.length;i++){if(/zh[-_](CN|TW)/i.test(vs[i].lang)&&!/HK|yue/i.test(vs[i].lang)){v=vs[i];break}}
+    for(i=0;i<vs.length;i++){if(/zh[-_]TW/i.test(vs[i].lang)){v=vs[i];break}}
     if(!v){for(var j=0;j<vs.length;j++){if(/Mandarin|普通话|國語|国语/i.test(vs[j].name||'')){v=vs[j];break}}}
-    if(!v){for(var k=0;k<vs.length;k++){if(/^zh/i.test(vs[k].lang||'')||/cmn/i.test(vs[k].lang||'')){v=vs[k];break}}} /* v2.17：任何中文語音兜底 */
-    if(v&&v.localService&&/^zh[-_]CN$/i.test(v.lang||''))u.voice=v;
+    if(!v){for(var k=0;k<vs.length;k++){if(/^(cmn|zh[-_](CN|Hans))/i.test(vs[k].lang||'')){v=vs[k];break}}} /* 國語系語音兜底（不取粵語 zh-HK／yue） */
+    if(v&&v.localService)u.voice=v;
     u.rate=.8;u.pitch=1.1;
     if(window.SPK272)SPK272.speak(u);else speechSynthesis.speak(u);
   }catch(e){}
@@ -17620,8 +17620,7 @@ window.CY={
  * 獨立檔案，未改 v2.34.3 HTML。俾 coordinator 合併用：
  *
  * 【合併方法】
- * 1. 將成個檔案貼入 index.html 最尾（
-</body> 之前）做一個 <script> block，
+ * 1. 將成個檔案貼入 index.html 最尾（body 結束標記之前）做一個 script 區塊，
  *    位置要喺原有 sjM／sjH 嗰幾個 <script> 之後（因為要用 show() 嗰個
  *    已經包埋 #sj 切換嘅版本、同 spk()／$()／sbar()）。
  * 2. 首頁加一個入口掣就得（例如 #home 嗰排遊戲掣隔籬）：
