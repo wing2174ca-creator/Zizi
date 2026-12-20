@@ -620,3 +620,381 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
   }catch(e){}
  }catch(e){}
 })();
+
+/* v193 家長頁問題第二次查修：偵測式自癒（獨立 IIFE，不依賴上面模組狀態）：
+   症狀（Wing 2026-12-20 親自澄清，取代先前的橫向判讀）：直向家長頁向下拉
+   很多之後，畫面內容消失（空白），浮動「返回」掣無效；建置 9／v192 真機
+   發生。v191 按旋轉方向做的自癒屬誤診，完全打不中；本模組與其無關。
+   靜態審計（詳見 v193 報告）：家長頁是整頁捲動（#parent／#pg 無自有捲動
+   容器、無高度／overflow 規則、無捲動鎖定），內容全量在 DOM 以分頁類別
+   隱藏，無分段／延遲渲染；捲動監聽只有頭像淡出與浮動列半透明兩個無害
+   處理。Chromium 多情境未能重現，故障疑在 WKWebView 長頁面重繪層。
+   今次改為「捲動後量度、異常才復原、逐級升級、留紀錄」：
+   (1) scroll（被動監聽，去抖 300ms）及 resize 類事件後，量度家長頁容器
+       幾何（#pg 的 bounding rect、首個可見內容子元素位置、與視口相交的
+       可見子元素數），異常定義：容器寬或高為 0／容器高度塌陷（<40px 但
+       內容 scrollHeight>200）／容器整體移出視口／深捲動時容器橫跨視口
+       卻無任何可見子元素與視口相交（空白帶）／頂部時首個內容不在視口內。
+   (2) 逐級復原：L1 清除 #parent／#pg／body 上的可疑內聯尺寸與 transform；
+       L2 強制重新排版（#pg display 切換一幀）；L3 捲動位置重設至頂部；
+       L4 最後手段才以目前分頁 ptab 冪等重畫。每級後重新量度，復原即停。
+   (3) 每次偵測到異常，把量度值、所用級別、復原後幾何寫入
+       window.__ziziParentGeomLog（最近 5 筆），供真機回報時讀取；
+       另暴露 window.__ziziParentGeomCheck() 手動量度（不復原，只回報）。
+   (4) 家長頁不可見或幾何健康時完全不介入：不寫任何樣式、不重畫、不留紀錄。 */
+(function(){
+ try{
+  if(window.__zzPg193)return; window.__zzPg193=1;
+  var LOG=[]; window.__ziziParentGeomLog=LOG;
+  var tm=0;
+  function vw(){return window.innerWidth||document.documentElement.clientWidth||0}
+  function vh(){return window.innerHeight||document.documentElement.clientHeight||0}
+  function parEl(){return document.getElementById('parent')}
+  function pgEl(){return document.getElementById('pg')}
+  function parVis(){var p=parEl();return !!(p&&!p.classList.contains('hide'))}
+  function firstContent(pg){
+   var kids=pg.children;
+   for(var i=0;i<kids.length;i++){
+    var e=kids[i];
+    if(e.classList&&e.classList.contains('v222hid'))continue;
+    return e;
+   }
+   return pg.firstElementChild;
+  }
+  function measure(){
+   var pg=pgEl(); if(!pg)return null;
+   var r=pg.getBoundingClientRect();
+   var fc=firstContent(pg),fr=null;
+   if(fc){var q=fc.getBoundingClientRect();
+    fr={tag:fc.tagName,id:fc.id||'',top:Math.round(q.top),left:Math.round(q.left),
+        width:Math.round(q.width),height:Math.round(q.height)};}
+   var viv=0,kids=pg.children;
+   for(var i=0;i<kids.length;i++){
+    var e=kids[i];
+    if(e.classList&&e.classList.contains('v222hid'))continue;
+    var q=e.getBoundingClientRect();
+    if(q.height>0&&q.bottom>0&&q.top<vh()&&q.right>0&&q.left<vw())viv++;
+   }
+   return {vw:vw(),vh:vh(),scrollY:Math.round(window.scrollY||0),
+    pg:{top:Math.round(r.top),left:Math.round(r.left),width:Math.round(r.width),
+        height:Math.round(r.height),scrollH:pg.scrollHeight||0,
+        inline:(pg.getAttribute('style')||'').slice(0,120)},
+    fc:fr,visInView:viv};
+  }
+  function badReason(m){
+   if(!m)return null;
+   if(!(m.pg.width>0)||!(m.pg.height>0))return 'zero-size';
+   if(m.pg.height<40&&m.pg.scrollH>200)return 'collapsed-height';
+   if(m.pg.left>=m.vw||m.pg.left+m.pg.width<=0)return 'off-viewport-x';
+   if(m.pg.top>=m.vh||m.pg.top+m.pg.height<=0)return 'off-viewport-y';
+   if(m.fc){
+    if(m.fc.width===0&&m.pg.width>0)return 'content-zero-width';
+    if(m.scrollY<=2&&(m.fc.top>=m.vh||m.fc.top+m.fc.height<=0))return 'first-content-out';
+   }
+   /* 深捲動空白帶：容器橫跨視口、捲動已深入，卻無任何可見子元素與視口相交 */
+   if(m.scrollY>m.vh*0.5&&m.pg.top<m.vh&&(m.pg.top+m.pg.height)>0&&m.visInView===0)
+    return 'blank-band';
+   return null;
+  }
+  function clearInline(e,props,used,tag){
+   if(!e||!e.style)return;
+   props.forEach(function(p){
+    if(e.style.getPropertyValue(p)){e.style.removeProperty(p);used.push('L1:clear-'+tag+'-'+p);}
+   });
+  }
+  function curZone(){
+   var z='prog';
+   try{var pz=window.ZZ371&&ZZ371._test&&ZZ371._test.pCur&&ZZ371._test.pCur();if(pz)z=pz;}catch(e){}
+   return z;
+  }
+  function recover(reason,before){
+   var used=[],pg=pgEl(),par=parEl(),m=null,bad=null;
+   /* L1 清除可疑內聯尺寸／位置／transform */
+   clearInline(pg,['height','width','transform','position','left','top','margin-left','margin-top'],used,'pg');
+   clearInline(par,['height','width','transform','position','left','top'],used,'parent');
+   clearInline(document.body,['overflow','position','height','width','transform'],used,'body');
+   clearInline(document.documentElement,['overflow','position','height','width'],used,'html');
+   m=measure();bad=badReason(m);
+   /* L2 強制重新排版 */
+   if(bad&&pg){
+    try{pg.style.display='none';void pg.offsetHeight;pg.style.display='';used.push('L2:reflow');}catch(e){}
+    m=measure();bad=badReason(m);
+   }
+   /* L3 捲動重設 */
+   if(bad){
+    try{window.scrollTo(0,0);used.push('L3:scroll-top');}catch(e){}
+    m=measure();bad=badReason(m);
+   }
+   /* L4 目前分頁冪等重畫（最後手段） */
+   if(bad&&window.V222&&V222.ptab){
+    try{V222.ptab(curZone());used.push('L4:ptab');}catch(e){}
+    m=measure();bad=badReason(m);
+   }
+   var entry={t:new Date().toISOString(),reason:reason,before:before,steps:used,
+    after:m,ok:!bad,stillBad:bad||null};
+   LOG.push(entry); while(LOG.length>5)LOG.shift();
+   return entry;
+  }
+  function check(){
+   if(!parVis())return null;
+   var m=measure(); if(!m)return null;
+   var bad=badReason(m);
+   if(!bad)return {healthy:true,measure:m};
+   return recover(bad,m);
+  }
+  function sched(){
+   window.__schedFires=(window.__schedFires||0)+1;
+   clearTimeout(tm);
+   tm=setTimeout(function(){window.__timerFires=(window.__timerFires||0)+1;try{check()}catch(e){window.__timerErr=String(e&&e.stack||e)}},300);
+  }
+  window.addEventListener('scroll',sched,{passive:true});
+  window.addEventListener('resize',sched);
+  window.addEventListener('orientationchange',sched);
+  try{if(window.visualViewport)visualViewport.addEventListener('resize',sched);}catch(e){}
+  window.__ziziParentGeomCheck=function(){
+   if(!parVis())return {visible:false};
+   var m=measure();return {visible:true,measure:m,bad:badReason(m)};
+  };
+  window.__ziziParentGeomHeal193=check;
+ }catch(e){}
+})();
+
+/* v193（Claude 判讀後修復批次；獨立 IIFE）：
+   問題一（家長頁深捲動後整片空白）網頁層其餘對策——
+   (a) 強制重繪小動作 repaint()：對 #parent 切換 translateZ(0)→讀 offsetHeight
+       →還原；在 show()、V222.ptab、浮動掣（#v231nav）按下、pageshow、
+       visibilitychange（回到可見）時呼叫。健康時無可見變化。
+   (b) 診斷面板：家長頁頂欄（非掣位置）連點 5 下開關 position:fixed 小面板；
+       開啟時每 500ms 記錄一行（scrollY／scrollHeight／innerHeight／
+       visualViewport／#pg 未隱藏子元素數與首個未隱藏者 rect.top／心跳漂移
+       hb／rAF 計數／visibilityState），最多 200 行，存 localStorage 鍵
+       v193diag；面板有「複製 Copy」與「關閉 Close」掣。平時完全隱藏。
+   問題二（朗讀無聲）網頁層——
+   (c) 家長頁 v192「朗讀聲音檢查」區擴充「朗讀測試」：列出裝置可用中文聲音
+       清單（語言／名稱／品質）；「朗讀測試」掣在 iOS 包內經原生
+       ZiziNative.voiceTest 播放粵語測試句並顯示原生回報（ok／nostart／
+       toofast／novoice，連同毫秒與所用聲音）；非 iOS 包以 speechSynthesis
+       同樣量度 onstart／onend 顯示網頁版結果。介面見外殼 README 橋接約定。 */
+(function(){
+ try{
+  if(window.__zzV193)return; window.__zzV193=1;
+  function eb(){try{return (typeof EB!=='undefined')?EB:0}catch(e){return 0}}
+  function L3(zh,en){var e=eb();return e===2?en:(e===1?zh+' / '+en:zh)}
+
+  /* ---------- (a) 強制重繪 ---------- */
+  function repaint(){
+   var el=document.getElementById('parent'); if(!el)return;
+   try{ el.style.transform='translateZ(0)'; void el.offsetHeight; el.style.transform=''; }catch(e){}
+  }
+  window.__zzRepaint193=repaint;
+  try{
+   if(typeof window.show==='function'&&!window.show._v193){
+    var _sh193=window.show;
+    var _shW193=function(){ var r=_sh193.apply(this,arguments); try{repaint();}catch(e){} return r; };
+    _shW193._v193=true;
+    try{ _shW193._zz390closed=_sh193._zz390closed; _shW193._zz390rec=_sh193._zz390rec; }catch(e){}
+    window.show=_shW193;
+   }
+  }catch(e){}
+  try{
+   if(window.V222&&typeof V222.ptab==='function'&&!V222.ptab._v193){
+    var _pt193=V222.ptab;
+    var _ptW193=function(){ var r=_pt193.apply(this,arguments); try{repaint();}catch(e){} return r; };
+    _ptW193._v193=true; V222.ptab=_ptW193;
+   }
+  }catch(e){}
+  document.addEventListener('click',function(ev){
+   try{ if(ev.target&&ev.target.closest&&ev.target.closest('#v231nav'))setTimeout(repaint,60); }catch(e){}
+  },false);
+  window.addEventListener('pageshow',function(){ try{repaint();}catch(e){} });
+  document.addEventListener('visibilitychange',function(){ try{ if(!document.hidden)repaint(); }catch(e){} });
+
+  /* ---------- (a2) 合成層誘因普查結論（Claude 第三輪量度，v193 定案） ----------
+     家長頁本身很輕：無圖片／canvas／SVG／backdrop-filter／will-change／
+     動畫／大面積陰影（全域普查同樣無 backdrop-filter 與 will-change）。
+     誘因就是 Claude 列明的四項：整頁捲動＋sticky（甲1 已改）、浮動掣捲動
+     透明度＋transition（fix372 已移除）、頭像淡出捲動監聽（維持 rAF 節流，
+     見報告與 Claude 建議的差異說明）、徽章 filter:grayscale（index.html
+     基礎規則已改為只用 opacity .45）。本模組因此不再另加家長頁樣式
+     覆蓋，以免擴大回歸面。 */
+
+  /* ---------- (b) 診斷面板 ---------- */
+  var DKEY='v193diag', logs=[], timer=0, rafId=0, rafCount=0, lastTick=0, clickN=0, clickT=0;
+  try{ var old=JSON.parse(localStorage.getItem(DKEY)||'[]'); if(Array.isArray(old))logs=old.slice(-200); }catch(e){}
+  function save(){ try{ localStorage.setItem(DKEY,JSON.stringify(logs.slice(-200))); }catch(e){} }
+  function visKids(){
+   var pg=document.getElementById('pg'); if(!pg)return {n:0,top:null};
+   var n=0,top=null;
+   for(var i=0;i<pg.children.length;i++){ var c=pg.children[i]; if(!c.classList||!c.classList.contains('v222hid')){ n++; if(top===null){ try{top=Math.round(c.getBoundingClientRect().top);}catch(e){} } } }
+   return {n:n,top:top};
+  }
+  function line(){
+   var now=performance.now();
+   var hb=lastTick?Math.round(now-lastTick):500; lastTick=now;
+   var vv=window.visualViewport;
+   var k=visKids();
+   return 'y='+Math.round(window.scrollY||0)
+    +' sh='+document.documentElement.scrollHeight
+    +' ih='+window.innerHeight
+    +' vvpt='+(vv?Math.round(vv.pageTop):-1)
+    +' vvot='+(vv?Math.round(vv.offsetTop):-1)
+    +' vvh='+(vv?Math.round(vv.height):-1)
+    +' vis='+k.n+' firstTop='+(k.top===null?'null':k.top)
+    +' hb='+hb+(hb>800?' HB!':'')
+    +' raf='+rafCount
+    +' vs='+document.visibilityState;
+  }
+  function render(){
+   var pre=document.querySelector('#v193diag pre'); if(pre){ pre.textContent=logs.slice(-30).join('\n'); pre.scrollTop=pre.scrollHeight; }
+  }
+  function startRec(){
+   if(timer)return; lastTick=0;
+   var loop=function(){ rafCount++; if(timer)rafId=requestAnimationFrame(loop); };
+   timer=setInterval(function(){ logs.push(line()); if(logs.length>200)logs=logs.slice(-200); save(); render(); },500);
+   rafId=requestAnimationFrame(loop);
+   logs.push(line()); save(); render();
+  }
+  function stopRec(){ if(timer){clearInterval(timer);timer=0;} if(rafId)cancelAnimationFrame(rafId); rafId=0; }
+  function buildPanel(){
+   if(document.getElementById('v193diag'))return;
+   if(!document.getElementById('v193diagsty')){
+    var st=document.createElement('style'); st.id='v193diagsty';
+    st.textContent='#v193diag{position:fixed;right:6px;bottom:64px;width:330px;max-width:92vw;z-index:9990;background:#222;color:#e8e8e8;border:2px solid #888;border-radius:10px;padding:8px;font-size:11px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.4)}#v193diag pre{max-height:170px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:6px 0;font-size:10px;line-height:1.5}#v193diag button{margin:2px 4px 2px 0;padding:4px 10px;font-size:12px}';
+    document.head.appendChild(st);
+   }
+   var d=document.createElement('div'); d.id='v193diag';
+   d.innerHTML='<b>🔧 '+L3('診斷紀錄','Diagnostics')+'</b>'
+    +'<pre></pre>'
+    +'<button type="button" id="v193diag-copy">複製 Copy</button>'
+    +'<button type="button" id="v193diag-close">關閉 Close</button>';
+   document.body.appendChild(d);
+   document.getElementById('v193diag-close').onclick=function(){ togglePanel(false); };
+   document.getElementById('v193diag-copy').onclick=function(){
+    var txt=logs.join('\n');
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt);return;} }catch(e){}
+    try{ var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e){}
+   };
+  }
+  function togglePanel(force){
+   buildPanel();
+   var d=document.getElementById('v193diag'); if(!d)return;
+   var open=(typeof force==='boolean')?force:(d.style.display!=='block');
+   d.style.display=open?'block':'none';
+   if(open){ startRec(); } else { stopRec(); }
+  }
+  window.V193DIAG={toggle:togglePanel,_logs:function(){return logs.slice();}};
+  document.addEventListener('click',function(ev){
+   try{
+    if(!ev.target||!ev.target.closest)return;
+    var bar=ev.target.closest('#parent .bar'); if(!bar)return;
+    if(ev.target.closest('button'))return;
+    var now=Date.now();
+    if(now-clickT>3000)clickN=0;
+    clickT=now; clickN++;
+    if(clickN>=5){ clickN=0; togglePanel(); }
+   }catch(e){}
+  },false);
+
+  /* ---------- (c) 朗讀測試（擴充 v192 聲音檢查區） ---------- */
+  function testResEl(){ return document.getElementById('v193vtest-res'); }
+  function showTestResult(st){
+   var r=testResEl(); if(!r||!st)return;
+   var ms=(typeof st.ms==='number')?('（'+Math.round(st.ms)+'ms'+(st.voice?'，'+L3('聲音','voice')+' '+st.voice:'')+'）'):'';
+   if(st.result==='ok')r.innerHTML='✅ '+L3('朗讀測試成功：已開始朗讀並完成','Read-aloud test succeeded: started and finished')+ms;
+   else if(st.result==='toofast')r.innerHTML='⚠️ '+L3('朗讀極快結束，疑似靜默失敗（已開始但幾乎即時結束）','Read-aloud ended almost instantly — suspected silent failure')+ms;
+   else if(st.result==='nostart')r.innerHTML='⚠️ '+L3('朗讀未有開始（2 秒內無開始回報），疑似靜默失敗','Read-aloud did not start within 2 seconds — suspected silent failure')+ms;
+   else if(st.result==='novoice')r.innerHTML='❌ '+L3('無可用中文聲音，未能朗讀','No Chinese voice available — could not read aloud');
+   else if(st.result==='cancelled')r.innerHTML=L3('朗讀測試已取消','Read-aloud test cancelled');
+   else r.innerHTML='⚠️ '+L3('朗讀測試無回應，請再試一次','Read-aloud test timed out — please try again');
+  }
+  function webTest(){
+   var ss=window.speechSynthesis;
+   if(!ss||typeof ss.speak!=='function'||typeof SpeechSynthesisUtterance==='undefined'){ showTestResult({result:'novoice'}); return; }
+   var t0=performance.now(),started=0,fin=false;
+   try{
+    var u=new SpeechSynthesisUtterance('你好，呢個係朗讀測試。'); u.lang='zh-HK';
+    try{ var vs=ss.getVoices()||[]; for(var i=0;i<vs.length;i++){ var l=(vs[i].lang||'').toLowerCase(); if(/^(zh-hk|yue)/.test(l)){u.voice=vs[i];break;} } }catch(e){}
+    u.onstart=function(){ started=performance.now(); };
+    u.onend=function(){ if(fin)return; fin=true; var base=started||t0; var dur=performance.now()-base; showTestResult({result:(dur<150?'toofast':'ok'),ms:performance.now()-t0,voice:u.voice?(u.voice.lang||''):''}); };
+    u.onerror=function(){ if(fin)return; fin=true; showTestResult({result:'nostart',ms:performance.now()-t0}); };
+    ss.cancel(); ss.speak(u);
+    setTimeout(function(){ if(!fin&&!started){ fin=true; showTestResult({result:'nostart',ms:performance.now()-t0}); } },2000);
+   }catch(e){ showTestResult({result:'novoice'}); }
+  }
+  function doTest(){
+   var r=testResEl(); if(r)r.textContent=L3('測試緊…','Testing…');
+   var nat=null; try{nat=window.ZiziNative}catch(e){}
+   if(nat&&nat.isIOSApp&&typeof nat.voiceTest==='function'){
+    var done=false;
+    try{ nat.voiceTest(function(st){ if(done)return; done=true; showTestResult(st||{result:'timeout'}); }); }catch(e){}
+    setTimeout(function(){ if(!done){done=true; showTestResult({result:'timeout'});} },7000);
+    return;
+   }
+   webTest();
+  }
+  var lastListHtml='';
+  function renderList(st){
+   var items=[];
+   if(st&&Array.isArray(st.voices))items=st.voices;
+   else{
+    try{ var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[]; for(var i=0;i<vs.length;i++){ var l=(vs[i].lang||'').toLowerCase(); if(/^(zh|yue|cmn)/.test(l))items.push({lang:vs[i].lang,name:vs[i].name,quality:'default'}); } }catch(e){}
+   }
+   var h;
+   if(!items.length){ h=L3('（未有可用中文聲音清單）','(No Chinese voice list available)'); }
+   else{
+    h='<b>'+L3('可用中文聲音','Available Chinese voices')+'</b>';
+    for(var j=0;j<items.length;j++){ var v=items[j]; h+='<br>・'+String(v.lang||'')+' — '+String(v.name||'')+'（'+(v.quality==='enhanced'?L3('增強','enhanced'):L3('預設','default'))+'）'; }
+   }
+   /* 家長頁區塊會被其他模組重建而抹走內容：先存底，ensureVT 重建時還原 */
+   lastListHtml=h;
+   var d=document.getElementById('v193vlist'); if(d)d.innerHTML=h;
+  }
+  function refreshList(){
+   /* 原生 checkVoices 的結果會寫入 window.ZiziVoiceStatus（橋接行為，
+      v192 檢查本身亦經同一介面）：輪詢該狀態取得含 voices 的最新結果，
+      避免與檢查流程各自呼叫、互相覆寫。無原生介面時直接走網頁清單。 */
+   var nat=null; try{nat=window.ZiziNative}catch(e){}
+   if(!(nat&&nat.isIOSApp&&typeof nat.checkVoices==='function')){ renderList(null); return; }
+   var tries=0;
+   (function poll(){
+    var st=null; try{st=window.ZiziVoiceStatus}catch(e){}
+    if(st&&Array.isArray(st.voices)){ renderList(st); return; }
+    if(++tries>10){ renderList(st||null); return; }
+    setTimeout(poll,300);
+   })();
+  }
+  window.V193VT={test:doTest,_showResult:showTestResult,_renderList:renderList,_refreshList:refreshList};
+  try{
+   if(window.V192CHK&&!V192CHK.check._v193){
+    var _ck193=V192CHK.check;
+    var _ckW193=function(){ var r=_ck193.apply(this,arguments); setTimeout(refreshList,50); return r; };
+    _ckW193._v193=true; V192CHK.check=_ckW193;
+   }
+  }catch(e){}
+  function ensureVT(){
+   try{
+    var host=document.getElementById('v192vchk'); if(!host)return;
+    if(document.getElementById('v193vt'))return;
+    var story=host.querySelector('.story')||host;
+    var d=document.createElement('div'); d.id='v193vt';
+    d.innerHTML='<p><button class="btn" id="v193vtest-btn" onclick="V193VT.test()">🎙️ '+L3('朗讀測試','Read-aloud test')+'</button></p>'
+     +'<p id="v193vtest-res" class="sub"></p><div id="v193vlist" class="sub"></div>';
+    story.appendChild(d);
+    if(lastListHtml){ var nl=d.querySelector('#v193vlist'); if(nl)nl.innerHTML=lastListHtml; }
+    setTimeout(refreshList,300);
+   }catch(e){}
+  }
+  try{
+   var pg1=document.getElementById('pg');
+   if(pg1)new MutationObserver(function(){setTimeout(ensureVT,40)}).observe(pg1,{childList:true});
+  }catch(e){}
+  try{
+   if(typeof togEB==='function'&&!togEB._v193vt){
+    var _te193=togEB;
+    var _teW193=function(){_te193();setTimeout(ensureVT,120)};
+    _teW193._v193vt=true; togEB=_teW193;
+   }
+  }catch(e){}
+  setTimeout(ensureVT,800); setTimeout(ensureVT,2500);
+ }catch(e){}
+})();
