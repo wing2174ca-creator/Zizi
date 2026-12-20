@@ -4536,7 +4536,7 @@ _decPW10._v210=true;decP=_decPW10;
 try{
 var _v210style=document.createElement('style');
 _v210style.textContent=
-'.v2badge.off{opacity:.45;filter:grayscale(1)}'+
+'.v2badge.off{opacity:.45}'+
 '.v2badges{display:flex;flex-wrap:wrap;gap:6px}'+
 '.v2ws-page{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0;color:#000}'+
 '.v2ws-head{display:flex;justify-content:space-between;align-items:baseline}'+
@@ -16318,7 +16318,7 @@ function L(zh,en){var eb=0;try{eb=EB;}catch(e){}return eb===2?en:(eb===1?zh+' ·
 var css=document.createElement('style');
 css.textContent=[
 '.v222hid{display:none!important}',
-'#v222tabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px;padding-bottom:4px;position:sticky;top:0;background:var(--bg,#fff7e8);z-index:5}',
+'#v222tabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px;padding-bottom:4px;background:var(--bg,#fff7e8);z-index:5}',
 '#v222tabs button{flex:0 0 auto;font:700 15px/1.2 inherit;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:8px 12px;white-space:nowrap}',
 '#v222tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}',
 '.v222clamp{max-height:84px;overflow:hidden;position:relative;cursor:pointer}',
@@ -16401,7 +16401,11 @@ function applyP(){
     var h='';
     TABS.forEach(function(t){h+='<button class="'+(t[0]===cur?'on':'')+'" onclick="V222.ptab(\''+t[0]+'\')">'+L(t[1],t[2])+'</button>';if(t[0]==='tips'){var rn276=0;try{if(window.V271&&V271._idx)rn276=Object.keys(V271._idx()).length;}catch(e){}h+='<button id="v271tabbtn" onclick="V271.open()">'+L('🎙️ 錄音','🎙️ Record')+(rn276?' ('+rn276+')':'')+'</button>';}});
     if(bar.getAttribute('data-h')!==h+EB){bar.innerHTML=h;bar.setAttribute('data-h',h+EB);}
-  }catch(e){}finally{busy=false;}
+  }catch(e){}finally{busy=false;
+    /* v193 捲動位置保險：applyP 切換分頁令文件高度驟降時，scrollY 可能超出
+       內容範圍、視窗落入空白區（Claude 機制②）；收回至可捲最大值。 */
+    try{var mx193=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);if(window.scrollY>mx193)window.scrollTo(0,mx193);}catch(e){}
+  }
 }
 window.V222.ptab=function(t){cur=t;applyP();try{window.scrollTo(0,0);var pg=$$('pg');if(pg&&pg.scrollIntoView)pg.scrollIntoView();}catch(e){}};
 (function(){
