@@ -463,7 +463,7 @@ function sectionHtml(){
  h+='<p style="margin:8px 0 4px"><b>'+T('diffLab')+'</b> '
   +['easy','mid','hard'].map(function(k){
      return '<button class="btn'+(S.diff===k?' g':' l')+'" onclick="P308.setDiff(\''+k+'\')">'
-      +(eb()===2?TX[k].e:zh(k))+'（'+DIFF[k].cols+' × '+DIFF[k].rows+'）</button>'}).join(' ')+'</p>';
+      +T(k)+'（'+DIFF[k].cols+' × '+DIFF[k].rows+'）</button>'}).join(' ')+'</p>';
  h+='<p style="margin:6px 0"><button class="btn g" onclick="P308.maze()">'+T('makeMaze')+'</button> '
   +'<button class="btn g" onclick="P308.cut()">'+T('makeCut')+'</button></p>';
  h+='<p id="p308msg" class="sub" style="margin:4px 0">'+esc(S.msg)+'</p>';
@@ -1690,3 +1690,84 @@ try{if(window.P308)window.P308._v362=function(){return {main:MAIN362,mainLoad:M3
    unify 家長掣畫殼嗰陣查 ZZ371_REC，所以 rec 喺 unify 前）→unify371→back370（最後包 show）。
    任何一檔載唔到，其餘照行、舊功能 fallback，唔白頁。 */
 /* v174：模組載入與重試已移至 index.html，令本檔失敗時仍可補載及關閉家長區。 */
+
+/* ===== v199 工作紙掣標籤統一修補（Wing 2026-12-20 建置 12 真機回報：打印頁中英對照漏英文） =====
+   根因：decP 按設計唔入 #v2zone（v2.6 保護包裝），工作紙級別掣英文一直靠逐級修補函數
+   （wsP1Label219 等，只包 V210.wsHome／togEB）逐粒補；V210.wsSrcSet／wsLevelSet 行內部
+   home() 重畫，繞過晒所有包裝——切一嚟來源，進階二至十七即刻冇英文（EB=2 直情留中文）。
+   「常用補充」掣（SUP_wsBtn）同樣只包 wsHome，重畫後成粒消失；「級別」來源掣喺真機
+   亦冇英文（各補譯層字典／時序覆蓋唔到）。修法：一個修補函數按 EB 重寫全部來源／級別掣
+   標籤（譯名跟 ZONE_UI215／PEN／wsP1Label219 既有用法），包齊 wsHome／wsSrcSet／
+   wsLevelSet／wsGenerate／togEB，再加 #v2zone 觀察器兜底；判定用「包含」而非全等，
+   其他補譯層加咗等價英文就唔重寫，避免觀察器互鬥。SUP 掣缺失時按 SUP_wsBtn 原寫法補返。 */
+(function(){
+ 'use strict';
+ /* 同批抽查補漏：家長頁 parentExtras 區（#pg，decP 入得到）幾個掣喺 EB=1 冇英文，
+    只因 PEN 冇條目；譯名與該區 EB=2 分支原文一致。按 index 內既有慣例 Object.assign 補入。 */
+ try{if(typeof PEN!=='undefined')Object.assign(PEN,{
+  '⬇️ 匯出備份':'⬇️ Export backup','匯出備份':'Export backup',
+  '⬆️ 匯入備份':'⬆️ Import backup','匯入備份':'Import backup',
+  '👀 預覽列印版':'👀 Preview print version','預覽列印版':'Preview print version',
+  '👀 預覽':'👀 Preview','預覽':'Preview',
+  '🖨️ 列印 / 分享 PDF':'🖨️ Print / share PDF','列印 / 分享 PDF':'Print / share PDF',
+  '全選':'Select all','清除':'Clear'});}catch(e){}
+ var SRC199={level:['📚 級別','Level'],bad:['🔁 錯字','Mistakes'],fav:['⭐ 收藏','Favorites']};
+ var LV199={N:['牙牙班 N','Nursery (N)'],K:['低班 K1','K1 (lower class)'],K2:['中班 K2','K2 (middle class)'],
+  K3:['高班 K3','K3 (upper class)'],ALL:['全部','All'],SUP:['常用補充','Everyday Extras']};
+ var ZHN199=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七'];
+ var ADV199={};['A','P1','P2','P3','P4','P5','P6','P7','P8','P9','P10','P11','P12','P13','P14','P15','P16']
+  .forEach(function(k,i){ADV199[k]=['進階'+ZHN199[i],'Advanced '+(i+1)]});
+ function eb199(){try{return (typeof EB!=='undefined')?EB:0}catch(e){return 0}}
+ function enFull199(pair){var m=pair[0].match(/^([^\u3400-\u9fffA-Za-z0-9]+)\s*/);return (m?m[1]+' ':'')+pair[1]}
+ function zhCore199(pair){return pair[0].replace(/[^\u3400-\u9fff]/g,'')}
+ function fixWs199(){
+  try{
+   var z=document.getElementById('v2zone');if(!z)return;
+   var eb=eb199();
+   /* SUP 掣重畫後消失：按 SUP_wsBtn 原寫法補返（已有就唔郁） */
+   if(z.querySelector('button[onclick*="wsLevelSet(\'P16\')"]')
+      &&!z.querySelector('button[onclick*="wsLevelSet(\'SUP\')"]')){
+    var ref=z.querySelector('button[onclick*="wsLevelSet(\'P16\')"]');
+    ref.insertAdjacentHTML('afterend',' <button class="btn l" onclick="V210.wsLevelSet(\'SUP\')">常用補充</button>');
+   }
+   z.querySelectorAll('button[onclick*="wsSrcSet("],button[onclick*="wsLevelSet("]').forEach(function(b){
+    var oc=b.getAttribute('onclick')||'';
+    var m=oc.match(/wsSrcSet\('([a-z]+)'\)/)||oc.match(/wsLevelSet\('([A-Z0-9]+)'\)/);
+    if(!m)return;
+    var pair=SRC199[m[1]]||LV199[m[1]]||ADV199[m[1]];if(!pair)return;
+    var t=(b.textContent||'').trim();if(!t)return;
+    if(eb===1){
+     if(t.indexOf(pair[0])>=0&&t.indexOf(pair[1])>=0)return;      /* 已有齊中英（任何層加都認） */
+     b.textContent=pair[0]+' · '+pair[1];
+    }else if(eb===2){
+     if(t.indexOf(pair[1])>=0&&t.indexOf(zhCore199(pair))<0)return; /* 已純英文 */
+     b.textContent=enFull199(pair);
+    }else{
+     if(t===pair[0])return;
+     if(/[A-Za-z]{3,}/.test(t.replace(pair[0],'')))b.textContent=pair[0]; /* EB=0 清走殘留英文 */
+    }
+   });
+  }catch(e){}
+ }
+ function wrap199(obj,name){
+  try{
+   var f=obj&&obj[name];if(typeof f!=='function'||f._v199)return false;
+   var w=function(){var r=f.apply(this,arguments);try{fixWs199()}catch(e){}return r};
+   w._v199=true;obj[name]=w;return true;
+  }catch(e){return false}
+ }
+ function arm199(){
+  var ok=false;
+  if(window.V210){ok=wrap199(V210,'wsHome')||ok;wrap199(V210,'wsSrcSet');wrap199(V210,'wsLevelSet');wrap199(V210,'wsGenerate')}
+  if(typeof togEB==='function')wrap199(window,'togEB');
+  return ok;
+ }
+ (function wait199(n){if(arm199()||n>40)return;setTimeout(function(){wait199(n+1)},150)})(0);
+ try{
+  var z0=document.getElementById('v2zone');
+  if(z0){var t199=null;
+   new MutationObserver(function(){if(t199)return;t199=setTimeout(function(){t199=null;fixWs199()},40)})
+    .observe(z0,{childList:true,subtree:true});}
+ }catch(e){}
+ window.WS199={fix:fixWs199};
+})();
