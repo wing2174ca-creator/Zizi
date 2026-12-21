@@ -504,6 +504,19 @@ function applyRecs371(valid){
 
 /* ---------- 家長頁（#v271page overlay；字卡頁照 V271 原版，只喺頂加分頁掣） ---------- */
 function parentUnlocked(){
+ /* v199 修復：舊守衛只認 #parent 可見，但家長分頁殼（V222 ptab）將分頁內容渲染入
+    #v2zone 並隱藏 #parent，切分頁又經 show('v2zone') 令 AUD364._ok() 歸零；
+    Wing 真機路徑（先入打印分頁再入錄音頁）下開覆蓋層後守衛永遠 false，
+    「成語同寓言」掣靜默失效（openIdiom 直接 return false）。
+    改認三個等價訊號，任一成立即視為已過 PIN：覆蓋層已開啟（入口只在過 PIN 的
+    家長分頁內）、家長分頁殼正在顯示（且 PIN 頁不在場）、#parent 可見（舊路徑）。 */
+ try{
+  var pg=el('v271page');
+  if(pg&&pg.classList.contains('on'))return true;
+  var z=el('v2zone');
+  if(z&&!z.classList.contains('hide')&&!z.querySelector('#a364page')
+     &&(z.querySelector('#v222tabs')||z.querySelector('#u371pshell')))return true;
+ }catch(e){}
  var p=el('parent');
  return !!(p&&!p.classList.contains('hide'));   /* #parent 可見＝過咗 feat363 PIN 守衛 */
 }
