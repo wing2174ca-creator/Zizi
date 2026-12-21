@@ -21160,7 +21160,7 @@ window.V271={
 /* ---------- v2.73：獨立頁樣式＋容器 ---------- */
 try{
  var _st271=document.createElement('style');
- _st271.textContent='#v271page{position:fixed;inset:0;z-index:945;background:#fff8e8;overflow-y:auto;display:none;padding:14px 14px 46px}#v271page.on{display:block}#v271page .v271wrap{max-width:560px;margin:0 auto}@media print{#v271page{display:none!important}}';
+ _st271.textContent='#v271page{position:fixed;inset:0;z-index:945;background:#fff8e8;overflow-y:auto;display:none;padding:14px 14px 46px;padding-top:calc(14px + env(safe-area-inset-top,0px))}#v271page.on{display:block}#v271page .v271wrap{max-width:560px;margin:0 auto}@media print{#v271page{display:none!important}}';
  document.head.appendChild(_st271);
  var _pg271=document.createElement('div');_pg271.id='v271page';document.body.appendChild(_pg271);
 }catch(e){}
