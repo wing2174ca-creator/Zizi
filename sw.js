@@ -1,4 +1,4 @@
-/* 《字字有故事》v196（圖片包快取修復：v195 換了出汗篇第 2 圖後，用家重開多次仍見舊圖——本機已重現 v194→v195 升級路徑：新版服務程式啟用成功，但圖片包在常設快取 zzyg-img 內屬 cache-first 永不驗證，舊包長期留存。修法：所有 *-img.json 圖片包改網絡優先，在線取新版並回寫快取，離線／取不到才用快取舊包，離線可用性不變；核心雜湊清單與其他資源策略沿用 v195 不變）原 v195 說明：（點解小百科「出汗」篇第 2 圖重繪：原圖是無脈絡的皮膚弧面特寫，被小朋友誤讀為身體部位；改為兒童前臂連手背特寫——藍色短袖袖口、手指與指甲、公園草地背景，皮膚毛孔與汗珠清楚，左下角另加汗腺剖面小圓圖（捲曲汗腺＋導管＋毛孔出汗）；只替換 why373a-img.json 的 sweat-2 資產，同篇其餘三圖及「身體」類其他九篇共 36 圖已逐幅掃描，無同類誤讀。圖片包不入 CORE 雜湊清單，CORE 不變；其餘沿用 v194）原 v194 說明：（家長頁主執行緒循環修復：本週報告 v222rep 與「應用程式資料」v222about 兩個 inject 的 data-eb 寫入鍵與比對鍵不一致、永遠判定要重建，經 #pg 觀察器互相觸發而自我持續，佔滿主執行緒——真機表現為入家長區點按無反應、深捲動變白；兩處統一寫入與比對同用「EB|VM」，重建前 disconnect 自身觀察器、完成後再 observe；浮動掣 update() 的掣文字與底部留白改為無變化不寫入；其餘沿用 v193）原 v193 說明：（Claude 判讀後修復批次：家長頁深捲動空白對策——分頁列改普通流動、浮動掣捲動透明度切換與 transition 移除、未獲得徽章 filter 移除（只以透明度變暗）、applyP 捲動位置保險、強制重繪掛鉤、家長頁診斷面板（標題連點 5 下開啟）；家長朗讀聲音檢查擴充朗讀測試與裝置中文聲音清單，iOS 外殼另同步音訊工作階段設定、靜默失敗偵測、聲音 quality 優先與 WebContent 進程終止重載；其餘沿用 v192）原 v192 說明：（朗讀缺聲收尾：建置 8 真機顯示裝置未下載中文系統聲音時 iOS 原生朗讀會靜默；routes376 新增網頁層缺聲掛鉤 window.ZiziVoiceMissing——要求中文朗讀而裝置完全無中文聲音時顯示可關閉小提示（每 session 最多一次，與既有無聲橫額共用節流鍵，不雙重彈出），並於家長頁「設定」分頁加「朗讀聲音檢查」（iOS 包內用原生 checkVoices 介面，其餘用 getVoices 並處理 voiceschanged 非同步；結果分有粵語／有其他中文後備／完全沒有三種，完全沒有時附 iOS 與 Android 下載步驟，三種語言模式文字齊全）；iOS 外殼後備鏈選聲在外殼倉庫同步實作；其餘沿用 v191）原 v191 說明：（三項修復：(1) 家長區旋轉自癒——iPhone 喺家長區旋轉至橫向後內容層空白、浮動返回無反應；routes376 加方向翻轉監察，翻轉後做合成層重繪提示、捲動重新同步，並以目前分頁冪等重畫一次，健康時版面不變；真機成因為 WKWebView 合成層停頓，Chromium 未能重現，真機效果待下一個 TestFlight 建置驗證。(2) 字卡頁底部殘行「之前）做一個」：成因係 index.html 內 EN2 合併說明註解含字面 </body>，iOS 組裝流程將橋接 script 注入至第一個 </body> 前，誤入註解所屬 script 元素中段，令註解殘文成為可見文字，同時橋接從未載入、EN2 模組語法錯誤；已改註解文字移除字面標記，組裝後殘行消失、橋接與 EN2 恢復。(3) 成語／寓言國語朗讀不跟模式：共用輔助 speakMandarin 兩副本寫死 zh-CN 且只准 zh-CN 本地聲音，網頁版被 lang375 末端改寫掩蓋、iOS 橋接路徑繞過改寫而出錯；兩副本改為 zh-TW 及國語後備鏈（zh-TW→名稱→cmn／zh-CN／Hans，不取粵語），成語、寓言、分級故事國語讀與 V26.sayMand 一併修正；其餘沿用 v190）原 v190 說明：（字卡頁兩項修復：純英文模式補回口訣段——英文標籤 Rhyme／Sing along、保留中文口訣原文並加英文口訣行、一齊唱改讀英文口訣，其餘段落維持純英文設計；模式切換後字卡頁上下頁與聽一聽按鈕的雙語／英文標籤殘留清除，改按當前模式統一校正，decL 亦改為逐一處理全部符合元素；其餘沿用 v189）原 v189 說明：（iPhone 測試回報三項修復：朗讀無聲提示橫幅加頂部安全距離、顯示時內容留白、指示按平台分流（iOS 改用輔助使用→朗讀內容步驟）、語音清單到齊後自動撤走；iOS 外殼內系統朗讀改用原生朗讀橋接、停止呼叫一併轉發；底部留白加底部安全距離；iOS 橋接停止訊息需外殼同步支援，網頁版與 Android 行為不變；其餘沿用 v188）原 v188 說明：（付費牆模組 paywall393：總開關預設關閉，開啟前行為與 v187 完全一致；包含家長密碼後解鎖介面、本機解鎖狀態機與原生橋接介面，正式購買日後經 App Store 進行，網頁版不收集付款資料；lesson382 今日課堂可用範圍掛鉤接駁同一模組；其餘沿用 v187）原 v187 說明：（「我的故事書」讀曬成本逐頁同步修復：舊版將全書文字併成一句朗讀、畫面唔翻頁；新版由封面起逐頁翻頁兼逐頁朗讀，語音結束接下一頁並設睇門狗兜底，離開頁面、手動翻頁或改讀單頁即停，讀完停喺最後一頁；其餘沿用 v186）原 v186 說明：（更換應用程式圖示：三檔圖示於安裝時改為先繞過快取向網絡取新版，舊用戶升級即換到新圖示，取不到才沿用舊副本；圖示檔本身以網站原有方式更新，其餘沿用 v185）原 v185 說明：（「我的故事書」改名無法輸入修復：主檔 decP 的 v2.6／v2.10 保護包裝層原本處理全頁時會把 #v2zone 及搜尋等容器整段以註解節點換出再換回，焦點在容器內輸入欄時會即時失去焦點、鍵盤收起而無法輸入；v185 改為焦點正在待換出容器內時跳過該輪處理（decP 冪等且頻密重行），改名及搜尋輸入回復正常；其餘沿用 v184）原 v184 說明：（雪地文字冒險裝備同步入個人造型：冒險取得的 12 件裝備在造型「冒險裝備」分頁顯示為已擁有並可穿戴，舊存檔自動回填、不扣星；其餘沿用 v183）基於 v182（加拿大區自動朗讀跟隨語言模式：主題卡中文模式讀中文詞＋講解句、對照模式中英並讀、純英文模式讀英文；歌卡補回自動朗讀；小測驗中文題在純英文模式改播英文）。更新機制沿用 v176 救援版，全部保留。
+/* 《字字有故事》v197（資料包快取全量修復：v196 只覆蓋 -img.json 圖片包，其餘 97 個包仍屬 cache-first 永不核對——main 字卡主圖 38、voice 真人錄音 31、comic 成語漫畫 17、chars-img 字卡圖 6、pic314／evo326／idiom-anim304／idiom-gt310／hair392-masks 5；下次換圖／補錄會重演「新版到不了已載入的裝置」。修法：圖片類（main／comic／chars-img 及上述 5 包）比照 v196 改網絡優先，在線取新版回寫快取、離線用快取；錄音類（voice）改背景核對——先出快取不阻塞出聲，背景以 no-cache 條件請求核對，未變只回 304 不重下載全包，有新版回寫快取、下次開啟生效；離線行為不變；CORE 沿用 v196 不變）原 v196 說明：（圖片包快取修復：v195 換了出汗篇第 2 圖後，用家重開多次仍見舊圖——本機已重現 v194→v195 升級路徑：新版服務程式啟用成功，但圖片包在常設快取 zzyg-img 內屬 cache-first 永不驗證，舊包長期留存。修法：所有 *-img.json 圖片包改網絡優先，在線取新版並回寫快取，離線／取不到才用快取舊包，離線可用性不變；核心雜湊清單與其他資源策略沿用 v195 不變）原 v195 說明：（點解小百科「出汗」篇第 2 圖重繪：原圖是無脈絡的皮膚弧面特寫，被小朋友誤讀為身體部位；改為兒童前臂連手背特寫——藍色短袖袖口、手指與指甲、公園草地背景，皮膚毛孔與汗珠清楚，左下角另加汗腺剖面小圓圖（捲曲汗腺＋導管＋毛孔出汗）；只替換 why373a-img.json 的 sweat-2 資產，同篇其餘三圖及「身體」類其他九篇共 36 圖已逐幅掃描，無同類誤讀。圖片包不入 CORE 雜湊清單，CORE 不變；其餘沿用 v194）原 v194 說明：（家長頁主執行緒循環修復：本週報告 v222rep 與「應用程式資料」v222about 兩個 inject 的 data-eb 寫入鍵與比對鍵不一致、永遠判定要重建，經 #pg 觀察器互相觸發而自我持續，佔滿主執行緒——真機表現為入家長區點按無反應、深捲動變白；兩處統一寫入與比對同用「EB|VM」，重建前 disconnect 自身觀察器、完成後再 observe；浮動掣 update() 的掣文字與底部留白改為無變化不寫入；其餘沿用 v193）原 v193 說明：（Claude 判讀後修復批次：家長頁深捲動空白對策——分頁列改普通流動、浮動掣捲動透明度切換與 transition 移除、未獲得徽章 filter 移除（只以透明度變暗）、applyP 捲動位置保險、強制重繪掛鉤、家長頁診斷面板（標題連點 5 下開啟）；家長朗讀聲音檢查擴充朗讀測試與裝置中文聲音清單，iOS 外殼另同步音訊工作階段設定、靜默失敗偵測、聲音 quality 優先與 WebContent 進程終止重載；其餘沿用 v192）原 v192 說明：（朗讀缺聲收尾：建置 8 真機顯示裝置未下載中文系統聲音時 iOS 原生朗讀會靜默；routes376 新增網頁層缺聲掛鉤 window.ZiziVoiceMissing——要求中文朗讀而裝置完全無中文聲音時顯示可關閉小提示（每 session 最多一次，與既有無聲橫額共用節流鍵，不雙重彈出），並於家長頁「設定」分頁加「朗讀聲音檢查」（iOS 包內用原生 checkVoices 介面，其餘用 getVoices 並處理 voiceschanged 非同步；結果分有粵語／有其他中文後備／完全沒有三種，完全沒有時附 iOS 與 Android 下載步驟，三種語言模式文字齊全）；iOS 外殼後備鏈選聲在外殼倉庫同步實作；其餘沿用 v191）原 v191 說明：（三項修復：(1) 家長區旋轉自癒——iPhone 喺家長區旋轉至橫向後內容層空白、浮動返回無反應；routes376 加方向翻轉監察，翻轉後做合成層重繪提示、捲動重新同步，並以目前分頁冪等重畫一次，健康時版面不變；真機成因為 WKWebView 合成層停頓，Chromium 未能重現，真機效果待下一個 TestFlight 建置驗證。(2) 字卡頁底部殘行「之前）做一個」：成因係 index.html 內 EN2 合併說明註解含字面 </body>，iOS 組裝流程將橋接 script 注入至第一個 </body> 前，誤入註解所屬 script 元素中段，令註解殘文成為可見文字，同時橋接從未載入、EN2 模組語法錯誤；已改註解文字移除字面標記，組裝後殘行消失、橋接與 EN2 恢復。(3) 成語／寓言國語朗讀不跟模式：共用輔助 speakMandarin 兩副本寫死 zh-CN 且只准 zh-CN 本地聲音，網頁版被 lang375 末端改寫掩蓋、iOS 橋接路徑繞過改寫而出錯；兩副本改為 zh-TW 及國語後備鏈（zh-TW→名稱→cmn／zh-CN／Hans，不取粵語），成語、寓言、分級故事國語讀與 V26.sayMand 一併修正；其餘沿用 v190）原 v190 說明：（字卡頁兩項修復：純英文模式補回口訣段——英文標籤 Rhyme／Sing along、保留中文口訣原文並加英文口訣行、一齊唱改讀英文口訣，其餘段落維持純英文設計；模式切換後字卡頁上下頁與聽一聽按鈕的雙語／英文標籤殘留清除，改按當前模式統一校正，decL 亦改為逐一處理全部符合元素；其餘沿用 v189）原 v189 說明：（iPhone 測試回報三項修復：朗讀無聲提示橫幅加頂部安全距離、顯示時內容留白、指示按平台分流（iOS 改用輔助使用→朗讀內容步驟）、語音清單到齊後自動撤走；iOS 外殼內系統朗讀改用原生朗讀橋接、停止呼叫一併轉發；底部留白加底部安全距離；iOS 橋接停止訊息需外殼同步支援，網頁版與 Android 行為不變；其餘沿用 v188）原 v188 說明：（付費牆模組 paywall393：總開關預設關閉，開啟前行為與 v187 完全一致；包含家長密碼後解鎖介面、本機解鎖狀態機與原生橋接介面，正式購買日後經 App Store 進行，網頁版不收集付款資料；lesson382 今日課堂可用範圍掛鉤接駁同一模組；其餘沿用 v187）原 v187 說明：（「我的故事書」讀曬成本逐頁同步修復：舊版將全書文字併成一句朗讀、畫面唔翻頁；新版由封面起逐頁翻頁兼逐頁朗讀，語音結束接下一頁並設睇門狗兜底，離開頁面、手動翻頁或改讀單頁即停，讀完停喺最後一頁；其餘沿用 v186）原 v186 說明：（更換應用程式圖示：三檔圖示於安裝時改為先繞過快取向網絡取新版，舊用戶升級即換到新圖示，取不到才沿用舊副本；圖示檔本身以網站原有方式更新，其餘沿用 v185）原 v185 說明：（「我的故事書」改名無法輸入修復：主檔 decP 的 v2.6／v2.10 保護包裝層原本處理全頁時會把 #v2zone 及搜尋等容器整段以註解節點換出再換回，焦點在容器內輸入欄時會即時失去焦點、鍵盤收起而無法輸入；v185 改為焦點正在待換出容器內時跳過該輪處理（decP 冪等且頻密重行），改名及搜尋輸入回復正常；其餘沿用 v184）原 v184 說明：（雪地文字冒險裝備同步入個人造型：冒險取得的 12 件裝備在造型「冒險裝備」分頁顯示為已擁有並可穿戴，舊存檔自動回填、不扣星；其餘沿用 v183）基於 v182（加拿大區自動朗讀跟隨語言模式：主題卡中文模式讀中文詞＋講解句、對照模式中英並讀、純英文模式讀英文；歌卡補回自動朗讀；小測驗中文題在純英文模式改播英文）。更新機制沿用 v176 救援版，全部保留。
    為甚麼改：舊版 install 用 cache.addAll 一次預載 45 項（「./」與 index.html 同一份
    約 5 MB 主檔下載及儲存兩次，核心合共約 11.9 MB），任何一檔失敗、網絡中斷或
    儲存配額不足，整個新版安裝靜默失敗、舊版繼續，使用者重開多次仍是舊版。
@@ -16,7 +16,7 @@
    5. 離線：導航出已核實齊全的核心主檔；未載過的圖包回 504，應用程式本身有後備。
    維護注意：CORE 雜湊是本版核心的精確清單；日後改任何核心檔，必須同批更新
    本檔版本與雜湊，否則安裝會因雜湊不符而安全地停留在舊版。 */
-var V='zzyg-v196',IMG='zzyg-img';
+var V='zzyg-v197',IMG='zzyg-img';
 var CORE={
 "./index.html": "df1791fd0104643a7e07f5a48c413816749ce99c6ce8a06372a294e7ee34e2ed",
 "./manifest.webmanifest": "5801df51d195ec465cf9fa2c5c9771f1cc135ffbfeff9abad20ed6ee4eaaad12",
@@ -68,6 +68,11 @@ var CORE={
 var F2=["./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./privacy.html", "./ARPHICPL.TXT", "./entry368-img.json"];
 var OBSOLETE=/(?:voice376-k1|voice383-k3|voice387-p2|voice390-(?:p12|p13|p14|p15|p16|sup))\.json$/;
 var UNVERSIONED=/(?:avatar-boy|avatar-img|body-img|idioms-img|inside-img|jobs-img|olx|sx|tiles-img|topics-img)\.json$/;
+/* v197 資料包分類：IMGFIRST＝圖片類（網絡優先）：-img.json 全部（v196）＋
+   main 字卡主圖＋comic 成語漫畫＋chars-img 字卡圖＋pic314／evo326／
+   idiom-anim304／idiom-gt310／hair392-masks；VOICE＝錄音類（背景核對）。 */
+var IMGFIRST=/(?:-img|main\d{3}|comic\d{3}|chars-img-\d|pic314|evo326|idiom-anim304|idiom-gt310|hair392-masks)\.json$/;
+var VOICE=/voice\d{3}-[\w-]+\.json$/;
 var KEEP=/(?:main3\d\d|comic3\d\d|feat363\w?-img|pic314|evo326|idiom-anim304|idiom-gt310|idioms365-img|idioms394[ab]-img|fables391[abt]-img|feat366-img|feat367-img|entry368-img|sci369\w-img|why37[23]\w-img|rpg374\w-img|unify371-[\w-]+-img|fix372-[\w-]+-img|voice376-(?:n|k1|k2)|voice383-k3|voice387-(?:k1|k3|a|p1|p2|p3|p4|p5|p6|p7|p8|p9)|voice388-p2|voice389-(?:p10|p11)|voice391-(?:p12|p13|p14|p15|p16|sup)|art376-img|art377-img|art378-img|art379-img|art380c-img|art381t-img|diversity393[abt]-img|hair392-masks)\.json$/;
 function mime(u){return /\.html$/.test(u)?'text/html; charset=utf-8':/\.js$/.test(u)?'text/javascript; charset=utf-8':
  /\.webmanifest$/.test(u)?'application/manifest+json':/\.json$/.test(u)?'application/json':
@@ -220,10 +225,11 @@ self.addEventListener('fetch',function(e){
   }));
   return;
  }
- if(/-img\.json$/.test(url.pathname)){
-  /* 圖片包網絡優先（v196）：cache-first 永不驗證令換圖到不了用家（見檔頭）。
-     在線：繞過 HTTP 快取取新版、回寫 zzyg-img 後出新版；非 200 或離線／失敗：
-     出快取舊包，無快取才 504。離線行為與舊制一致。 */
+ if(IMGFIRST.test(url.pathname)){
+  /* 圖片包網絡優先（v196 起，v197 擴至全部圖片類資料包 IMGFIRST）：cache-first
+     永不驗證令換圖到不了用家（見檔頭）。在線：繞過 HTTP 快取取新版、回寫
+     zzyg-img 後出新版；非 200 或離線／失敗：出快取舊包，無快取才 504。
+     離線行為與舊制一致。 */
   var netFirst=fetch(e.request.url,{cache:'no-store',credentials:'same-origin'}).then(function(resp){
    if(resp&&resp.status===200){var cl=resp.clone();
     return caches.open(IMG).then(function(c){return c.put(e.request,cl)})
@@ -244,8 +250,14 @@ self.addEventListener('fetch',function(e){
   caches.open(IMG).then(function(c){return c.match(e.request)}).then(function(r){
    return r||caches.match(e.request);
   }).then(function(r){
-   if(r&&UNVERSIONED.test(url.pathname)){
-    e.waitUntil(fetch(e.request).then(function(resp){
+   if(r&&(UNVERSIONED.test(url.pathname)||VOICE.test(url.pathname))){
+    /* 背景核對：UNVERSIONED 舊包沿用原有背景更新；voice 錄音包（v197）先出
+       快取不阻塞出聲，背景以 no-cache 條件請求核對——未變只回 304 不重下載
+       全包（每包 0.2–3.2 MB），有新版才回寫快取、下次開啟生效。 */
+    var bgf=VOICE.test(url.pathname)
+     ? fetch(e.request.url,{cache:'no-cache',credentials:'same-origin'})
+     : fetch(e.request);
+    e.waitUntil(bgf.then(function(resp){
      if(resp&&resp.status===200)return caches.open(IMG).then(function(c){return c.put(e.request,resp)})}).catch(function(){}));
     return r}
    if(r)return r;
