@@ -21279,6 +21279,33 @@ function wrapCancel(){if(_stopWrapped)return;_stopWrapped=true;
  try{var ss=window.speechSynthesis;if(!ss||typeof ss.cancel!=='function')return;
  var oc=ss.cancel.bind(ss);
  ss.cancel=function(){nstop();return oc();};}catch(e){}}
+/* v203-print-router-begin */
+/* v203：iOS 外殼列印分流（Wing 建置 16 真機回報：按列印沒反應、所有列印掣都沒用）。
+   根因：全應用程式六條列印路徑（雙語詞卡 V2.printCards、筆順工作紙 V210.wsPrint、
+   自訂字表 V268.doPrint、迷宮／剪貼 P308.print、故事書 FEAT363.printBook，連同
+   print373 的 gatePrint 攔截）最終都只呼叫 window.print()；但 WKWebView 的
+   window.print() 是未實作的無聲 no-op。外殼其實早已備妥原生列印橋接
+   （WebView.swift 的 case "print" → UIPrintInteractionController＋
+   viewPrintFormatter；ios-bridge.js 的 ZiziNative.printPage／ZiziNativePrint），
+   只是網頁層從來沒有任何呼叫點，window.print 亦從未轉駁橋接——兩端齊全、
+   中間缺一環。修法跟 v189 朗讀分流同一模式：安裝時記下原 window.print，
+   呼叫時才偵測 ZiziNative（橋接檔在本主檔之後載入）；身處 iOS 外殼時改行
+   ZiziNative.printPage() 交原生列印介面，一般瀏覽器（網站版／Android Chrome）
+   維持原 window.print() 行為不變。print373 的 gatePrint 以呼叫時捕獲
+   window.print 為 real，捕獲到的正是本包裝，圖解碼完成後照常觸發；
+   paywall393 只在啟用時包裝 window.print（現出廠關閉），包裝的亦是本函數，
+   兩者相容。本段只改列印去向，不動任何列印內容、版面或 CSS。 */
+var _printOrig203=null;
+try{_printOrig203=(typeof window.print==='function')?window.print:null;}catch(e){}
+try{
+ window.print=function(){
+  var n=null;
+  try{var z=window.ZiziNative;if(z&&z.isIOSApp&&typeof z.printPage==='function')n=z;}catch(e){}
+  if(n){try{n.printPage();}catch(e){}return;}
+  if(_printOrig203){try{_printOrig203.call(window);}catch(e){}}
+ };
+}catch(e){}
+/* v203-print-router-end */
 function speak(u){
  if(!u)return;
  var n=ntts();
