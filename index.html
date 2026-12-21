@@ -2835,7 +2835,7 @@ function patchNamePage(){
         var t=(document.getElementById('nmi').value||'').trim(); if(!t) return;
         if(/[\u4e00-\u9fff]/.test(t)){
           if(nameVoice()==='cmn'){ try{speakMandarin(t)}catch(e){} }
-          else { try{say(t)}catch(e){} }
+          else { try{ if(window.V26&&V26.sayYue) V26.sayYue(t); else say(t); }catch(e){} } /* v200：粵語選擇行 V26.sayYue——家長揀咗粵語就出粵語，唔俾 VM 模式覆蓋 */
         }
         else { try{enS(t.split('').join(', ')+'. '+t)}catch(e){} }
       };
@@ -3704,7 +3704,18 @@ window.V26={
   open:function(z){if(z==='zhu')renderZhu();else if(z==='rad')renderRad();else if(z==='read')renderRead();else if(z==='song')renderSong();else if(z==='rule')renderRule();else if(z==='word')renderWord()},
   openChar:openChar,
   sayMand:function(t){try{speakMandarin(t)}catch(e){}},
-  sayYue:function(t){try{sayYue(t)}catch(e){}},
+  sayYue:function(t){
+    /* v200：明確粵語入口，唔可以俾介面模式覆蓋。全域 say() 於 VM=cmn 時
+       會轉去 twSpeak（嗰層係俾「跟模式」嘅一般朗讀用）；但撳咗粵語掣
+       就要出粵語。做法：只喺今次同步呼叫期間暫設 VM='yue'，行原有
+       say() 全鏈（家長錄音／內置真人錄音／安全層等按模式分流嘅包裝
+       會同步讀到粵語分支，同真粵語模式撳掣一致），呼叫完即還原；
+       唔派發任何模式切換事件，異步守衛（世代／epoch）唔受影響。 */
+    var _v200vm=null,_v200flip=false;
+    try{ if(VM==='cmn'){ _v200vm=VM; VM='yue'; _v200flip=true; } }catch(e){}
+    try{ sayYue(t); }catch(e){}
+    if(_v200flip){ try{ VM=_v200vm; }catch(e){} }
+  },
   zhuSym:zhuSym,zhuGame:zhuGame,zhuAnswer:zhuAnswer,
   radDetail:radDetail,radQuiz:radQuiz,radAnswer:radAnswer,
   readPassage:readPassage,readAnswer:readAnswer,
