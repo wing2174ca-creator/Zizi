@@ -635,11 +635,13 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
        可見子元素數），異常定義：容器寬或高為 0／容器高度塌陷（<40px 但
        內容 scrollHeight>200）／容器整體移出視口／深捲動時容器橫跨視口
        卻無任何可見子元素與視口相交（空白帶）／頂部時首個內容不在視口內。
-   (2) 逐級復原：L1 清除 #parent／#pg／body 上的可疑內聯尺寸與 transform；
-       L2 強制重新排版（#pg display 切換一幀）；L3 捲動位置重設至頂部；
-       L4 最後手段才以目前分頁 ptab 冪等重畫。每級後重新量度，復原即停。
-   (3) 每次偵測到異常，把量度值、所用級別、復原後幾何寫入
-       window.__ziziParentGeomLog（最近 5 筆），供真機回報時讀取；
+   (2) 【v198 修訂】原逐級復原（L1 清樣式／L2 重排／L3 捲回頂部／L4 ptab
+       重畫）已全數停用：Claude 在 v197 真包重現並定案，本監看器嘅量法
+       唔認 u371-hid，切到非預設分頁後誤判 content-zero-width，L3 令捲動
+       彈回 0、L4 重建分頁殼令點按丟失與語言掣閃動——監看器本身就係
+       建置 11 新症狀嘅元兇。修法：異常時只記錄、不介入（見 check()）。
+   (3) 每次偵測到異常，把量度值寫入 window.__ziziParentGeomLog
+       （最近 5 筆，observedOnly:true），供真機回報時讀取；
        另暴露 window.__ziziParentGeomCheck() 手動量度（不復原，只回報）。
    (4) 家長頁不可見或幾何健康時完全不介入：不寫任何樣式、不重畫、不留紀錄。 */
 (function(){
@@ -720,16 +722,12 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
     try{pg.style.display='none';void pg.offsetHeight;pg.style.display='';used.push('L2:reflow');}catch(e){}
     m=measure();bad=badReason(m);
    }
-   /* L3 捲動重設 */
-   if(bad){
-    try{window.scrollTo(0,0);used.push('L3:scroll-top');}catch(e){}
-    m=measure();bad=badReason(m);
-   }
-   /* L4 目前分頁冪等重畫（最後手段） */
-   if(bad&&window.V222&&V222.ptab){
-    try{V222.ptab(curZone());used.push('L4:ptab');}catch(e){}
-    m=measure();bad=badReason(m);
-   }
+   /* v198：原 L3（捲動重設至頂部）與 L4（ptab 重建分頁殼）已移除——
+      Claude 在 v197 真包定案：本監看器 firstContent() 只跳過 v222hid、
+      唔認 u371-hid，切到非預設分頁後把隱藏嘅舊分頁列 #v222tabs（寬高 0）
+      誤判 content-zero-width，L3／L4 正係真機「彈回頂部／分頁掣失效／
+      語言掣閃動」嘅來源。recover() 而家最多行 L1／L2，而且 check()
+      已唔再呼叫 recover（見下），本函數只留作手動參照。 */
    var entry={t:new Date().toISOString(),reason:reason,before:before,steps:used,
     after:m,ok:!bad,stillBad:bad||null};
    LOG.push(entry); while(LOG.length>5)LOG.shift();
@@ -740,7 +738,13 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
    var m=measure(); if(!m)return null;
    var bad=badReason(m);
    if(!bad)return {healthy:true,measure:m};
-   return recover(bad,m);
+   /* v198：偵測到異常只寫入 __ziziParentGeomLog，唔再介入頁面
+      （唔呼叫 recover、唔改樣式、唔捲動、唔重畫）。量度本身可能誤判
+      （例如唔認 u371-hid 嘅量法），記錄留作診斷，介入先係故障來源。 */
+   var entry={t:new Date().toISOString(),reason:bad,before:m,steps:[],
+    after:null,ok:false,stillBad:bad,observedOnly:true};
+   LOG.push(entry); while(LOG.length>5)LOG.shift();
+   return entry;
   }
   function sched(){
    window.__schedFires=(window.__schedFires||0)+1;
