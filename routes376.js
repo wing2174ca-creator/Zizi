@@ -505,23 +505,33 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
   window.ZiziVoiceMissing=showVM;
   window.__zzVoiceMissing192=showVM;
 
-  /* ---------- (2) 聲音檢查 ---------- */
-  function zhOf(vs){
-   var yue=null,any=null;
+  /* ---------- (2) 聲音檢查（v201 改雙語判定） ---------- */
+  /* v201：v192 版本只判定粵語一邊（有粵語／有其他中文後備／全無），國語
+     從未被檢查——Wing 2026-12-21 實測 Android 檢查結果亦只報粵語。今版
+     改為粵語族（yue／zh-HK）與國語族（zh-TW／zh-CN／cmn）分開判定、同時
+     顯示；兩族互不作對方的「後備」結論（與外殼 v201 不跨族選聲一致）。 */
+  function famOf(vs){
+   var yue=null,manTW=null,manCN=null;
    for(var i=0;i<(vs||[]).length;i++){
-    var l=((vs[i]&&vs[i].lang)||'').toLowerCase();
-    if(!any&&/^(zh|yue|cmn)/.test(l))any=vs[i];
-    if(!yue&&/^(zh-hk|yue)/.test(l))yue=vs[i];
+    var l=((vs[i]&&vs[i].lang)||'').toLowerCase().replace(/_/g,'-');
+    if(!yue&&/^(yue|zh-hk)(-|$)/.test(l))yue=vs[i];
+    if(!manTW&&/^zh-tw(-|$)/.test(l))manTW=vs[i];
+    if(!manCN&&/^(zh-cn|zh-hans|cmn)(-|$)/.test(l))manCN=vs[i];
    }
-   return {yue:yue,any:any};
+   return {yue:yue,man:manTW||manCN,manTW:manTW,manCN:manCN};
   }
-  function classifyWeb(vs){var z=zhOf(vs);return z.yue?1:(z.any?2:3)}
+  function classifyWeb(vs){var f=famOf(vs);return {yue:f.yue?1:0,man:f.man?1:0,any:(f.yue||f.man)?1:0}}
   function classifyNative(st){
-   if(!st)return 0;
-   var cf=st.chosenFor||{},hk=cf['zh-HK'];
-   if(hk&&/hk|yue/i.test(String(hk)))return 1;
-   if(st.hasChinese||hk||cf['zh-TW']||cf['zh-CN'])return 2;
-   return 3;
+   if(!st)return null;
+   var cf=st.chosenFor||{};
+   function cv(k){var v=cf[k];return (v&&!/^en/i.test(String(v)))?String(v):null}
+   var hk=cv('zh-HK'),tw=cv('zh-TW'),cn=cv('zh-CN');
+   var yue=(hk&&/hk|yue/i.test(hk))?1:0;
+   var man=(tw||cn)?1:0;
+   if(!yue&&!man&&Array.isArray(st.voices)&&st.voices.length){
+    var f=famOf(st.voices); yue=f.yue?1:0; man=f.man?1:0;
+   }
+   return {yue:yue,man:man,any:(yue||man||st.hasChinese)?1:0};
   }
   function voicesAsync(cb){
    var ss=window.speechSynthesis;
@@ -540,8 +550,8 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
     try{
      nat.checkVoices(function(st){
       if(called)return; called=true;
-      var c=classifyNative(st);
-      if(c)done(c); else voicesAsync(function(vs){done(classifyWeb(vs))});
+      var r=st?classifyNative(st):null;
+      if(r)done(r); else voicesAsync(function(vs){done(classifyWeb(vs))});
      });
     }catch(e){}
     setTimeout(function(){if(!called){called=true;voicesAsync(function(vs){done(classifyWeb(vs))})}},3600);
@@ -549,19 +559,22 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
    }
    voicesAsync(function(vs){done(classifyWeb(vs))});
   }
-  function resultText(c){
-   if(c===1)return LP('✅ 已找到粵語聲音，朗讀會用粵語。','Cantonese voice found — read-aloud will use Cantonese.');
-   if(c===2)return LP('⚠️ 未有粵語聲音，會用其他中文聲音（國語）後備朗讀，不會無聲。','No Cantonese voice — another Chinese (Mandarin) voice will be used as a fallback, so read-aloud will not be silent.');
-   return LP('❌ 未找到任何中文聲音，粵語／國語朗讀會無聲。','No Chinese voice found — Cantonese / Mandarin read-aloud will be silent.')
-    +'<br>'+LP('iPhone／iPad：設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文，下載粵語或國語聲音（免費，只需一次）。Android：設定 → 文字轉語音 → 安裝語音資料，下載粵語（香港）或國語聲音。','iPhone / iPad: Settings → Accessibility → Spoken Content → Voices → Chinese, download a Cantonese or Mandarin voice (free, one time only). Android: Settings → Text-to-speech → Install voice data, download Cantonese (Hong Kong) or Mandarin.');
+  function resultText(r){
+   var y=r.yue?('✅ '+LP('粵語：已找到粵語聲音，粵語朗讀會用粵語。','Cantonese: voice found — Cantonese read-aloud will use Cantonese.'))
+              :('❌ '+LP('粵語：未找到粵語聲音，粵語朗讀會無聲。','Cantonese: no Cantonese voice found — Cantonese read-aloud will be silent.'));
+   var m=r.man?('✅ '+LP('國語：已找到國語聲音，國語朗讀會用國語。','Mandarin: voice found — Mandarin read-aloud will use Mandarin.'))
+              :('❌ '+LP('國語：未找到國語聲音，國語朗讀會無聲。','Mandarin: no Mandarin voice found — Mandarin read-aloud will be silent.'));
+   var h=y+'<br>'+m;
+   if(!r.any)h+='<br>'+LP('下載方法：iPhone／iPad：設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文，下載粵語或國語聲音（免費，只需一次）。Android：設定 → 文字轉語音 → 安裝語音資料，下載粵語（香港）或國語聲音。','How to download: iPhone / iPad: Settings → Accessibility → Spoken Content → Voices → Chinese, download a Cantonese or Mandarin voice (free, one time only). Android: Settings → Text-to-speech → Install voice data, download Cantonese (Hong Kong) or Mandarin.');
+   return h;
   }
   window.V192CHK={
    check:function(){
     var r=document.getElementById('v192vchk-res');
     if(r)r.textContent=L3('檢查緊…','Checking…');
-    doCheck(function(c){var rr=document.getElementById('v192vchk-res');if(rr)rr.innerHTML=resultText(c);});
+    doCheck(function(res){var rr=document.getElementById('v192vchk-res');if(rr)rr.innerHTML=resultText(res);});
    },
-   _classifyWeb:classifyWeb,_classifyNative:classifyNative,_doCheck:doCheck
+   _classifyWeb:classifyWeb,_classifyNative:classifyNative,_doCheck:doCheck,_famOf:famOf
   };
 
   /* ---------- 家長頁區塊注入（只入 #pg，家長鎖之後） ---------- */
@@ -609,7 +622,7 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
       var l=((u&&u.lang)||'').toLowerCase();
       if(/^(zh|yue|cmn)/.test(l)){
        var vs=(typeof ss2.getVoices==='function')?ss2.getVoices():[];
-       if(vs&&vs.length&&classifyWeb(vs)===3)showVM(u.lang);
+       if(vs&&vs.length&&!classifyWeb(vs).any)showVM(u.lang);
       }
      }catch(e){}
      return _sp192(u);
@@ -778,7 +791,12 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
        清單（語言／名稱／品質）；「朗讀測試」掣在 iOS 包內經原生
        ZiziNative.voiceTest 播放粵語測試句並顯示原生回報（ok／nostart／
        toofast／novoice，連同毫秒與所用聲音）；非 iOS 包以 speechSynthesis
-       同樣量度 onstart／onend 顯示網頁版結果。介面見外殼 README 橋接約定。 */
+       同樣量度 onstart／onend 顯示網頁版結果。介面見外殼 README 橋接約定。
+   v201 改版（Wing 2026-12-21 定案）：「朗讀測試」一次過測兩樣——按一次掣
+   先後以粵語請求讀粵語範例句、再以國語請求讀國語（書面語）範例句，逐項
+   回報每邊實際選到的聲音與結果，不依賴目前所選語言模式。iOS 包經
+   ZiziNative.voiceTest(cb, lang) 分別傳 zh-HK／zh-TW；非 iOS 包以
+   speechSynthesis 分別以 zh-HK＋粵語聲、zh-TW＋國語聲播放。 */
 (function(){
  try{
   if(window.__zzV193)return; window.__zzV193=1;
@@ -899,42 +917,71 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
    }catch(e){}
   },false);
 
-  /* ---------- (c) 朗讀測試（擴充 v192 聲音檢查區） ---------- */
+  /* ---------- (c) 朗讀測試（v201 雙語各測一次） ---------- */
   function testResEl(){ return document.getElementById('v193vtest-res'); }
-  function showTestResult(st){
-   var r=testResEl(); if(!r||!st)return;
+  var testResults={};
+  function testLine(label,st){
    var ms=(typeof st.ms==='number')?('（'+Math.round(st.ms)+'ms'+(st.voice?'，'+L3('聲音','voice')+' '+st.voice:'')+'）'):'';
-   if(st.result==='ok')r.innerHTML='✅ '+L3('朗讀測試成功：已開始朗讀並完成','Read-aloud test succeeded: started and finished')+ms;
-   else if(st.result==='toofast')r.innerHTML='⚠️ '+L3('朗讀極快結束，疑似靜默失敗（已開始但幾乎即時結束）','Read-aloud ended almost instantly — suspected silent failure')+ms;
-   else if(st.result==='nostart')r.innerHTML='⚠️ '+L3('朗讀未有開始（2 秒內無開始回報），疑似靜默失敗','Read-aloud did not start within 2 seconds — suspected silent failure')+ms;
-   else if(st.result==='novoice')r.innerHTML='❌ '+L3('無可用中文聲音，未能朗讀','No Chinese voice available — could not read aloud');
-   else if(st.result==='cancelled')r.innerHTML=L3('朗讀測試已取消','Read-aloud test cancelled');
-   else r.innerHTML='⚠️ '+L3('朗讀測試無回應，請再試一次','Read-aloud test timed out — please try again');
+   if(st.result==='ok')return '✅ '+label+'：'+L3('成功，已開始朗讀並完成','succeeded — started and finished')+ms;
+   if(st.result==='toofast')return '⚠️ '+label+'：'+L3('極快結束，疑似靜默失敗（已開始但幾乎即時結束）','ended almost instantly — suspected silent failure')+ms;
+   if(st.result==='nostart')return '⚠️ '+label+'：'+L3('未有開始（2 秒內無開始回報），疑似靜默失敗','did not start within 2 seconds — suspected silent failure')+ms;
+   if(st.result==='novoice')return '❌ '+label+'：'+L3('無可用聲音，未能朗讀','no voice available — could not read aloud');
+   if(st.result==='cancelled')return '⚠️ '+label+'：'+L3('已取消','cancelled');
+   return '⚠️ '+label+'：'+L3('無回應，請再試一次','timed out — please try again');
   }
-  function webTest(){
+  function showTestResult(st,fam){
+   if(!st)return;
+   if(fam){ testResults[fam]=st; var r=testResEl(); if(!r)return;
+    var parts=[];
+    if(testResults.yue)parts.push(testLine(L3('粵語','Cantonese'),testResults.yue));
+    if(testResults.man)parts.push(testLine(L3('國語','Mandarin'),testResults.man));
+    r.innerHTML=parts.join('<br>');
+    return;
+   }
+   var r2=testResEl(); if(r2)r2.innerHTML=testLine(L3('朗讀測試','Read-aloud test'),st);
+  }
+  function pickFromList(vs,fam){
+   var yue=null,manTW=null,manCN=null;
+   for(var i=0;i<(vs||[]).length;i++){
+    var l=((vs[i]&&vs[i].lang)||'').toLowerCase().replace(/_/g,'-');
+    if(!yue&&/^(yue|zh-hk)(-|$)/.test(l))yue=vs[i];
+    if(!manTW&&/^zh-tw(-|$)/.test(l))manTW=vs[i];
+    if(!manCN&&/^(zh-cn|zh-hans|cmn)(-|$)/.test(l))manCN=vs[i];
+   }
+   return fam==='man'?(manTW||manCN):yue;
+  }
+  function webTestLeg(fam,done){
    var ss=window.speechSynthesis;
-   if(!ss||typeof ss.speak!=='function'||typeof SpeechSynthesisUtterance==='undefined'){ showTestResult({result:'novoice'}); return; }
-   var t0=performance.now(),started=0,fin=false;
+   function fin(st){ showTestResult(st,fam); if(done)done(); }
+   if(!ss||typeof ss.speak!=='function'||typeof SpeechSynthesisUtterance==='undefined'){ fin({result:'novoice'}); return; }
+   var mand=fam==='man';
+   var t0=performance.now(),started=0,finDone=false;
+   function fin2(st){ if(finDone)return; finDone=true; fin(st); }
    try{
-    var u=new SpeechSynthesisUtterance('你好，呢個係朗讀測試。'); u.lang='zh-HK';
-    try{ var vs=ss.getVoices()||[]; for(var i=0;i<vs.length;i++){ var l=(vs[i].lang||'').toLowerCase(); if(/^(zh-hk|yue)/.test(l)){u.voice=vs[i];break;} } }catch(e){}
+    var u=new SpeechSynthesisUtterance(mand?'你好，这是朗读测试。':'你好，呢個係朗讀測試。');
+    u.lang=mand?'zh-TW':'zh-HK';
+    try{ var vs=ss.getVoices()||[]; var pick=pickFromList(vs,fam); if(pick)u.voice=pick; }catch(e){}
     u.onstart=function(){ started=performance.now(); };
-    u.onend=function(){ if(fin)return; fin=true; var base=started||t0; var dur=performance.now()-base; showTestResult({result:(dur<150?'toofast':'ok'),ms:performance.now()-t0,voice:u.voice?(u.voice.lang||''):''}); };
-    u.onerror=function(){ if(fin)return; fin=true; showTestResult({result:'nostart',ms:performance.now()-t0}); };
+    u.onend=function(){ var base=started||t0; var dur=performance.now()-base; fin2({result:(dur<150?'toofast':'ok'),ms:performance.now()-t0,voice:u.voice?(u.voice.lang||''):u.lang}); };
+    u.onerror=function(){ fin2({result:'nostart',ms:performance.now()-t0}); };
     ss.cancel(); ss.speak(u);
-    setTimeout(function(){ if(!fin&&!started){ fin=true; showTestResult({result:'nostart',ms:performance.now()-t0}); } },2000);
-   }catch(e){ showTestResult({result:'novoice'}); }
+    setTimeout(function(){ if(!finDone&&!started)fin2({result:'nostart',ms:performance.now()-t0}); },2000);
+   }catch(e){ fin2({result:'novoice'}); }
+  }
+  function natTestLeg(fam,nat,done){
+   var doneOnce=false;
+   function fin(st){ if(doneOnce)return; doneOnce=true; showTestResult(st||{result:'timeout'},fam); if(done)done(); }
+   try{ nat.voiceTest(function(st){ fin(st); }, fam==='man'?'zh-TW':'zh-HK'); }
+   catch(e){ fin({result:'timeout'}); return; }
+   setTimeout(function(){ fin({result:'timeout'}); },7000);
   }
   function doTest(){
    var r=testResEl(); if(r)r.textContent=L3('測試緊…','Testing…');
+   testResults={};
    var nat=null; try{nat=window.ZiziNative}catch(e){}
-   if(nat&&nat.isIOSApp&&typeof nat.voiceTest==='function'){
-    var done=false;
-    try{ nat.voiceTest(function(st){ if(done)return; done=true; showTestResult(st||{result:'timeout'}); }); }catch(e){}
-    setTimeout(function(){ if(!done){done=true; showTestResult({result:'timeout'});} },7000);
-    return;
-   }
-   webTest();
+   var useNat=!!(nat&&nat.isIOSApp&&typeof nat.voiceTest==='function');
+   function leg(fam,next){ if(useNat)natTestLeg(fam,nat,next); else webTestLeg(fam,next); }
+   leg('yue',function(){ leg('man',function(){}); });
   }
   var lastListHtml='';
   function renderList(st){
