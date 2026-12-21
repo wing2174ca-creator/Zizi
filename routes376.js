@@ -524,14 +524,20 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
   function classifyNative(st){
    if(!st)return null;
    var cf=st.chosenFor||{};
-   function cv(k){var v=cf[k];return (v&&!/^en/i.test(String(v)))?String(v):null}
+   /* v202：外殼 chosenFor 改回物件 {lang, name, id}（舊建置外殼只回
+      語言字串，兩種格式都接受）；判定仍以 lang 為準，name 帶回結果
+      顯示實際選中的聲音名稱（Meijia 抑或 Eddy 一眼可辨）。 */
+   function cv(k){var v=cf[k];if(!v)return null;var lang=(typeof v==='string')?v:String(v.lang||'');return (lang&&!/^en/i.test(lang))?lang:null}
+   function cnm(k){var v=cf[k];if(!v||typeof v==='string')return null;return v.name?String(v.name):null}
    var hk=cv('zh-HK'),tw=cv('zh-TW'),cn=cv('zh-CN');
    var yue=(hk&&/hk|yue/i.test(hk))?1:0;
    var man=(tw||cn)?1:0;
    if(!yue&&!man&&Array.isArray(st.voices)&&st.voices.length){
     var f=famOf(st.voices); yue=f.yue?1:0; man=f.man?1:0;
    }
-   return {yue:yue,man:man,any:(yue||man||st.hasChinese)?1:0};
+   return {yue:yue,man:man,any:(yue||man||st.hasChinese)?1:0,
+           yueName:yue?cnm('zh-HK'):null,
+           manName:man?(cnm('zh-TW')||cnm('zh-CN')):null};
   }
   function voicesAsync(cb){
    var ss=window.speechSynthesis;
@@ -560,9 +566,9 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
    voicesAsync(function(vs){done(classifyWeb(vs))});
   }
   function resultText(r){
-   var y=r.yue?('✅ '+LP('粵語：已找到粵語聲音，粵語朗讀會用粵語。','Cantonese: voice found — Cantonese read-aloud will use Cantonese.'))
+   var y=r.yue?('✅ '+LP('粵語：已找到粵語聲音，粵語朗讀會用粵語。','Cantonese: voice found — Cantonese read-aloud will use Cantonese.')+(r.yueName?LP('（選用聲音：',' (voice: ')+r.yueName+LP('）',')'):''))
               :('❌ '+LP('粵語：未找到粵語聲音，粵語朗讀會無聲。','Cantonese: no Cantonese voice found — Cantonese read-aloud will be silent.'));
-   var m=r.man?('✅ '+LP('國語：已找到國語聲音，國語朗讀會用國語。','Mandarin: voice found — Mandarin read-aloud will use Mandarin.'))
+   var m=r.man?('✅ '+LP('國語：已找到國語聲音，國語朗讀會用國語。','Mandarin: voice found — Mandarin read-aloud will use Mandarin.')+(r.manName?LP('（選用聲音：',' (voice: ')+r.manName+LP('）',')'):''))
               :('❌ '+LP('國語：未找到國語聲音，國語朗讀會無聲。','Mandarin: no Mandarin voice found — Mandarin read-aloud will be silent.'));
    var h=y+'<br>'+m;
    if(!r.any)h+='<br>'+LP('下載方法：iPhone／iPad：設定 → 輔助使用 → 朗讀內容 → 聲音 → 中文，下載粵語或國語聲音（免費，只需一次）。Android：設定 → 文字轉語音 → 安裝語音資料，下載粵語（香港）或國語聲音。','How to download: iPhone / iPad: Settings → Accessibility → Spoken Content → Voices → Chinese, download a Cantonese or Mandarin voice (free, one time only). Android: Settings → Text-to-speech → Install voice data, download Cantonese (Hong Kong) or Mandarin.');
@@ -918,10 +924,12 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
   },false);
 
   /* ---------- (c) 朗讀測試（v201 雙語各測一次） ---------- */
+  /* v202：原生測試結果新增 voiceName 時一併顯示實際聲音名稱；網頁路徑
+     國語測試句改繁體（舊版簡體，全應用程式繁體原則）。 */
   function testResEl(){ return document.getElementById('v193vtest-res'); }
   var testResults={};
   function testLine(label,st){
-   var ms=(typeof st.ms==='number')?('（'+Math.round(st.ms)+'ms'+(st.voice?'，'+L3('聲音','voice')+' '+st.voice:'')+'）'):'';
+   var ms=(typeof st.ms==='number')?('（'+Math.round(st.ms)+'ms'+(st.voice?'，'+L3('聲音','voice')+' '+st.voice+(st.voiceName?' '+st.voiceName:''):'')+'）'):'';
    if(st.result==='ok')return '✅ '+label+'：'+L3('成功，已開始朗讀並完成','succeeded — started and finished')+ms;
    if(st.result==='toofast')return '⚠️ '+label+'：'+L3('極快結束，疑似靜默失敗（已開始但幾乎即時結束）','ended almost instantly — suspected silent failure')+ms;
    if(st.result==='nostart')return '⚠️ '+label+'：'+L3('未有開始（2 秒內無開始回報），疑似靜默失敗','did not start within 2 seconds — suspected silent failure')+ms;
@@ -958,7 +966,7 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
    var t0=performance.now(),started=0,finDone=false;
    function fin2(st){ if(finDone)return; finDone=true; fin(st); }
    try{
-    var u=new SpeechSynthesisUtterance(mand?'你好，这是朗读测试。':'你好，呢個係朗讀測試。');
+    var u=new SpeechSynthesisUtterance(mand?'你好，這是朗讀測試。':'你好，呢個係朗讀測試。');
     u.lang=mand?'zh-TW':'zh-HK';
     try{ var vs=ss.getVoices()||[]; var pick=pickFromList(vs,fam); if(pick)u.voice=pick; }catch(e){}
     u.onstart=function(){ started=performance.now(); };
@@ -994,7 +1002,7 @@ window.ROUTES376={hubBack:hubBack,goZone:goZone,goHub:goHub,transform:transform,
    if(!items.length){ h=L3('（未有可用中文聲音清單）','(No Chinese voice list available)'); }
    else{
     h='<b>'+L3('可用中文聲音','Available Chinese voices')+'</b>';
-    for(var j=0;j<items.length;j++){ var v=items[j]; h+='<br>・'+String(v.lang||'')+' — '+String(v.name||'')+'（'+(v.quality==='enhanced'?L3('增強','enhanced'):L3('預設','default'))+'）'; }
+    for(var j=0;j<items.length;j++){ var v=items[j]; h+='<br>・'+String(v.lang||'')+' — '+String(v.name||'')+'（'+(v.quality==='premium'?L3('特級','premium'):(v.quality==='enhanced'?L3('增強','enhanced'):L3('預設','default')))+'）'; }
    }
    /* 家長頁區塊會被其他模組重建而抹走內容：先存底，ensureVT 重建時還原 */
    lastListHtml=h;
