@@ -102,10 +102,13 @@ function earn(tk){
   var pid='';try{pid=':'+V2.getProfiles().current}catch(e){}
   try{st=JSON.parse(localStorage.getItem('idiom310d'+pid)||'{}')}catch(e){st={}}
   if(st.d!==today)st={d:today};
-  if(st.gtq)return false;
+  var mem=earn._done||(earn._done={}),mk=pid+'|'+today; /* 旗標寫入失敗時的記憶體副本，避免同日重複入賬 */
+  if(st.gtq||mem[mk])return false;
   var ok=window.AV259Earn?window.AV259Earn(tk):false;
-  if(ok===true){st.gtq=1;
-   try{localStorage.setItem('idiom310d'+pid,JSON.stringify(st))}catch(e){}
+  if(ok===true){st.gtq=1;mem[mk]=1;
+   try{localStorage.setItem('idiom310d'+pid,JSON.stringify(st));
+    if(localStorage.getItem('idiom310d'+pid)!==JSON.stringify(st))throw new Error('readback');
+   }catch(e){try{console.warn('[idiom310] daily flag could not be saved; kept in memory for this session')}catch(x){}}
    return true}
   return false;
  }catch(e){return false}

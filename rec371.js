@@ -108,6 +108,7 @@ var U={
  warnH:['錄音用唔到','錄音不能用','Recording unavailable'],
  leaveRec:['錄緊音，離開會唔見呢段錄音。確定離開？','正在錄音，離開會不見這段錄音。確定離開？','You are recording. Leaving will lose this recording. Leave anyway?'],
  leavePrev:['段新錄音未保存，離開會唔見。確定離開？','新錄音還未保存，離開會不見。確定離開？','The new recording is not saved yet. Leaving will lose it. Leave anyway?'],
+ bgStop:['去咗背景，錄緊嗰段已停止同丟棄，返嚟再錄過啦。','去了背景，錄音中的一段已停止並丟棄，回來再錄一次。','Recording stopped and discarded when the app went to the background. Please record again.'],
  hear:['聽屋企人讀','聽家人讀','Hear my family read it'],
  kidStop:['停','停','Stop'],
  kidMissing:['段錄音唔見咗，請家長喺家長區再錄過。','錄音不見了，請家長在家長區再錄一次。','That recording is missing. A parent can record it again in the parent area.'],
@@ -242,7 +243,7 @@ function discardRec(){ZZREC.cancel();
  var M=mr();if(!M)return;
  clearTimers(M);
  if(M.state==='recording'){M.state='idle';if(M.mr){try{M.mr.stop()}catch(e){}}stopTracks(M)}
- M.state='idle';M.blob=null;M.chunks=[];
+ M.state='idle';M.blob=null;M.chunks=[];M.char=null;M.idiom371=null;
 }
 function confirmLeave(){
  var a=active();if(!a)return true;
@@ -250,6 +251,17 @@ function confirmLeave(){
  try{ok=ROOT.confirm(Tp(a==='recording'?U.leaveRec:U.leavePrev))}catch(e){}
  if(ok){discardRec();stopPlayback()}
  return !!ok;
+}
+/* #19-a：錄音進行中轉背景／pagehide——停咪、丟棄未確認嗰段、狀態復位、成語頁重畫。
+   共用 MR271 可能已俾 index stopRecBg271 先丟棄（bgStop='idiom' 記號），呢度補訊息同重畫；
+   preview 已停咪，保留俾家長返嚟保存。 */
+function stopRecBg(){
+ ZZREC.cancel();
+ var M=mr(),wasIdiom=false;
+ if(M&&M.state==='recording'){wasIdiom=!!M.idiom371;discardRec()}
+ else if(M&&M.bgStop==='idiom')wasIdiom=true;
+ if(M)M.bgStop=null;
+ if(S.mode==='idiom'){if(wasIdiom)S.msg='⚠️ '+Ts(U.bgStop);renderParent()}
 }
 function recStart(){
  var M=mr(),it=data()[S.sel];
@@ -269,7 +281,7 @@ function recStart(){
   r.ondataavailable=function(ev){if(ev.data&&ev.data.size)M.chunks.push(ev.data)};
   r.onstop=onRecStop;
   try{r.start()}catch(e){stopTracks(M);S.warn='error';renderParent();return}
-  M.t0=Date.now();M.state='recording';M.blob=null;
+  M.t0=Date.now();M.state='recording';M.blob=null;M.idiom371=_idiom;M.char=null;M.bgStop=null;
   renderParent();
   M.timer=setTimeout(function(){recStop()},MAXSEC*1000);
   M.tick=setInterval(function(){var e=el('v271rectime');
@@ -306,11 +318,11 @@ function saveBlob(idiom,blob,mime,dur){
  });
 }
 function recSave(){
- var M=mr(),it=data()[S.sel];if(!M||!it||!M.blob)return;
+ var M=mr(),it=data()[S.sel],idiom=(M&&M.idiom371)||(it&&it.idiom);if(!M||!idiom||!M.blob)return; /* 存返開始錄嗰句，唔跟之後揀嘅 */
  var blob=M.blob;
  if(blob.size>lim().one){S.msg='⚠️ '+Ts(U.impBig);renderParent();return}
- saveBlob(it.idiom,blob,M.mime||blob.type||'',M.dur).then(function(){
-  M.state='idle';M.blob=null;S.msg='✅ '+Ts(U.saved);renderParent();
+ saveBlob(idiom,blob,M.mime||blob.type||'',M.dur).then(function(){
+  M.state='idle';M.blob=null;M.idiom371=null;S.msg='✅ '+Ts(U.saved);renderParent();
  }).catch(function(){S.msg='⚠️ '+Ts(U.saveFail);renderParent()});
 }
 function recDiscard(){discardRec();S.msg='';stopPlayback();renderParent()}
@@ -758,7 +770,8 @@ if(typeof document!=='undefined'){
   ROOT.addEventListener('beforeunload',function(e){
    if(active()){e.preventDefault();e.returnValue=''}
   });
-  document.addEventListener('visibilitychange',function(){if(document.hidden)stopPlayback()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden){stopPlayback();stopRecBg()}});
+  ROOT.addEventListener('pagehide',function(){stopPlayback();stopRecBg()});
  }catch(e){}
  try{ /* 轉 EB／粵國：成語錄音頁開住就跟住換文案同故事稿（錄緊都保留狀態） */
   ['togEB','togVM'].forEach(function(k){

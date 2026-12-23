@@ -79,9 +79,18 @@ var PW={
 };
 PW.BLOCK={blocked:true};
 window.PW393=PW;
+function unlockWriteNote(){ /* 解鎖狀態寫入失敗：只在家長區（密碼驗證後）安靜提示，兒童畫面不出現 */
+ try{if(!parentReady())return;
+  var m=$('pw393msg');
+  if(!m){var host=$('pw393box')||$('parent');if(!host)return;
+   m=document.createElement('div');m.id='pw393msg';m.className='sub';m.style.marginTop='6px';host.appendChild(m)}
+  m.textContent=T('未能儲存解鎖狀態，裝置儲存空間可能已滿。請清理空間後再試一次。',
+   'The unlock status could not be saved — the device storage may be full. Please free up space and try again.');
+ }catch(e){}}
 window.ZiziUnlock={
  isUnlocked:unlocked,
  setUnlocked:function(v,source){var ok=lsSet(K_UNLOCKED,v?'1':'0');
+  if(!ok)unlockWriteNote();
   try{document.dispatchEvent(new CustomEvent('zizi-unlock-changed',{detail:{unlocked:!!v,source:source||'web'}}))}catch(e){}
   return ok},
  restore:function(){return Promise.resolve(unlocked())}
@@ -296,7 +305,8 @@ function ensureBox(){
  if(unlocked()){
   d.innerHTML='<b>'+T('完整版','Full version')+'</b> <span class="sub">'+T('已解鎖，全部內容開放。','Unlocked — everything is open.')+'</span>'
    +' <button type="button" class="btn l" id="pw393relock">'+T('重新鎖定（測試）','Re-lock (testing)')+'</button>'
-   +' <button type="button" class="btn l" id="pw393close" aria-label="close">✕</button>';
+   +' <button type="button" class="btn l" id="pw393close" aria-label="close">✕</button>'
+   +'<div id="pw393msg" class="sub" style="margin-top:6px"></div>';
  }else{
   d.innerHTML='<b>'+T('完整版解鎖','Unlock the full version')+'</b> <span class="sub">'+T('一次解鎖 '+PRICE+'，非訂閱。','One-time unlock '+PRICE+', no subscription.')+'</span>'
    +'<br><span class="sub">'+T('完整版包括：K3 至進階十七全部字、全部故事／成語／寓言／點解小百科、加拿大全部主題、地圖與唐人街全部內容、完整故事書、列印、多個小朋友檔案及每週報告。正式購買將透過 App Store 進行，本頁不會收集任何付款資料。','The full version includes all characters from K3 to Advanced 17, all stories, idioms, fables and encyclopedia entries, all Canada topics, the full map and Chinatown, full storybooks, printing, multiple child profiles and the weekly report. Purchases will be made through the App Store; this page collects no payment details.')+'</span>'
@@ -310,7 +320,7 @@ function ensureBox(){
  var buy=$('pw393buy');if(buy)buy.onclick=function(){
   var msg=$('pw393msg');if(!msg)return;
   if(buy.getAttribute('data-confirm')==='1'){
-   window.ZiziUnlock.setUnlocked(true,'web-demo');
+   if(!window.ZiziUnlock.setUnlocked(true,'web-demo'))return; /* 寫入失敗：提示已由 unlockWriteNote 顯示，不重載、不誤稱已解鎖 */
    msg.textContent=T('已解鎖（網頁示範，未有任何收費）。頁面將重新載入。','Unlocked (web demo — no charge). Reloading…');
    setTimeout(function(){try{location.reload()}catch(e){}},600);
   }else{buy.setAttribute('data-confirm','1');buy.textContent=T('確認示範解鎖（不會收費）','Confirm demo unlock (no charge)');
@@ -321,7 +331,7 @@ function ensureBox(){
    msg.textContent=u?T('已找到購買紀錄，完整版已開放。','Purchase found — the full version is open.')
     :T('在此裝置未找到購買紀錄。正式版會向 App Store 查詢並恢復。','No purchase was found on this device. The release version will check with the App Store to restore it.')})};
  var rel=$('pw393relock');if(rel)rel.onclick=function(){
-  window.ZiziUnlock.setUnlocked(false,'web-demo');
+  if(!window.ZiziUnlock.setUnlocked(false,'web-demo'))return; /* 寫入失敗：家長區已有安靜提示，不重載 */
   setTimeout(function(){try{location.reload()}catch(e){}},300)};
 }
 /* 監察只做兩件事：補回鎖定標示、補回家長頁解鎖欄；不攔截任何其他行為。 */
