@@ -2081,14 +2081,33 @@ function pinSet(pin){
  return ZZSET(PINKEY,JSON.stringify({v:1,s:salt,h:pinHash(salt,pin)}));
 }
 function pinCheck(pin){var r=pinRec();return !!r&&pinHash(r.s,pin)===r.h}
-function fails(){try{return parseInt(localStorage.getItem('v2plock_fails')||'0',10)||0}catch(e){return 0}}
-function setFails(n){return ZZSET('v2plock_fails',''+n)}
-function until(){try{return parseInt(localStorage.getItem('v2plock_until')||'0',10)||0}catch(e){return 0}}
+/* 鎖定狀態寫入失敗（空間已滿等）時不得令鎖定失效：本次開啟期間以記憶體副本
+   繼續執行計數／到期時間／級別，並留下紀錄（console 警告＋_test.plockLog）。
+   記憶體副本只在寫入嘗試後才覆蓋儲存值；成功清除時亦同步歸零，
+   避免儲存內舊值在清除後「復活」。重新開啟應用程式後仍以儲存值為準。 */
+var _plockMem={fails:null,until:null,level:null},_plockLog=[];
+function plockNote(what){_plockLog.push({t:Date.now(),what:what});
+ if(_plockLog.length>20)_plockLog.shift();
+ try{console.warn('[AUD364] parent lock state could not be saved:',what)}catch(e){}}
+function fails(){if(_plockMem.fails!=null)return _plockMem.fails;
+ try{return parseInt(localStorage.getItem('v2plock_fails')||'0',10)||0}catch(e){return 0}}
+function setFails(n){_plockMem.fails=n;var ok=ZZSET('v2plock_fails',''+n);
+ if(!ok)plockNote('fails');return ok}
+function until(){if(_plockMem.until!=null)return _plockMem.until;
+ try{return parseInt(localStorage.getItem('v2plock_until')||'0',10)||0}catch(e){return 0}}
+function setUntil(v){_plockMem.until=v;var ok=ZZSET('v2plock_until',''+v);
+ if(!ok)plockNote('until');return ok}
+function setLevel(v){_plockMem.level=v;var ok=ZZSET('v2plock_level',''+v);
+ if(!ok)plockNote('level');return ok}
 /* 鎖定級別：每滿 3 次失敗依 10 分鐘／1 小時／24 小時遞增；鎖定期結束只移除到期時間，
    級別保留，成功輸入正確密碼（或完成重設並確認新密碼）才清除。這是家長門檻，
    不是身分驗證：裝置時間可被更改，年長兒童或計算機仍可能通過。 */
-function lockLevel(){try{return Math.max(0,parseInt(localStorage.getItem('v2plock_level')||'0',10)||0)}catch(e){return 0}}
-function clearLock(){setFails(0);try{localStorage.removeItem('v2plock_until');localStorage.removeItem('v2plock_level')}catch(e){}}
+function lockLevel(){if(_plockMem.level!=null)return _plockMem.level;
+ try{return Math.max(0,parseInt(localStorage.getItem('v2plock_level')||'0',10)||0)}catch(e){return 0}}
+function clearLock(){setFails(0);_plockMem.until=0;_plockMem.level=0;
+ try{localStorage.removeItem('v2plock_until');localStorage.removeItem('v2plock_level');
+  if(localStorage.getItem('v2plock_until')!=null||localStorage.getItem('v2plock_level')!=null)plockNote('clear');
+ }catch(e){plockNote('clear')}}
 
 var U={
  back:['← 返回','← 返回','← Back'],
@@ -2148,7 +2167,7 @@ function render(){
   page('<div class="big" id="a364page"><p style="font-size:40px">🔒</p><p>'+T(U.locked)+'</p><p>'+wait+'</p></div>');
   return;
  }
- if(un){try{localStorage.removeItem('v2plock_until')}catch(e){}} /* 級別保留，唔重置風險計數 */
+ if(un){_plockMem.until=0;try{localStorage.removeItem('v2plock_until')}catch(e){}} /* 級別保留，唔重置風險計數 */
  var head='',body='';
  if(S.mode==='hold'){
   head='<p>'+T(U.hold)+'</p>';
@@ -2188,7 +2207,7 @@ function badTry(msg,next){
  var f=fails()+1;
  if(f>=3){
   var lv=lockLevel(),dur=[10*60*1000,60*60*1000,24*60*60*1000][Math.min(lv,2)];
-  ZZSET('v2plock_level',''+(lv+1));ZZSET('v2plock_until',''+(Date.now()+dur));
+  setLevel(lv+1);setUntil(Date.now()+dur);
   setFails(0);S.buf='';S.msg='';render();return;
  }
  setFails(f);S.buf='';S.msg=msg;if(next)next();render();
@@ -2293,7 +2312,8 @@ var AUD364={
   else badTry(U.wrong);
  },
  _test:{PP:PP364,SW:SW364,HOOK:HOOK364,U:U,sha256:sha256,state:function(){return S},
-  hasPin:function(){return !!pinRec()},policyHtml:policyHtml,lockLevel:lockLevel,fails:fails,until:until}
+  hasPin:function(){return !!pinRec()},policyHtml:policyHtml,lockLevel:lockLevel,fails:fails,until:until,
+  plockLog:function(){return _plockLog.slice()}}
 };
 AUD364._ok=function(){return _parentOk};
 window.AUD364=AUD364;
