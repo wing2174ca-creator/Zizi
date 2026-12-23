@@ -254,11 +254,17 @@ window.ZZFB=function(kind,x,y){var a=FB[kind];if(!a)return '';var s=ZZT(a[0],a[1
  return s.split('{x}').join(x==null?'':x).split('{y}').join(y==null?'':y)};
 window.ZZORIG=function(n,allOnly){var p=n&&n.nodeType===3?n.parentNode:n;
  return !!(p&&p.closest&&p.closest(allOnly?'[data-zz-original="all"]':'[data-zz-original]'))};
-var warned=0;
-window.ZZSAVEWARN=function(restoreFailed){var now=Date.now();if(now-warned<30000&&!restoreFailed)return;warned=now;
+var warned=0,warnedSevere=0;
+/* 節流修正：一般警告與嚴重警告（還原失敗）分開計時——嚴重警告不被一般警告
+   抑制，但本身亦受 30 秒節流，避免連續失敗時重複彈出；計時只在警告成功
+   顯示後才開始（toast／alert 失敗不算已警告，下次失敗會再提示）；裝置
+   時鐘倒退（now 小於上次時間）不視為節流期內。 */
+window.ZZSAVEWARN=function(restoreFailed){var now=Date.now(),last=restoreFailed?warnedSevere:warned;
+ if(last&&now>=last&&now-last<30000)return;
  var m=restoreFailed?ZZT('儲存唔到，而且原有資料未能完全還原。請先清理裝置空間，唔好繼續修改。','未能儲存，而且原有資料未能完全還原。請先清理裝置空間，不要繼續修改。','Could not save, and the existing data could not be fully restored. Please free up space before making more changes.')
  :ZZT('儲存唔到，可能空間已滿。原有資料已保留，請先清理裝置空間再試。','未能儲存，裝置空間可能已滿。原有資料已保留，請清理空間後再試。','Could not save — the device may be full. Your existing data was kept. Please free up space and try again.');
- try{if(typeof toast==='function')toast(m);else alert(m)}catch(e){}};
+ try{if(typeof toast==='function')toast(m);else alert(m)}catch(e){return}
+ if(restoreFailed)warnedSevere=now;else warned=now};
 window.ZZSET=function(k,v){try{if(v==null){localStorage.removeItem(k);return localStorage.getItem(k)==null}
  localStorage.setItem(k,String(v));return localStorage.getItem(k)===String(v)}catch(e){return false}};
 window.ZZTXN=function(pairs){var old={},i,k;
@@ -274,6 +280,7 @@ window.ZZREC={seq:0,pending:false,
  valid:function(n){return this.pending&&n===this.seq},
  done:function(n){if(n===this.seq)this.pending=false}};
 document.addEventListener('visibilitychange',function(){if(document.hidden)ZZREC.cancel()});
+window.addEventListener('pagehide',function(){ZZREC.cancel()});
 window.addEventListener('popstate',function(){ZZREC.cancel()});
 window.ZZLOAD={failed:[],done:false,modules:[]};
 window.ZZPARENTCLOSED=function(){
@@ -1163,7 +1170,7 @@ function c2m(t){if(!t||!/[一-鿿]/.test(t))return t;var i;
  for(i=0;i<PRO.length;i++)t=t.split(PRO[i]).join(String.fromCharCode(0xE100+i));
  for(i=0;i<R2.length;i++)t=t.replace(R2[i][0],R2[i][1]);
  for(i=0;i<PRO.length;i++)t=t.split(String.fromCharCode(0xE100+i)).join(PRO[i]);
- var _ex=[["在公園、行山見到野外動物，不要跑，停低，告訴大人知。", "在公園、爬山時見到野外動物，不要跑，停下來，告訴大人。"], ["1. 見到野外動物，不要跑，停低。2. 慢慢走去大人身邊，告訴大人知。4. 春天見到鵝，行開些。", "1. 見到野外動物，不要跑，停下來。2. 慢慢走到大人身邊，告訴大人。4. 春天見到鵝，走開一點。"], ["按個字，看他本來是咩～", "按一個字，看看它本來是什麼～"], ["同一個部首的字，好多時意思都有關係。按一個部首，看看他的家族字。", "同一個部首的字，很多時候意思都有關係。按一個部首，看看它的家族字。"], ["張開口，吃飯喝水唱歌仔。", "張開嘴巴，吃飯、喝水、唱歌。"], ["理解問題可能用到進階字（例如「哪個」），家長讀題目那陣可以順便教埋。", "理解問題可能用到進階字（例如「哪個」），家長讀題目時可以順便教。"], ["兩個字組成一個詞，考考你識不會搭配。量詞即是數東西那陣用的字，例如一「隻」狗、一「張」紙。", "兩個字組成一個詞，考考你會不會搭配。量詞就是數東西時用的字，例如一「隻」狗、一「張」紙。"], ["2–12 · 背熟他，計數快好多", "2–12 · 背熟它，計算快很多"], ["兩筆分開，好像人行緊路。", "兩筆分開，好像人在走路。"], ["先寫外框（左哪一豎、上面加右哪一折），再寫中間一橫，最後寫底下一橫封口。", "先寫外框（左邊一豎、上面加右邊一折），再寫中間一橫，最後寫底下一橫封口。"], ["先寫中間一筆（豎鉤），再寫左哪一點，最後寫右哪一點。", "先寫中間一筆（豎鉤），再寫左邊一點，最後寫右邊一點。"], ["未收藏任何字。見到喜歡的字，入字卡按「☆ 收藏」就可以收藏在這裡。", "還沒有收藏任何字。看到喜歡的字，進入字卡按「☆ 收藏」，就可以收藏在這裡。"], ["成語是四隻字組成的小故事。按一個級別，看那級的成語；學齊課程裡面的字那句會出 ✅。", "成語是由四個字組成的小故事。按一個級別，看那個級別的成語；學完課程裡的字，那一句會顯示 ✅。"], ["邊唸邊做動作，一起玩！", "一邊唸，一邊做動作，一起玩！"], ["資料由今天開始累積，多玩幾日就會見到每週變化。", "資料由今天開始累積，多玩幾天就會看到每週變化。"], ["去學校遊樂場玩，行行上學條路。不要偷偷走，要說清楚：「媽媽去買東西，30 分鐘後返。」早上固定時間起身。認得自己個名的英文字母（認得就得，不用會寫）。模擬排隊、舉手、坐定。說定放學哪個接、在哪度等。", "去學校遊樂場玩，走一走上學的路。不要偷偷走，要說清楚：「媽媽去買東西，30 分鐘後回來。」早上固定時間起床。認得自己名字的英文字母（認得就可以，不用會寫）。模擬排隊、舉手、坐好。說好放學由誰接、在哪裡等。"], ["第一次上學：又興奮又擔心（驚迷路、驚交不到朋友）。說出孩子的緊張，再話他知學校是好玩的地方。", "第一次上學：又興奮又擔心（害怕迷路、害怕交不到朋友）。說出孩子的緊張，再告訴他學校是好玩的地方。"], ["第一日上學：媽媽走了之後掛住他，之後慢慢投入玩，放學媽媽返來接。押韻，對小些的小朋友。", "第一天上學：媽媽走了之後想念她，之後慢慢投入玩耍，放學媽媽回來接。押韻，適合年紀小一點的小朋友。"], ["開學前一晚：收拾書包、影相、道別，成個流程說一次，減低未知的恐懼。三隻貓頭鷹寶寶等媽媽，媽媽一定會返來。最簡單直接的一句：大人會返來。", "開學前一晚：收拾書包、拍照、道別，把整個流程說一次，減低未知的恐懼。三隻貓頭鷹寶寶等媽媽，媽媽一定會回來。最簡單直接的一句：大人會回來。"], ["入學前不要求識認字計數，學校會教。入學前不要求會讀會寫，但會自己個名、喜歡聽故事和玩數數，會幫到手。", "入學前不要求會認字和計算，學校會教。入學前不要求會讀會寫，但會說自己的名字、喜歡聽故事和玩數數，會有幫助。"], ["我知道你有少少驚。多數孩子開學後幾星期內逐漸適應；如果超過兩三星期仍然好焦慮，問問老師或者家庭醫生。", "我知道你有一點害怕。多數孩子開學後幾星期內逐漸適應；如果超過兩三星期仍然很焦慮，問問老師或者家庭醫生。"], ["小孩最驚被拋棄。愛不應該有條件，嚇他只會令他更驚、更黐住你。", "小孩最害怕被拋棄。愛不應該有條件，嚇他只會令他更害怕、更黏著你。"], ["比較令孩子覺得「我不夠好」，亦會破壞兄弟姐妹關係。先接受情緒，再處理事情。孩子被理解了，先至學到自己平靜。恐嚇和說大話會令孩子不再信你，日後更難溝通。孩子的好奇心亦好易被一句「煩」打斷。", "比較會令孩子覺得「我不夠好」，也會破壞兄弟姐妹關係。先接受情緒，再處理事情。孩子被理解了，才學得到自己平靜。恐嚇和說謊會令孩子不再相信你，日後更難溝通。孩子的好奇心也很容易被一句「煩」打斷。"], ["🤝 說了錯東西點算？修補好重要：「我頭先說得不要，對不住。我生氣的是件事，不是你。我愛你。」孩子見到大人肯認錯，亦會學識認錯和道歉。", "🤝 說錯話怎麼辦？修補很重要：「我剛才說得不對，對不起。我生氣的是那件事，不是你。我愛你。」孩子看到大人肯認錯，也會學會認錯和道歉。"], ["每日一些，不用多。中文是日日用先記得住。每日 10 分鐘就夠。定一個固定時間，例如吃完飯之後，玩一兩個字卡遊戲，或者聽一次故事。短而密，比星期六一次玩一個鐘有用。", "每天一點，不用多。中文要天天用才記得住。每天 10 分鐘就夠。定一個固定時間，例如吃完飯之後，玩一兩個字卡遊戲，或者聽一次故事。短而密，比星期六一次玩一小時有用。"], ["小朋友不肯說中文，不要迫他，不要鬧。試試用英文問，給他用中文答一個詞就得；或者等他用英文說完，你用中文說多次，他聽住就是學緊。肯說一個詞，都值得讚。", "小朋友不肯說中文，不要逼他，不要罵。試試用英文問，讓他用中文答一個詞就可以；或者等他用英文說完，你用中文再說一次，他聽著就是在學。肯說一個詞，都值得稱讚。"], ["剛剛來加拿大、中文不多的小朋友，由牙牙班 N 開始，不用理他幾歲。N 得 12 隻字，好快玩完，贏到信心先，再一級一級上。不要由 K3 開始，太難會令他不想玩。", "剛來加拿大、中文不多的小朋友，由牙牙班 N 開始，不用理他幾歲。N 只有 12 個字，很快玩完，先贏得信心，再一級一級上。不要由 K3 開始，太難會令他不想玩。"], ["書不用買得多，圖書館借就得：選圖多字少、每頁一兩句的圖畫書，中英對照那些最好。家長頁「雙語詞卡」可以列印出來貼在家裡，吃飯、着衫那陣看望就是溫習。", "書不用買很多，去圖書館借就可以：選圖多字少、每頁一兩句的圖畫書，中英對照的最好。家長頁「雙語詞卡」可以列印出來貼在家裡，吃飯、穿衣服時看一看就是溫習。"], ["工作紙產生器在家長頁，對在兩種時候用：小朋友整天錯那幾隻字（選「常錯字」），或者去旅行、返香港之前想他溫習（選一個級別）。印 8 隻字一頁，寫完一頁就夠，不用一次印好多。", "工作紙產生器在家長頁，適合在兩種時候用：小朋友經常錯的那幾個字（選「常錯字」），或者去旅行、回香港之前想他溫習（選一個級別）。印 8 個字一頁，寫完一頁就夠，不用一次印很多。"], ["每星期看一次家長頁「本週摘要」就得：看看今個星期玩了多少日、常錯邊幾隻字。「今晚聊什麼」那句英文問題，吃飯那陣問他，答得出就是識了。常錯字會自動入溫習，不用你逐隻記。", "每星期看一次家長頁「本週摘要」就可以：看看這個星期玩了多少天、常錯哪幾個字。「今晚聊什麼」那句英文問題，吃飯時問他，答得出來就是會了。常錯字會自動納入溫習，不用你逐個記。"], ["英文不是敵人，是橋。不認識的字，先用英文說解意思，再讀中文，小朋友會記得快一點。家長頁可以開「中英對照」，不識中文的家長都可以陪住玩。", "英文不是敵人，是橋。不認識的字，先用英文解釋意思，再讀中文，小朋友會記得快一點。家長頁可以開「中英對照」，不懂中文的家長也可以陪著玩。"], ["讚進步，不要淨是讚對。玩多了一日、錯少了一次、肯自己開 App，全部都值得讚。貼紙簿裡面儲齊一個級別，可以一起看看，告訴他知他行了幾遠。", "稱讚進步，不要只稱讚答對。多玩了一天、少錯了一次、肯自己開應用程式，全部都值得稱讚。貼紙簿裡儲齊一個級別，可以一起看看，告訴他他走了多遠。"], ["日：找找太陽在邊；火：要離遠些；木：枱、櫈、積木；其餘月、山、水、人、口、目、手、大、田均為粵語源文經自動轉換", "日：在窗邊或者出門，找找太陽在哪裡，說「日」和「日出」。月：夜晚一起看看月亮，看看今天是圓還是彎，說「月」。山：用兩隻手拼一座山，再拼三座，一起叫「山」。水：洗手時摸摸水，說「水」；試試找三種有水的東西。火：指著煮食的火（要離遠一點），提醒「火很熱，不要摸」，叫「火」。木：找找家裡有沒有木做的東西（桌子、椅子、積木），摸一摸，叫「木」。人：玩「找人」：在相簿或街上找人，指著說「人」。口：張大嘴巴說「啊」，指指自己的「口」，再玩「餵口」假裝吃東西。目：玩「眨眼」遊戲，指著眼睛說「目」，用手遮住再打開。手：一起拍手、揮手、數手指，同時叫「手」。大：張大雙手雙腳扮「大」字，再找家裡最大的東西。田：用積木或者餅乾拼一個田字格，叫「田」。"], ["備份包括小朋友的進度和設定，淨是存在你部機，不會上傳。備份亦包括家長錄音。App 不會上傳備份檔，個檔存在你選的地方；但個檔裡面有你把聲和小朋友的進度，給哪個，哪個就聽到錄音、看到進度，請好好保管。", "備份包括小朋友的進度和設定，只存在你的裝置，不會上傳。備份也包括家長錄音。應用程式不會上傳備份檔，檔案存在你選的地方；但檔案裡有你的聲音和小朋友的進度，給了誰，誰就聽到錄音、看到進度，請好好保管。"], ["修復手機「安裝」失敗：刪走了一條指向不存在檔案（manifest.json）的連結，現在淨是用 manifest.webmanifest，Chrome 認到個 App 可以安裝。進階二至五（504 字）詳情頁加「點記這個字」：拆開邊幾部分幫小朋友記住個字，加一句話說點用，按「🔊 聽」可以讀出來。可打剔清單。玩了幾日。", "修復手機「安裝」失敗：刪除了指向不存在檔案（manifest.json）的連結，現在只用 manifest.webmanifest，Chrome 認得這個應用程式可以安裝。進階二至五（504 字）詳情頁加「怎樣記這個字」：拆開哪幾部分幫助小朋友記住那個字，加一句話說怎樣用，按「🔊 聽」可以讀出來。可勾選清單。玩了幾天。"], ["告訴大人知", "告訴大人"], ["話他知", "告訴他"], ["行緊路", "在走路"], ["左哪一", "左邊一"], ["右哪一", "右邊一"], ["左哪一點", "左邊一點"], ["右哪一點", "右邊一點"], ["那陣", "時"], ["哪度", "哪裡"], ["點算", "怎麼辦"], ["停低", "停下來"], ["歌仔", "歌"], ["隻字", "個字"], ["幾日", "幾天"], ["今個星期", "這個星期"], ["自己個名", "自己的名字"], ["老師個名", "老師的名字"], ["淨是", "只是"], ["淨係", "只是"], ["就得", "就可以"], ["返香港", "回香港"], ["返來", "回來"], ["着衫", "穿衣服"], ["著衫", "穿衣服"], ["鐘意", "喜歡"], ["最驚", "最害怕"], ["有少少驚", "有一點害怕"], ["點記", "怎樣記"], ["可打剔", "可勾選"], ["個 App", "這個應用程式"], ["部機", "部裝置"]];_ex.forEach(function(p){t=t.split(p[0]).join(p[1])});return t}
+ var _ex=[["在公園、行山見到野外動物，不要跑，停低，告訴大人知。", "在公園、爬山時見到野外動物，不要跑，停下來，告訴大人。"], ["1. 見到野外動物，不要跑，停低。2. 慢慢走去大人身邊，告訴大人知。4. 春天見到鵝，行開些。", "1. 見到野外動物，不要跑，停下來。2. 慢慢走到大人身邊，告訴大人。4. 春天見到鵝，走開一點。"], ["按個字，看他本來是什麼～", "按一個字，看看它本來是什麼～"], ["同一個部首的字，好多時意思都有關係。按一個部首，看看他的家族字。", "同一個部首的字，很多時候意思都有關係。按一個部首，看看它的家族字。"], ["張開口，吃飯喝水唱歌仔。", "張開嘴巴，吃飯、喝水、唱歌。"], ["理解問題可能用到進階字（例如「哪個」），家長讀題目那陣可以順便教埋。", "理解問題可能用到進階字（例如「哪個」），家長讀題目時可以順便教。"], ["兩個字組成一個詞，考考你識不會搭配。量詞即是數東西那陣用的字，例如一「隻」狗、一「張」紙。", "兩個字組成一個詞，考考你會不會搭配。量詞就是數東西時用的字，例如一「隻」狗、一「張」紙。"], ["2–12 · 背熟他，計數快好多", "2–12 · 背熟它，計算快很多"], ["兩筆分開，好像人行緊路。", "兩筆分開，好像人在走路。"], ["先寫外框（左哪一豎、上面加右哪一折），再寫中間一橫，最後寫底下一橫封口。", "先寫外框（左邊一豎、上面加右邊一折），再寫中間一橫，最後寫底下一橫封口。"], ["先寫中間一筆（豎鉤），再寫左哪一點，最後寫右哪一點。", "先寫中間一筆（豎鉤），再寫左邊一點，最後寫右邊一點。"], ["未收藏任何字。見到喜歡的字，入字卡按「☆ 收藏」就可以收藏在這裡。", "還沒有收藏任何字。看到喜歡的字，進入字卡按「☆ 收藏」，就可以收藏在這裡。"], ["成語是四隻字組成的小故事。按一個級別，看那級的成語；學齊課程裡面的字那句會出 ✅。", "成語是由四個字組成的小故事。按一個級別，看那個級別的成語；學完課程裡的字，那一句會顯示 ✅。"], ["邊唸邊做動作，一起玩！", "一邊唸，一邊做動作，一起玩！"], ["資料由今天開始累積，多玩幾日就會見到每週變化。", "資料由今天開始累積，多玩幾天就會看到每週變化。"], ["去學校遊樂場玩，行行上學條路。不要偷偷走，要說清楚：「媽媽去買東西，30 分鐘後返。」早上固定時間起身。認得自己個名的英文字母（認得就得，不用會寫）。模擬排隊、舉手、坐定。說定放學哪個接、在哪度等。", "去學校遊樂場玩，走一走上學的路。不要偷偷走，要說清楚：「媽媽去買東西，30 分鐘後回來。」早上固定時間起床。認得自己名字的英文字母（認得就可以，不用會寫）。模擬排隊、舉手、坐好。說好放學由誰接、在哪裡等。"], ["第一次上學：又興奮又擔心（驚迷路、驚交不到朋友）。說出孩子的緊張，再話他知學校是好玩的地方。", "第一次上學：又興奮又擔心（害怕迷路、害怕交不到朋友）。說出孩子的緊張，再告訴他學校是好玩的地方。"], ["第一日上學：媽媽走了之後掛住他，之後慢慢投入玩，放學媽媽返來接。押韻，對小些的小朋友。", "第一天上學：媽媽走了之後想念她，之後慢慢投入玩耍，放學媽媽回來接。押韻，適合年紀小一點的小朋友。"], ["開學前一晚：收拾書包、影相、道別，成個流程說一次，減低未知的恐懼。三隻貓頭鷹寶寶等媽媽，媽媽一定會返來。最簡單直接的一句：大人會返來。", "開學前一晚：收拾書包、拍照、道別，把整個流程說一次，減低未知的恐懼。三隻貓頭鷹寶寶等媽媽，媽媽一定會回來。最簡單直接的一句：大人會回來。"], ["入學前不要求識認字計數，學校會教。入學前不要求會讀會寫，但會自己個名、喜歡聽故事和玩數數，會幫到手。", "入學前不要求會認字和計算，學校會教。入學前不要求會讀會寫，但會說自己的名字、喜歡聽故事和玩數數，會有幫助。"], ["我知道你有少少驚。多數孩子開學後幾星期內逐漸適應；如果超過兩三星期仍然好焦慮，問問老師或者家庭醫生。", "我知道你有一點害怕。多數孩子開學後幾星期內逐漸適應；如果超過兩三星期仍然很焦慮，問問老師或者家庭醫生。"], ["小孩最驚被拋棄。愛不應該有條件，嚇他只會令他更驚、更黐住你。", "小孩最害怕被拋棄。愛不應該有條件，嚇他只會令他更害怕、更黏著你。"], ["比較令孩子覺得「我不夠好」，亦會破壞兄弟姐妹關係。先接受情緒，再處理事情。孩子被理解了，先至學到自己平靜。恐嚇和說大話會令孩子不再信你，日後更難溝通。孩子的好奇心亦好易被一句「煩」打斷。", "比較會令孩子覺得「我不夠好」，也會破壞兄弟姐妹關係。先接受情緒，再處理事情。孩子被理解了，才學得到自己平靜。恐嚇和說謊會令孩子不再相信你，日後更難溝通。孩子的好奇心也很容易被一句「煩」打斷。"], ["🤝 說了錯東西點算？修補好重要：「我頭先說得不要，對不住。我生氣的是件事，不是你。我愛你。」孩子見到大人肯認錯，亦會學識認錯和道歉。", "🤝 說錯話怎麼辦？修補很重要：「我剛才說得不對，對不起。我生氣的是那件事，不是你。我愛你。」孩子看到大人肯認錯，也會學會認錯和道歉。"], ["每日一些，不用多。中文是日日用先記得住。每日 10 分鐘就夠。定一個固定時間，例如吃完飯之後，玩一兩個字卡遊戲，或者聽一次故事。短而密，比星期六一次玩一個鐘有用。", "每天一點，不用多。中文要天天用才記得住。每天 10 分鐘就夠。定一個固定時間，例如吃完飯之後，玩一兩個字卡遊戲，或者聽一次故事。短而密，比星期六一次玩一小時有用。"], ["小朋友不肯說中文，不要迫他，不要鬧。試試用英文問，給他用中文答一個詞就得；或者等他用英文說完，你用中文說多次，他聽住就是學緊。肯說一個詞，都值得讚。", "小朋友不肯說中文，不要逼他，不要罵。試試用英文問，讓他用中文答一個詞就可以；或者等他用英文說完，你用中文再說一次，他聽著就是在學。肯說一個詞，都值得稱讚。"], ["剛剛來加拿大、中文不多的小朋友，由牙牙班 N 開始，不用理他幾歲。N 得 12 隻字，好快玩完，贏到信心先，再一級一級上。不要由 K3 開始，太難會令他不想玩。", "剛來加拿大、中文不多的小朋友，由牙牙班 N 開始，不用理他幾歲。N 只有 12 個字，很快玩完，先贏得信心，再一級一級上。不要由 K3 開始，太難會令他不想玩。"], ["書不用買得多，圖書館借就得：選圖多字少、每頁一兩句的圖畫書，中英對照那些最好。家長頁「雙語詞卡」可以列印出來貼在家裡，吃飯、着衫那陣看望就是溫習。", "書不用買很多，去圖書館借就可以：選圖多字少、每頁一兩句的圖畫書，中英對照的最好。家長頁「雙語詞卡」可以列印出來貼在家裡，吃飯、穿衣服時看一看就是溫習。"], ["工作紙產生器在家長頁，對在兩種時候用：小朋友整天錯那幾隻字（選「常錯字」），或者去旅行、返香港之前想他溫習（選一個級別）。印 8 隻字一頁，寫完一頁就夠，不用一次印好多。", "工作紙產生器在家長頁，適合在兩種時候用：小朋友經常錯的那幾個字（選「常錯字」），或者去旅行、回香港之前想他溫習（選一個級別）。印 8 個字一頁，寫完一頁就夠，不用一次印很多。"], ["每星期看一次家長頁「本週摘要」就得：看看今個星期玩了多少日、常錯邊幾隻字。「今晚聊什麼」那句英文問題，吃飯那陣問他，答得出就是識了。常錯字會自動入溫習，不用你逐隻記。", "每星期看一次家長頁「本週摘要」就可以：看看這個星期玩了多少天、常錯哪幾個字。「今晚聊什麼」那句英文問題，吃飯時問他，答得出來就是會了。常錯字會自動納入溫習，不用你逐個記。"], ["英文不是敵人，是橋。不認識的字，先用英文說解意思，再讀中文，小朋友會記得快一點。家長頁可以開「中英對照」，不識中文的家長都可以陪住玩。", "英文不是敵人，是橋。不認識的字，先用英文解釋意思，再讀中文，小朋友會記得快一點。家長頁可以開「中英對照」，不懂中文的家長也可以陪著玩。"], ["讚進步，不要淨是讚對。玩多了一日、錯少了一次、肯自己開 App，全部都值得讚。貼紙簿裡面儲齊一個級別，可以一起看看，告訴他知他行了幾遠。", "稱讚進步，不要只稱讚答對。多玩了一天、少錯了一次、肯自己開應用程式，全部都值得稱讚。貼紙簿裡儲齊一個級別，可以一起看看，告訴他他走了多遠。"], ["日：找找太陽在邊；火：要離遠些；木：枱、櫈、積木；其餘月、山、水、人、口、目、手、大、田均為粵語源文經自動轉換", "日：在窗邊或者出門，找找太陽在哪裡，說「日」和「日出」。月：夜晚一起看看月亮，看看今天是圓還是彎，說「月」。山：用兩隻手拼一座山，再拼三座，一起叫「山」。水：洗手時摸摸水，說「水」；試試找三種有水的東西。火：指著煮食的火（要離遠一點），提醒「火很熱，不要摸」，叫「火」。木：找找家裡有沒有木做的東西（桌子、椅子、積木），摸一摸，叫「木」。人：玩「找人」：在相簿或街上找人，指著說「人」。口：張大嘴巴說「啊」，指指自己的「口」，再玩「餵口」假裝吃東西。目：玩「眨眼」遊戲，指著眼睛說「目」，用手遮住再打開。手：一起拍手、揮手、數手指，同時叫「手」。大：張大雙手雙腳扮「大」字，再找家裡最大的東西。田：用積木或者餅乾拼一個田字格，叫「田」。"], ["備份包括小朋友的進度和設定，淨是存在你部機，不會上傳。備份亦包括家長錄音。App 不會上傳備份檔，個檔存在你選的地方；但個檔裡面有你把聲和小朋友的進度，給哪個，哪個就聽到錄音、看到進度，請好好保管。", "備份包括小朋友的進度和設定，只存在你的裝置，不會上傳。備份也包括家長錄音。應用程式不會上傳備份檔，檔案存在你選的地方；但檔案裡有你的聲音和小朋友的進度，給了誰，誰就聽到錄音、看到進度，請好好保管。"], ["修復手機「安裝」失敗：刪走了一條指向不存在檔案（manifest.json）的連結，現在淨是用 manifest.webmanifest，Chrome 認到個 App 可以安裝。進階二至五（504 字）詳情頁加「點記這個字」：拆開邊幾部分幫小朋友記住個字，加一句話說點用，按「🔊 聽」可以讀出來。可打剔清單。玩了幾日。", "修復手機「安裝」失敗：刪除了指向不存在檔案（manifest.json）的連結，現在只用 manifest.webmanifest，Chrome 認得這個應用程式可以安裝。進階二至五（504 字）詳情頁加「怎樣記這個字」：拆開哪幾部分幫助小朋友記住那個字，加一句話說怎樣用，按「🔊 聽」可以讀出來。可勾選清單。玩了幾天。"], ["告訴大人知", "告訴大人"], ["話他知", "告訴他"], ["行緊路", "在走路"], ["左哪一", "左邊一"], ["右哪一", "右邊一"], ["左哪一點", "左邊一點"], ["右哪一點", "右邊一點"], ["那陣", "時"], ["哪度", "哪裡"], ["點算", "怎麼辦"], ["停低", "停下來"], ["歌仔", "歌"], ["按個字", "按一個字"], ["隻字", "個字"], ["幾日", "幾天"], ["今個星期", "這個星期"], ["自己個名", "自己的名字"], ["老師個名", "老師的名字"], ["淨是", "只是"], ["淨係", "只是"], ["就得", "就可以"], ["返香港", "回香港"], ["返來", "回來"], ["着衫", "穿衣服"], ["著衫", "穿衣服"], ["鐘意", "喜歡"], ["最驚", "最害怕"], ["有少少驚", "有一點害怕"], ["點記", "怎樣記"], ["可打剔", "可勾選"], ["個 App", "這個應用程式"], ["部機", "部裝置"]];_ex.forEach(function(p){t=t.split(p[0]).join(p[1])});return t}
 window.c2m=c2m;
 
 /* 語音：國語模式一律轉詞再用台灣語音 */
@@ -2589,8 +2596,8 @@ function importBackup(){
         V2.profiles=_back;if(obj.settings.hzphon)phonMode=obj.settings.hzphon;
         var cur=curProfile();V2.current=V2.profiles.current||cur.id;V2.log=(cur&&cur.log)||{};
         _bkBusy293=false;
-        alert(bkT293('匯入完成'+((hasRecKey||hasIKey)?'（'+(valid.length+validI.length)+' 段錄音'+((skipped+skippedI)?'，跳過 '+(skipped+skippedI)+' 段':'')+'）':'')+'。',
-                     'Import complete'+((hasRecKey||hasIKey)?' ('+(valid.length+validI.length)+' recordings'+((skipped+skippedI)?', '+(skipped+skippedI)+' skipped':'')+')':'')+'.'));
+        alert(bkT293('匯入完成'+((valid.length+validI.length)>0?('，已匯入 '+(valid.length+validI.length)+' 段家長錄音'+((skipped+skippedI)?'，跳過 '+(skipped+skippedI)+' 段':'')):(hasRecKey||hasIKey)?('。此備份沒有可匯入的家長錄音'+((skipped+skippedI)?'（跳過 '+(skipped+skippedI)+' 段）':'')+'；現有錄音已保留'):'。此備份不包含家長錄音；現有錄音已保留')+'。',
+                     'Import complete'+((valid.length+validI.length)>0?(', including '+(valid.length+validI.length)+' parent recording(s)'+((skipped+skippedI)?', '+(skipped+skippedI)+' skipped':'')):(hasRecKey||hasIKey)?('. This backup had no parent recordings that could be imported'+((skipped+skippedI)?' ('+(skipped+skippedI)+' skipped)':'')+'; existing recordings were kept'):'. This backup does not include parent recordings; existing recordings were kept')+'.'));
         location.reload();
       }).catch(function(e){
         _bkBusy293=false;
@@ -16157,7 +16164,7 @@ try{
 /* ---------- 8. 版本、更新內容、意見回報 ---------- */
 (function(){
   var FB_MAIL='zizistoryca@gmail.com';  /* 上架前填入你嘅電郵，例如 'hello@example.com'；留空就唔顯示回報按鈕 */
-  var VER='v2.34.3';
+  var VER='v203';  /* 與 sw.js 權威常數 V='zzyg-v203' 一致；出新版時兩處一齊改 */
   var LOG=[
     ['修復手機「安裝」失敗：刪走咗一條指向唔存在檔案（manifest.json）嘅連結，而家淨係用 manifest.webmanifest，Chrome 認到個 App 可以安裝。','Fixed the phone “Install” failure: removed a link to a missing file (manifest.json); the app now uses only manifest.webmanifest, so Chrome recognises it as installable.'],
     ['進階二至五（504 字）詳情頁加「點記呢個字」：拆開邊幾部分幫小朋友記住個字，加一句話講點用，撳「🔊 聽」可以讀出嚟。','Advanced 2–5 (504 characters) now show “How to remember this character” on each character page: the character broken into its parts to help children remember it, plus one line on how to use the word. Tap “🔊 Listen” to hear it read aloud.'],
@@ -16705,7 +16712,7 @@ window.V227={
 </script>
 <script>
 /* v2.27：新故事（進階三至五）英文翻譯；已有嘅字串唔覆蓋 */
-try{var _m={"我的新朋友": "My New Friend", "🧒 我的新朋友": "🧒 My New Friend", "冬天的早上": "A Winter Morning", "❄️ 冬天的早上": "❄️ A Winter Morning", "水果市場": "The Fruit Market", "🍌 水果市場": "🍌 The Fruit Market", "皇帝的新帽子": "The Emperor's New Hat", "👑 皇帝的新帽子": "👑 The Emperor's New Hat", "小鳥的家": "The Little Birds' Home", "🐦 小鳥的家": "🐦 The Little Birds' Home", "我會幫忙": "I Can Help", "🧹 我會幫忙": "🧹 I Can Help", "週末野餐": "Weekend Picnic", "🧺 週末野餐": "🧺 Weekend Picnic", "上學去": "Off to School", "🏫 上學去": "🏫 Off to School", "森林裡的動物": "Animals in the Forest", "🦌 森林裡的動物": "🦌 Animals in the Forest", "新同學從哪裡搬來？": "Where did the new classmate move from?", "雪花接在手上以後，怎麼了？": "What happened after the snowflake landed on my hand?", "什麼水果很甜？": "Which fruit is sweet?", "皇帝選了什麼顏色的帽子？": "What colour hat did the emperor pick?", "烏雲來了，小鳥躲在哪裡？": "When the dark clouds came, where did the little birds hide?", "誰幫忙拿玩具？": "Who helped carry the toys?", "我們在哪裡野餐？": "Where did we have the picnic?", "老師在哪裡寫字？": "Where does the teacher write?", "誰躲在樹後面？": "Who hid behind the tree?"},_o={"很遠的鄉下": "a faraway village", "學校": "school", "海邊": "the seaside", "一下子不見了": "it disappeared in a moment", "變成石頭": "it turned into a stone", "飛走了": "it flew away", "桃子": "peaches", "檸檬": "lemons", "辣椒": "chillies", "紅色": "red", "藍色": "blue", "白色": "white", "巢裡": "in the nest", "河裡": "in the river", "車上": "in the car", "弟弟": "little brother", "爸爸": "Dad", "媽媽": "Mom", "爺爺": "Grandpa", "奶奶": "Grandma", "外公": "Grandpa (maternal)", "外婆": "Grandma (maternal)", "伯伯": "Uncle", "叔叔": "Uncle", "舅舅": "Uncle", "姑姑": "Aunt", "姨姨": "Aunt", "哥哥": "Older brother", "姐姐": "Older sister", "妹妹": "Little sister", "我": "Me", "草地上": "on the grass", "教室裡": "in the classroom", "海裡": "in the sea", "黑板上": "on the blackboard", "地上": "on the floor", "紙上": "on paper", "狐狸": "the fox", "老虎": "the tiger", "小鹿": "the fawn"};for(var k in _m){if(!PEN[k])PEN[k]=_m[k];}for(var k2 in _o){if(!PEN[k2])PEN[k2]=_o[k2];}var _z=window.EN222;if(_z){for(var k3 in _m){if(!_z[k3])_z[k3]=_m[k3];}for(var k4 in _o){if(!_z[k4])_z[k4]=_o[k4];}}}catch(e){}
+try{var _m={"我的新朋友": "My New Friend", "🧒 我的新朋友": "🧒 My New Friend", "冬天的早上": "A Winter Morning", "❄️ 冬天的早上": "❄️ A Winter Morning", "水果市場": "The Fruit Market", "🍌 水果市場": "🍌 The Fruit Market", "皇帝的新帽子": "The Emperor's New Hat", "👑 皇帝的新帽子": "👑 The Emperor's New Hat", "小鳥的家": "The Little Birds' Home", "🐦 小鳥的家": "🐦 The Little Birds' Home", "我會幫忙": "I Can Help", "🧹 我會幫忙": "🧹 I Can Help", "週末野餐": "Weekend Picnic", "🧺 週末野餐": "🧺 Weekend Picnic", "上學去": "Off to School", "🏫 上學去": "🏫 Off to School", "森林裡的動物": "Animals in the Forest", "🦌 森林裡的動物": "🦌 Animals in the Forest", "新同學從哪裡搬來？": "Where did the new classmate move from?", "雪花接在手上以後，怎麼了？": "What happened after the snowflake landed on my hand?", "什麼水果很甜？": "Which fruit is sweet?", "皇帝選了什麼顏色的帽子？": "What colour hat did the emperor pick?", "烏雲來了，小鳥躲在哪裡？": "When the dark clouds came, where did the little birds hide?", "誰幫忙拿玩具？": "Who helped carry the toys?", "我們在哪裡野餐？": "Where did we have the picnic?", "老師在哪裡寫字？": "Where does the teacher write?", "誰躲在樹後面？": "Who hid behind the tree?"},_o={"很遠的鄉下": "a faraway village", "學校": "school", "海邊": "the seaside", "一下子不見了": "it disappeared in a moment", "變成石頭": "it turned into a stone", "飛走了": "it flew away", "桃子": "peaches", "檸檬": "lemons", "辣椒": "chillies", "紅色": "red", "藍色": "blue", "白色": "white", "巢裡": "in the nest", "河裡": "in the river", "車上": "in the car", "弟弟": "little brother", "爸爸": "Dad", "媽媽": "Mom", "爺爺": "Grandpa", "奶奶": "Grandma", "外公": "Grandpa (maternal)", "外婆": "Grandma (maternal)", "伯伯": "Uncle", "叔叔": "Uncle", "舅舅": "Uncle", "姑姑": "Aunt", "姨姨": "Aunt", "哥哥": "Older brother", "姐姐": "Older sister", "妹妹": "Little sister", "草地上": "on the grass", "教室裡": "in the classroom", "海裡": "in the sea", "黑板上": "on the blackboard", "地上": "on the floor", "紙上": "on paper", "狐狸": "the fox", "老虎": "the tiger", "小鹿": "the fawn"};for(var k in _m){if(!PEN[k])PEN[k]=_m[k];}for(var k2 in _o){if(!PEN[k2])PEN[k2]=_o[k2];}var _z=window.EN222;if(_z){for(var k3 in _m){if(!_z[k3])_z[k3]=_m[k3];}for(var k4 in _o){if(!_z[k4])_z[k4]=_o[k4];}}}catch(e){}
 </script>
 <script>
 /* v2.28 — 進階二至五例句英文對照（英文／中英對照模式顯示於例句下面）。 */
@@ -20702,7 +20709,7 @@ function search271(q){
 }
 /* ---------- 狀態 ---------- */
 var ST271={char:null,mode:'search',lv:'N',q:'',listId:null,warn:'',selMsg:''};
-var MR271={mr:null,stream:null,chunks:[],t0:0,timer:null,tick:null,blob:null,mime:'',dur:0,state:'idle'};
+var MR271={mr:null,stream:null,chunks:[],t0:0,timer:null,tick:null,blob:null,mime:'',dur:0,state:'idle',char:null,idiom371:null,bgStop:null};
 function micOK271(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);}
 function fmtKB271(n){if(!n&&n!==0)return '0 KB';return n>=1024?Math.round(n/102.4)/10+' KB':n+' B';}
 function fmtSec271(d){return (Math.round((+d||0)*10)/10)+' '+Tt('秒','s');}
@@ -20858,8 +20865,9 @@ function open271(){
 function close271(){
  ZZREC.cancel();
  try{
-  if(MR271.state==='recording'){MR271.state='idle';clearRecTimers271();if(MR271.mr){try{MR271.mr.stop();}catch(e){}}stopTracks271();}
+  if(MR271.state==='recording'){MR271.state='idle';clearRecTimers271();if(MR271.mr){try{MR271.mr.stop();}catch(e){}}stopTracks271();MR271.chunks=[];}
   else if(MR271.state==='preview'){MR271.state='idle';MR271.blob=null;}
+  MR271.char=null;MR271.idiom371=null;MR271.bgStop=null;
  }catch(e){}
  try{stopAud271();}catch(e){}
  var pg=$$('v271page');if(pg)pg.classList.remove('on');
@@ -20898,7 +20906,7 @@ function recStart271(){
   mr.ondataavailable=function(ev){if(ev.data&&ev.data.size)MR271.chunks.push(ev.data);};
   mr.onstop=onRecStop271;
   try{mr.start();}catch(e){stopTracks271();ST271.warn='nostart';rerenderWarn271();return;}
-  MR271.t0=Date.now();MR271.state='recording';MR271.blob=null;
+  MR271.t0=Date.now();MR271.state='recording';MR271.blob=null;MR271.char=_char;MR271.idiom371=null;MR271.bgStop=null;
   rerenderSel271();
   MR271.timer=setTimeout(function(){recStop271();},8000);
   MR271.tick=setInterval(function(){var el=$$('v271rectime');if(el)el.textContent=((Date.now()-MR271.t0)/1000).toFixed(1);},200);
@@ -20932,7 +20940,7 @@ function prevPlay271(){
  try{var p=_aud.play();if(p&&p.catch)p.catch(function(){});}catch(e){}
 }
 function recSave271(){
- var c=ST271.char;if(!c||!MR271.blob)return;
+ var c=MR271.char||ST271.char;if(!c||!MR271.blob)return; /* #19-b：存返開始錄嗰隻字，唔跟之後揀嘅字 */
  var blob=MR271.blob,mime=MR271.mime||blob.type||'',dur=MR271.dur;
  dbGet271(c).then(function(old){
   return dbPut271(c,{blob:blob,mime:mime,dur:dur,updatedAt:Date.now()}).then(function(){
@@ -20940,7 +20948,7 @@ function recSave271(){
    if(!idxSave271(o))return restoreRec271(c,old).then(function(){ST271.selMsg=recFail271();rerenderSel271();},
     function(){ST271.selMsg=recRestoreFail271();rerenderSel271();});
    persist271();
-   MR271.state='idle';MR271.blob=null;
+   MR271.state='idle';MR271.blob=null;MR271.char=null;
    ST271.selMsg='✅ '+Tt('保存好喇！小朋友㩒呢隻字嘅朗讀就會聽到你把聲。','Saved! Your child will hear your voice for this character.');
    rerenderSel271();rerenderList271();
   });
@@ -20949,7 +20957,23 @@ function recSave271(){
   rerenderSel271();
  });
 }
-function recDiscard271(){ZZREC.cancel();MR271.state='idle';MR271.blob=null;ST271.selMsg='';rerenderSel271();}
+function recDiscard271(){ZZREC.cancel();MR271.state='idle';MR271.blob=null;MR271.chunks=[];MR271.char=null;MR271.idiom371=null;ST271.selMsg='';rerenderSel271();}
+/* #19-a：錄音進行中轉背景／pagehide——即停咪、丟棄未確認嗰段（唔自動保存覆蓋舊錄音）、狀態復位。
+   先 set idle 先 mr.stop()，onRecStop271／rec371 onRecStop 見唔係 recording 就唔會復活做 preview。
+   preview 已停咪，保留俾家長返嚟保存，唔喺度殺。成語錄音共用 MR271：呢度照丟棄，
+   bgStop 留記號俾 rec371 補返成語頁訊息同重畫（佢嘅 handler 喺呢個之後行）。 */
+function stopRecBg271(){
+ ZZREC.cancel();
+ if(MR271.state!=='recording')return;
+ var wasChar=!!MR271.char;
+ MR271.bgStop=MR271.idiom371?'idiom':'char';
+ MR271.state='idle';clearRecTimers271();
+ if(MR271.mr){try{MR271.mr.stop();}catch(e){}}
+ stopTracks271();MR271.blob=null;MR271.chunks=[];MR271.char=null;MR271.idiom371=null;
+ if(wasChar){ST271.selMsg='⚠️ '+Tt('去咗背景，錄緊嗰段已停止同丟棄，返嚟再錄過啦。','Recording stopped and discarded when the app went to the background. Please record again.');rerenderSel271();}
+}
+try{document.addEventListener('visibilitychange',function(){if(document.hidden)stopRecBg271();});
+window.addEventListener('pagehide',stopRecBg271);}catch(e){}
 /* ---------- 匯入音檔 ---------- */
 function impClick271(){
  if(!ST271.char){ST271.selMsg=T('先揀一隻字。','Pick a character first.');rerenderSel271();return;}
@@ -21156,7 +21180,9 @@ function applyRecs293(valid){
 /* ---------- 對外 ---------- */
 window.V271={
  open:open271,close:close271,
- sel:function(c){ZZREC.cancel();ST271.char=c;ST271.selMsg='';if(MR271.state!=='recording'){MR271.state='idle';MR271.blob=null;}rerenderSel271();var p=$$('v271pick');if(p)p.innerHTML=pickHtml271();},
+ sel:function(c){ /* #19-b：錄緊音唔准切字，唔係段聲會存入新揀嗰隻字卡 */
+  if(MR271.state==='recording'&&c!==ST271.char){ST271.selMsg='⚠️ '+Tt('錄緊音，請先㩒「停止」，先可以揀另一隻字。','Recording in progress — tap Stop before choosing another character.');rerenderSel271();return;}
+  ZZREC.cancel();ST271.char=c;ST271.selMsg='';if(MR271.state!=='recording'){MR271.state='idle';MR271.blob=null;MR271.char=null;MR271.idiom371=null;}rerenderSel271();var p=$$('v271pick');if(p)p.innerHTML=pickHtml271();},
  setMode:function(m){ZZREC.cancel();ST271.mode=m;rerender271();},
  setQ:function(v){ST271.q=v;var el=$$('v271hits');if(el)el.innerHTML=hitsHtml271();},
  setLv:function(l){ST271.lv=l;var p=$$('v271pick');if(p)p.innerHTML=pickHtml271();},
