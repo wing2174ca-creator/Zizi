@@ -23,7 +23,8 @@
    本檔版本與雜湊，否則安裝會因雜湊不符而安全地停留在舊版。 */
 var V='zzyg-v210',IMG='zzyg-img';
 var CORE={
-"./index.html": "3c6745fbb79bcecba147f261a2c175819f60e71f2de87e83434c7a378b1c7e4d",
+"./index.html": "3b505ba88a4b828bf37ef92f6623b18ae170f46a5d2f7a9854a4ca6b0fc1782b",
+ "./adv225.js": "e48f9a641d0f85ad00e6601adec9868f0890c29448f1648618bd65005b5b99e3",
 "./manifest.webmanifest": "5801df51d195ec465cf9fa2c5c9771f1cc135ffbfeff9abad20ed6ee4eaaad12",
 "./hair392.js": "e264217024f30389e9a41ec38a04c5812b73d728163f2812ffd95dae32463d3d",
 "./avatar297.js": "7eca402918c0b5f383b70d264a2b5791743df256449715eb04e579f870b05018",
