@@ -1,3 +1,4 @@
+/* 《字字有故事》v209（列印改行方案 D3：獨立文件→PDF→列印。建置 19／20 真機證實主 WebView 經 viewPrintFormatter 列印 26 頁圖卡時預覽圖片載入不出、退出後點擊全死，工作紙等其他列印入口同樣出事（Wing 2026-12-25 影片更正：全部列印都有問題）——全部入口同經 window.print 與主 WebView 格式化器，此路定案放棄。改法：分流時若外殼提供 ZiziNative.printDoc（建置 21 起），把 #v2print 連同全頁樣式組成獨立 HTML，經橋接分段交外殼；外殼在隱藏 WKWebView 載入、以 createPDF（print 媒體、A4）產生 PDF，再以 PDF 資料開列印對話框；主 WebView 不進入列印模式、不需重載。完成／失敗以事件回報清理，150 秒看門狗防懸空；舊外殼自動退回 v208 路徑。網頁探針 13/13、純文字門檻通過。外殼同批：WebView.swift 加 printDoc 分段接收＋隱藏 WebView PDF 工作，ios-bridge.js 加 printDoc 分段發送與 printDocDone／Error 回呼。）
 /* 《字字有故事》v208（列印退出後按鈕全失效二度修復——建置 19 真機證實 v206 仍失敗，經 Claude 二次審查定案：H1 viewPrintFormatter 令 WebContent 命中測試樹停在列印版面模式，DOM 還原修不好、只有重新載入能重建；H2 .shared 列印控制器的 completionHandler 在取消時可能不觸發。外殼同批改版：每次新建控制器實例＋delegate 關閉回呼與 completionHandler 雙路徑送 printDone（原生側去重、延遲 0.3 秒、控制器延遲釋放）。網頁層只改 index.html 列印還原段：收到 printDone／afterprint 即輕量還原並無條件一次性重新載入（sessionStorage 旗標防循環、新列印武裝時清除；探針首跑抓到瀏覽器路徑 afterprint 會誤觸重載、已加「無原生流程不重載」守衛），visibilitychange 後備只行輕量還原。探針 14/14、純文字門檻通過。若本版仍失敗，後備定案為方案 D3（隱藏 WKWebView＋createPDF＋PDF 資料列印），不再在 viewPrintFormatter 路徑迭代。）
 /* 《字字有故事》v207（點解小百科擴充 30 篇整合：why373 由 46 篇增至 76 篇，連同「生活點解」18 篇合共 94 篇。30 篇經雙人獨立覆核與裁決修訂：文字修訂 15 項（小葵修訂、雪澪抽查 15/15）、圖片重做 16 組 35 張（雪澪重做、小雪覆檢 35/35）及其後 3 項小修（emergency-3、nosebleed-3、trainrails-4）。整合前總檢：150 張圖齊全對照、quiz 正確答案分佈由 13／14／3 重排為 10／10／10（7 篇選項循環移位、正確選項內容不變）、分類對應現行架構（traffic 歸入 town；新增 nature「自然與天氣」分類收 6 篇，分類名稱與說明由主帳戶按現行文風撰寫）。新圖 5 個按需圖包 why373g–k、封面併入 why373t；圖包不入 CORE，核心雜湊只更新 why373.js。純文字門檻通過。）
 /* 《字字有故事》v206（列印對話框退出後頁面失效修復：建置 18 真機回報，iOS 外殼開啟原生列印對話框後退出，頁面按鈕全失效、捲動白畫面。兩位助手獨立檢查＋Claude 審查定案：原生列印橋接 fire-and-forget——外殼 presentPrint 無 completionHandler、橋接無完成訊息、afterprint 在原生路徑不觸發且 V2.printCards 路徑無此監聽，網頁層收不到列印結束訊號，WebContent 可能停在列印版面狀態。網頁層修法（只改 index.html）：分流呼叫 printPage 時武裝旗標；收到外殼回呼的 zizi-print-done 事件／afterprint／返回前景後備任一訊號即還原（移除暫時列印樣式、清 #v2print 內容、預覽模式不清、葉節點重繪提示），還原後自檢 matchMedia('print') 仍為 true 才一次性重新載入自癒（防循環）。外殼同批：presentPrint 加 completionHandler（主執行緒先 setNeedsLayout／layoutIfNeeded 再橋接 printDone）、ios-bridge 加 printDone 轉發。探針 11/11：武裝與原生呼叫、printDone 還原、卡住列印媒體重載一次防循環、預覽模式保留內容、前景後備還原、不雙重還原、瀏覽器路徑原 print 與 afterprint 清理。純文字門檻通過。）
@@ -20,9 +21,9 @@
    5. 離線：導航出已核實齊全的核心主檔；未載過的圖包回 504，應用程式本身有後備。
    維護注意：CORE 雜湊是本版核心的精確清單；日後改任何核心檔，必須同批更新
    本檔版本與雜湊，否則安裝會因雜湊不符而安全地停留在舊版。 */
-var V='zzyg-v208',IMG='zzyg-img';
+var V='zzyg-v209',IMG='zzyg-img';
 var CORE={
-"./index.html": "919b9a7e087deeb3b7915446bd44f19179455e6479b100b8a783b924aadcf9d5",
+"./index.html": "8d038579e7481cc20269221f2e20d6acff05bf02217e1dcc35763578d33c204a",
 "./manifest.webmanifest": "5801df51d195ec465cf9fa2c5c9771f1cc135ffbfeff9abad20ed6ee4eaaad12",
 "./hair392.js": "e264217024f30389e9a41ec38a04c5812b73d728163f2812ffd95dae32463d3d",
 "./avatar297.js": "7eca402918c0b5f383b70d264a2b5791743df256449715eb04e579f870b05018",
