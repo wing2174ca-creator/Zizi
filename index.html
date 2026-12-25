@@ -21327,7 +21327,7 @@ try{
  window.print=function(){
   var n=null;
   try{var z=window.ZiziNative;if(z&&z.isIOSApp&&typeof z.printPage==='function')n=z;}catch(e){}
-  if(n){try{window.__ziziPrintFlow206={t:Date.now(),restored:false,reloaded:false};}catch(e){}try{sessionStorage.removeItem('ziziPrintReload208');}catch(e){}try{n.printPage();}catch(e){}return;}
+  if(n){try{window.__ziziPrintFlow206={t:Date.now(),restored:false,reloaded:false};}catch(e){}try{sessionStorage.removeItem('ziziPrintReload208');}catch(e){}if(typeof n.printDoc==='function'&&window.__ziziPrintDoc209){try{if(window.__ziziPrintDoc209())return;}catch(e){}}try{n.printPage();}catch(e){}return;}
   if(_printOrig203){try{_printOrig203.call(window);}catch(e){}}
  };
 }catch(e){}
@@ -21382,6 +21382,74 @@ try{
  });}catch(e){}
 })();
 /* v206-print-restore-end */
+/* v209-print-doc-begin */
+/* v209：列印改行「獨立文件 → PDF → 列印」（方案 D3）。建置 19／20 真機
+   證實：主畫面 WKWebView 經 viewPrintFormatter 列印 26 頁圖卡時，列印
+   預覽圖片一直載入不出、退出後主畫面點擊全死——主 WebView 本身就是
+   故障源，v206／v208 的訊號修復救不回。改法：window.print 分流時，
+   若外殼提供 ZiziNative.printDoc（建置 21 起），把 #v2print 連同全頁
+   樣式組成獨立 HTML 文件，經橋接分段交外殼；外殼在隱藏 WKWebView
+   載入該文件、以 createPDF（print 媒體）產生 PDF，再以 PDF 資料開啟
+   列印對話框。主 WebView 全程不進入列印模式，不會被污染，亦不需
+   重新載入。完成／失敗經 zizi-printdoc-done／-error 事件回報，本段
+   負責清理 #v2print 與失敗提示；150 秒看門狗防懸空。舊外殼（無
+   printDoc）自動退回 v208 的 printPage 路徑，行為不變。 */
+(function(){
+ function collectCSS(){
+  var out=[];
+  try{
+   var styles=document.querySelectorAll('style');
+   for(var i=0;i<styles.length;i++){out.push(styles[i].textContent||'');}
+  }catch(e){}
+  try{
+   var sheets=document.styleSheets;
+   for(var j=0;j<sheets.length;j++){
+    var sh=sheets[j];
+    if(sh.ownerNode&&sh.ownerNode.tagName==='STYLE')continue;
+    try{var rs=sh.cssRules;if(rs){var t='';for(var k=0;k<rs.length;k++)t+=rs[k].cssText+'\n';out.push(t);}}catch(e){}
+   }
+  }catch(e){}
+  return out.join('\n');
+ }
+ function cleanup(){
+  try{['p308page','f363cpage'].forEach(function(id){var st=document.getElementById(id);if(st&&st.parentNode)st.parentNode.removeChild(st);});}catch(e){}
+  try{
+   if(!(document.body&&document.body.classList.contains('v2showprint'))){
+    var pv=document.getElementById('v2print'); if(pv)pv.innerHTML='';
+   }
+  }catch(e){}
+ }
+ var busy=false,timer=null;
+ function done(){if(!busy)return;busy=false;if(timer){clearTimeout(timer);timer=null;}cleanup();}
+ function fail(){if(!busy)return;busy=false;if(timer){clearTimeout(timer);timer=null;}cleanup();notice();}
+ function notice(){
+  try{
+   if(document.getElementById('v209pb'))return;
+   var d=document.createElement('div'); d.id='v209pb';
+   d.setAttribute('style','position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9970;background:#fff3cd;color:#664d03;border:2px solid #ffca2c;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.45;box-shadow:0 2px 8px rgba(0,0,0,.18)');
+   d.textContent='列印準備失敗，請再試一次。Printing could not be prepared. Please try again.';
+   document.body.appendChild(d);
+   setTimeout(function(){try{d.remove();}catch(e){}},6000);
+  }catch(e){}
+ }
+ window.__ziziPrintDoc209=function(){
+  var pv=null; try{pv=document.getElementById('v2print');}catch(e){}
+  if(!pv||!pv.innerHTML)return false;
+  if(busy)return true;
+  var html='<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=595"><style>'
+   +collectCSS()
+   +'\n#v2print{display:block!important}\nbody{margin:0;padding:0;background:#fff;max-width:none}\n.v2print-grid{grid-template-columns:repeat(2,1fr)}\n.v2card{border:2px solid #999}\n</style></head><body>'
+   +pv.outerHTML
+   +'</body></html>';
+  busy=true;
+  timer=setTimeout(fail,150000);
+  try{window.ZiziNative.printDoc(html);}catch(e){fail();}
+  return true;
+ };
+ try{document.addEventListener('zizi-printdoc-done',function(){done();});}catch(e){}
+ try{document.addEventListener('zizi-printdoc-error',function(){fail();});}catch(e){}
+})();
+/* v209-print-doc-end */
 function speak(u){
  if(!u)return;
  var n=ntts();
