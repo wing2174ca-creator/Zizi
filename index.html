@@ -21436,11 +21436,12 @@ try{
   var pv=null; try{pv=document.getElementById('v2print');}catch(e){}
   if(!pv||!pv.innerHTML)return false;
   if(busy)return true;
-  var html='<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=595"><style>'
+  var lt='<';
+  var html='<!DOCTYPE html>'+lt+'html>'+lt+'head><meta charset="utf-8"><meta name="viewport" content="width=595"><style>'
    +collectCSS()
-   +'\n#v2print{display:block!important}\nbody{margin:0;padding:0;background:#fff;max-width:none}\n.v2print-grid{grid-template-columns:repeat(2,1fr)}\n.v2card{border:2px solid #999}\n</style></head><body>'
+   +'\n#v2print{display:block!important}\nbody{margin:0;padding:0;background:#fff;max-width:none}\n.v2print-grid{grid-template-columns:repeat(2,1fr)}\n.v2card{border:2px solid #999}\n</style>'+lt+'/head>'+lt+'body>'
    +pv.outerHTML
-   +'</body></html>';
+   +lt+'/body>'+lt+'/html>';
   busy=true;
   timer=setTimeout(fail,150000);
   try{window.ZiziNative.printDoc(html);}catch(e){fail();}
