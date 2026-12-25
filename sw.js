@@ -1,3 +1,4 @@
+/* 《字字有故事》v208（列印退出後按鈕全失效二度修復——建置 19 真機證實 v206 仍失敗，經 Claude 二次審查定案：H1 viewPrintFormatter 令 WebContent 命中測試樹停在列印版面模式，DOM 還原修不好、只有重新載入能重建；H2 .shared 列印控制器的 completionHandler 在取消時可能不觸發。外殼同批改版：每次新建控制器實例＋delegate 關閉回呼與 completionHandler 雙路徑送 printDone（原生側去重、延遲 0.3 秒、控制器延遲釋放）。網頁層只改 index.html 列印還原段：收到 printDone／afterprint 即輕量還原並無條件一次性重新載入（sessionStorage 旗標防循環、新列印武裝時清除；探針首跑抓到瀏覽器路徑 afterprint 會誤觸重載、已加「無原生流程不重載」守衛），visibilitychange 後備只行輕量還原。探針 14/14、純文字門檻通過。若本版仍失敗，後備定案為方案 D3（隱藏 WKWebView＋createPDF＋PDF 資料列印），不再在 viewPrintFormatter 路徑迭代。）
 /* 《字字有故事》v207（點解小百科擴充 30 篇整合：why373 由 46 篇增至 76 篇，連同「生活點解」18 篇合共 94 篇。30 篇經雙人獨立覆核與裁決修訂：文字修訂 15 項（小葵修訂、雪澪抽查 15/15）、圖片重做 16 組 35 張（雪澪重做、小雪覆檢 35/35）及其後 3 項小修（emergency-3、nosebleed-3、trainrails-4）。整合前總檢：150 張圖齊全對照、quiz 正確答案分佈由 13／14／3 重排為 10／10／10（7 篇選項循環移位、正確選項內容不變）、分類對應現行架構（traffic 歸入 town；新增 nature「自然與天氣」分類收 6 篇，分類名稱與說明由主帳戶按現行文風撰寫）。新圖 5 個按需圖包 why373g–k、封面併入 why373t；圖包不入 CORE，核心雜湊只更新 why373.js。純文字門檻通過。）
 /* 《字字有故事》v206（列印對話框退出後頁面失效修復：建置 18 真機回報，iOS 外殼開啟原生列印對話框後退出，頁面按鈕全失效、捲動白畫面。兩位助手獨立檢查＋Claude 審查定案：原生列印橋接 fire-and-forget——外殼 presentPrint 無 completionHandler、橋接無完成訊息、afterprint 在原生路徑不觸發且 V2.printCards 路徑無此監聽，網頁層收不到列印結束訊號，WebContent 可能停在列印版面狀態。網頁層修法（只改 index.html）：分流呼叫 printPage 時武裝旗標；收到外殼回呼的 zizi-print-done 事件／afterprint／返回前景後備任一訊號即還原（移除暫時列印樣式、清 #v2print 內容、預覽模式不清、葉節點重繪提示），還原後自檢 matchMedia('print') 仍為 true 才一次性重新載入自癒（防循環）。外殼同批：presentPrint 加 completionHandler（主執行緒先 setNeedsLayout／layoutIfNeeded 再橋接 printDone）、ios-bridge 加 printDone 轉發。探針 11/11：武裝與原生呼叫、printDone 還原、卡住列印媒體重載一次防循環、預覽模式保留內容、前景後備還原、不雙重還原、瀏覽器路徑原 print 與 afterprint 清理。純文字門檻通過。）
 /* 《字字有故事》v205（合併推送：v204 淡灰圖調色——安全與常識衛生 126 鍵範圍，實際調色 122 鍵、4 鍵不處理，經主帳戶驗收與雙人獨立覆核裁決通過；另按 Wing 決定同步另一位置同名圖 parents／sayNo 共 4 鍵例（entry368、fix372-act、fix372-story），陽性對照逐字節全等；v205 修復六組——錄音轉背景即停並復位、錄音中阻止切換字卡、五項靜默失敗修復（付費牆寫入提示、鎖定計數、成語每日旗標、儲存警告節流、備份匯入提示）、家長區版本字串、英文筆順 13 處中文殘留與「按個字」根因、故事字典「Me」殘留移除；Mona 返回空白四情境未能重現、未猜修留案。Claude 精簡覆核：無阻擋項。圖包不入 CORE；核心雜湊只更新本批改動的程式檔）
@@ -19,9 +20,9 @@
    5. 離線：導航出已核實齊全的核心主檔；未載過的圖包回 504，應用程式本身有後備。
    維護注意：CORE 雜湊是本版核心的精確清單；日後改任何核心檔，必須同批更新
    本檔版本與雜湊，否則安裝會因雜湊不符而安全地停留在舊版。 */
-var V='zzyg-v207',IMG='zzyg-img';
+var V='zzyg-v208',IMG='zzyg-img';
 var CORE={
-"./index.html": "0e1d4f17820899b9ef12c5cb1cd8a3baba187dccdd9346171e63d69903855b15",
+"./index.html": "919b9a7e087deeb3b7915446bd44f19179455e6479b100b8a783b924aadcf9d5",
 "./manifest.webmanifest": "5801df51d195ec465cf9fa2c5c9771f1cc135ffbfeff9abad20ed6ee4eaaad12",
 "./hair392.js": "e264217024f30389e9a41ec38a04c5812b73d728163f2812ffd95dae32463d3d",
 "./avatar297.js": "7eca402918c0b5f383b70d264a2b5791743df256449715eb04e579f870b05018",
