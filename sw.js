@@ -21,16 +21,16 @@
    5. 離線：導航出已核實齊全的核心主檔；未載過的圖包回 504，應用程式本身有後備。
    維護注意：CORE 雜湊是本版核心的精確清單；日後改任何核心檔，必須同批更新
    本檔版本與雜湊，否則安裝會因雜湊不符而安全地停留在舊版。 */
-var V='zzyg-v209',IMG='zzyg-img';
+var V='zzyg-v210',IMG='zzyg-img';
 var CORE={
-"./index.html": "fa0281bdc718e95de3f14869591317bc148b7f9fe3090f3aba89cc6e7d4f2543",
+"./index.html": "3c6745fbb79bcecba147f261a2c175819f60e71f2de87e83434c7a378b1c7e4d",
 "./manifest.webmanifest": "5801df51d195ec465cf9fa2c5c9771f1cc135ffbfeff9abad20ed6ee4eaaad12",
 "./hair392.js": "e264217024f30389e9a41ec38a04c5812b73d728163f2812ffd95dae32463d3d",
 "./avatar297.js": "7eca402918c0b5f383b70d264a2b5791743df256449715eb04e579f870b05018",
 "./idiom304.js": "32a6d228bf58996e6d2c2498a0c889f381a7016c8c618303887018e5ee6664c2",
 "./mission308.js": "b04f1d6f25552605cad3fe95bd228b34714982d0fb078f667b4572accee2d18f",
 "./print308.js": "cff14b746bacb2b8fe8cbf3d27baa02e8db781a2baa30353b15dccbba5e93a24",
-"./idiom310.js": "844e01bba6721249138d161756b965668719dbb247c5c27f467a34e1ab46f143",
+"./idiom310.js": "336f34602bfe70c246373dfa7ed20c4adbd2f4dc1d9d329f5967417d9112a05e",
 "./story380-a.js": "ff7a37a1c06f6fdb7713cccec88e88f537c7adc3b477c1fc2449227ca98d6d5f",
 "./story380-b.js": "be5bb8b36942c2fbe8c8fa210cce4dbee7368bafb0a31964e3fb4b51791eb1a9",
 "./feat363.js": "84fa3209b3eaa35ff6737fccfcb2c4df25f63f0acbb5c3f4e7cdf5eddde380fc",
@@ -47,7 +47,7 @@ var CORE={
 "./dict374.js": "3c96ee8e6cf048274dd00bee93a43007b18f6c661e030b92a18827511c714e80",
 "./rpg374.js": "14d508b9e4c72a35b02ea2ed67d332adfb80ad7125a0235185db1ca2e6ebf898",
 "./unify371.js": "deab5750b37d4eb146273d0a6379e0d151995502c3c6b60263f779c25ae67d4b",
-"./back370.js": "226e0ea7a1c3b98462fb5d9cc0b5650923dfdc614a660a72c963bf1aa0491983",
+"./back370.js": "d6858c341b48a6fa0b82b9ed5dd3bcece769270b197af60b3268f5a5297adec7",
 "./idioms385-data.js": "21fcb4281c7152b17701d72c238771d53cffb8cb638b5fb605c0317c0aac44f5",
 "./idioms385.js": "bc2888ea079b36b9649092260ff159b7ea03d342ff4fafddbc6f4096f7619538",
 "./fix372.js": "e76fabcddacadc6ca323c7bdf78983c92f86567e49f91e9a3b3fb29f4878d07b",

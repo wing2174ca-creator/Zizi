@@ -211,8 +211,8 @@ function onPop(e){
  var u=unsaved();
  if(u){
   var msg=eb()===2?'You have unsaved work. Leave this page anyway?'
-   :(u==='rec'?'錄緊音，離開會唔見呢段錄音。確定離開？'
-     :u==='book'?'本故事書未儲存，離開會唔見。確定離開？'
+   :(u==='rec'?(vm()==='cmn'?'正在錄音，離開就會失去這段錄音。確定離開？':'錄緊音，離開會唔見呢段錄音。確定離開？')
+     :u==='book'?(vm()==='cmn'?'本故事書尚未儲存，離開就會遺失。確定離開？':'本故事書未儲存，離開會唔見。確定離開？')
      :'有嘢未儲存，確定離開呢一頁？');
   if(!window.confirm(msg)){try{history.go(cur-i)}catch(x){}return}
  }

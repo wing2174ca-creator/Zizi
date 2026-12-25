@@ -172,7 +172,7 @@ function mountVideo(){
   st.innerHTML='<div id="i304Miss" style="display:flex;flex-direction:column;gap:10px;padding:16px;text-align:center">'
    +'<div style="font-size:40px">🐢</div><p style="margin:0;font-size:16px;font-weight:600">'
    +esc(eb()===2?'The story film could not load. Please check the internet and try again.'
-     :(cmn()?'動畫載入不到，請看看網絡，再試一次。':'條動畫載唔到，睇下網絡，再試一次啦。'))+'</p>'
+     :(cmn()?'動畫無法載入，請檢查網路，再試一次。':'條動畫載唔到，睇下網絡，再試一次啦。'))+'</p>'
    +'<button class="i304-btn i304-go" onclick="IDIOM310_retry()">↻ '+T('再試一次','Try again')+'</button></div>';
  }else{
   st.innerHTML='<div id="i304Miss" style="display:flex;flex-direction:column;gap:8px">'
