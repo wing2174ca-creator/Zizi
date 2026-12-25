@@ -21327,28 +21327,27 @@ try{
  window.print=function(){
   var n=null;
   try{var z=window.ZiziNative;if(z&&z.isIOSApp&&typeof z.printPage==='function')n=z;}catch(e){}
-  if(n){try{window.__ziziPrintFlow206={t:Date.now(),done:false};}catch(e){}try{n.printPage();}catch(e){}return;}
+  if(n){try{window.__ziziPrintFlow206={t:Date.now(),restored:false,reloaded:false};}catch(e){}try{sessionStorage.removeItem('ziziPrintReload208');}catch(e){}try{n.printPage();}catch(e){}return;}
   if(_printOrig203){try{_printOrig203.call(window);}catch(e){}}
  };
 }catch(e){}
 /* v203-print-router-end */
 /* v206-print-restore-begin */
-/* v206：列印結束後頁面狀態還原（Wing 建置 18 真機回報：iOS 外殼開啟原生
-   列印對話框後退出，頁面按鈕全失效、捲動白畫面）。兩位助手獨立檢查與
-   Claude 審查定案：原生列印橋接原為 fire-and-forget——外殼 presentPrint
-   無 completionHandler、橋接無完成訊息、網頁層 afterprint 在原生路徑
-   不觸發（V2.printCards 路徑更無 afterprint 監聽），網頁層收不到「列印
-   結束」訊號；viewPrintFormatter 又會在 WebContent 程序內做列印版面，
-   程序可能停在列印版面狀態。修法：外殼 completionHandler 回呼橋接
-   {type:'printDone'}（外殼倉庫同批），ios-bridge 轉發 zizi-print-done
-   事件；本段在分流呼叫 printPage 時武裝旗標，收到 printDone／afterprint
-   ／返回前景後備任一訊號即還原：移除暫時列印樣式、清 #v2print 內容
-   （預覽模式不清）、葉節點重繪提示；還原後自檢 matchMedia('print')，
-   若仍停在列印媒體，一次性重新載入自癒（sessionStorage 防循環）。 */
+/* v206：列印結束後頁面狀態還原（背景見 v206 說明段原文，存於 sw.js 版本註）。
+   v208 補充（建置 19 真機仍失敗，經 Claude 二次審查，2026-12-24）：定案
+   H1——viewPrintFormatter 令 WebContent 命中測試樹停在列印版面模式，
+   DOM 還原修不好，只有重新載入能重建渲染樹（症狀：捲動可用、點擊全死）；
+   H2——.shared 列印控制器的 completionHandler 在取消時可能不觸發（建置 19
+   症狀與無回呼舊版完全相同）。v208 改法：外殼改用每次新建的控制器實例，
+   加 delegate 關閉回呼與 completionHandler 雙路徑送 printDone（原生側
+   去重）；本段收到 printDone／afterprint 即先輕量還原，再無條件一次性
+   重新載入（sessionStorage 旗標 ziziPrintReload208 防循環，武裝時清除）；
+   visibilitychange 後備只行輕量還原、不重載，避免列印途中被外來切換誤觸。 */
 (function(){
  function flow(){try{return window.__ziziPrintFlow206||null;}catch(e){return null;}}
- function restore(){
-  var f=flow(); if(f){ if(f.done)return; f.done=true; }
+ var K='ziziPrintReload208';
+ function restoreLight(){
+  var f=flow(); if(f){ if(f.restored)return; f.restored=true; }
   try{['p308page','f363cpage'].forEach(function(id){var st=document.getElementById(id);if(st&&st.parentNode)st.parentNode.removeChild(st);});}catch(e){}
   try{
    if(!(document.body&&document.body.classList.contains('v2showprint'))){
@@ -21361,26 +21360,25 @@ try{
    window.scrollTo(window.scrollX||0,window.scrollY||0);
    setTimeout(function(){try{de.style.transform='';}catch(e){}},60);
   }catch(e){}
+ }
+ function finish(withReload){
+  restoreLight();
+  if(!withReload)return;
+  var f=flow(); if(!f)return;
+  if(f.reloaded)return; f.reloaded=true;
   try{
    setTimeout(function(){
-    var stuck=false;
-    try{stuck=!!(window.matchMedia&&matchMedia('print').matches);}catch(e){}
-    var K='ziziPrintReload206';
-    if(stuck){
-     var once=false; try{once=!!sessionStorage.getItem(K);}catch(e){}
-     if(!once){try{sessionStorage.setItem(K,'1');}catch(e){} location.reload();}
-    }else{
-     try{sessionStorage.removeItem(K);}catch(e){}
-    }
-   },120);
+    var once=false; try{once=!!sessionStorage.getItem(K);}catch(e){}
+    if(!once){try{sessionStorage.setItem(K,'1');}catch(e){} location.reload();}
+   },150);
   }catch(e){}
  }
- try{document.addEventListener('zizi-print-done',function(){restore();});}catch(e){}
- try{window.addEventListener('afterprint',function(){restore();});}catch(e){}
+ try{document.addEventListener('zizi-print-done',function(){finish(true);});}catch(e){}
+ try{window.addEventListener('afterprint',function(){finish(true);});}catch(e){}
  try{document.addEventListener('visibilitychange',function(){
   if(document.visibilityState!=='visible')return;
-  var f=flow(); if(!f||f.done)return;
-  setTimeout(function(){var f2=flow(); if(f2&&!f2.done)restore();},450);
+  var f=flow(); if(!f||f.restored)return;
+  setTimeout(function(){var f2=flow(); if(f2&&!f2.restored)restoreLight();},450);
  });}catch(e){}
 })();
 /* v206-print-restore-end */
