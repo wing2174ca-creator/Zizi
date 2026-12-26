@@ -1,3 +1,4 @@
+/* 《字字有故事》v211（送審前整合批：C-07 答錯處理全 App 統一 B 模式——雪澪普查 42 條答錯路徑，即時顯示答案 25 條全改「第一次答錯只提示並停用該選項、第二次才顯示答案推進」，已有重答 17 條不改，探針改版 25/25 通過、v210 基線 25/25 失敗，主帳戶區塊比對確認改動只限答錯路徑；主圖修復批 153 項整合——初晴逐項驗收合格 142 張換入 33 個主圖包、「不成立不改」11 項覆核屬正確不換圖；C-09「件」新圖（只畫外套、紅圈只圈外套）換入 main332；點解小百科〈火車路軌〉第 4 格重畫圖（只畫火車與道岔、無人物，小雪覆檢合格）換入 why373k；C-13「丫叉」真人詞語錄音補錄——Wing 2026-12-25 語音經本人確認內容為「丫叉」，乾淨單次朗讀段剪入 voice387-p1 新鍵 p1_001c、voice376 索引加「丫叉」詞條，「丫」字卡整段改播真人聲。圖包與錄音包不入 CORE；CORE 雜湊只更新 index.html 與 voice376.js。純文字門檻通過。） */
 /* 《字字有故事》v209（列印改行方案 D3：獨立文件→PDF→列印。建置 19／20 真機證實主 WebView 經 viewPrintFormatter 列印 26 頁圖卡時預覽圖片載入不出、退出後點擊全死，工作紙等其他列印入口同樣出事（Wing 2026-12-25 影片更正：全部列印都有問題）——全部入口同經 window.print 與主 WebView 格式化器，此路定案放棄。改法：分流時若外殼提供 ZiziNative.printDoc（建置 21 起），把 #v2print 連同全頁樣式組成獨立 HTML，經橋接分段交外殼；外殼在隱藏 WKWebView 載入、以 createPDF（print 媒體、A4）產生 PDF，再以 PDF 資料開列印對話框；主 WebView 不進入列印模式、不需重載。完成／失敗以事件回報清理，150 秒看門狗防懸空；舊外殼自動退回 v208 路徑。網頁探針 13/13、純文字門檻通過。外殼同批：WebView.swift 加 printDoc 分段接收＋隱藏 WebView PDF 工作，ios-bridge.js 加 printDoc 分段發送與 printDocDone／Error 回呼。）
 /* 《字字有故事》v208（列印退出後按鈕全失效二度修復——建置 19 真機證實 v206 仍失敗，經 Claude 二次審查定案：H1 viewPrintFormatter 令 WebContent 命中測試樹停在列印版面模式，DOM 還原修不好、只有重新載入能重建；H2 .shared 列印控制器的 completionHandler 在取消時可能不觸發。外殼同批改版：每次新建控制器實例＋delegate 關閉回呼與 completionHandler 雙路徑送 printDone（原生側去重、延遲 0.3 秒、控制器延遲釋放）。網頁層只改 index.html 列印還原段：收到 printDone／afterprint 即輕量還原並無條件一次性重新載入（sessionStorage 旗標防循環、新列印武裝時清除；探針首跑抓到瀏覽器路徑 afterprint 會誤觸重載、已加「無原生流程不重載」守衛），visibilitychange 後備只行輕量還原。探針 14/14、純文字門檻通過。若本版仍失敗，後備定案為方案 D3（隱藏 WKWebView＋createPDF＋PDF 資料列印），不再在 viewPrintFormatter 路徑迭代。）
 /* 《字字有故事》v207（點解小百科擴充 30 篇整合：why373 由 46 篇增至 76 篇，連同「生活點解」18 篇合共 94 篇。30 篇經雙人獨立覆核與裁決修訂：文字修訂 15 項（小葵修訂、雪澪抽查 15/15）、圖片重做 16 組 35 張（雪澪重做、小雪覆檢 35/35）及其後 3 項小修（emergency-3、nosebleed-3、trainrails-4）。整合前總檢：150 張圖齊全對照、quiz 正確答案分佈由 13／14／3 重排為 10／10／10（7 篇選項循環移位、正確選項內容不變）、分類對應現行架構（traffic 歸入 town；新增 nature「自然與天氣」分類收 6 篇，分類名稱與說明由主帳戶按現行文風撰寫）。新圖 5 個按需圖包 why373g–k、封面併入 why373t；圖包不入 CORE，核心雜湊只更新 why373.js。純文字門檻通過。）
@@ -21,9 +22,9 @@
    5. 離線：導航出已核實齊全的核心主檔；未載過的圖包回 504，應用程式本身有後備。
    維護注意：CORE 雜湊是本版核心的精確清單；日後改任何核心檔，必須同批更新
    本檔版本與雜湊，否則安裝會因雜湊不符而安全地停留在舊版。 */
-var V='zzyg-v210',IMG='zzyg-img';
+var V='zzyg-v211',IMG='zzyg-img';
 var CORE={
-"./index.html": "3b505ba88a4b828bf37ef92f6623b18ae170f46a5d2f7a9854a4ca6b0fc1782b",
+"./index.html": "4a78b0df5b647981383060d727ec9f336bb5ce7761441d509d27d6b647069c9c",
  "./adv225.js": "e48f9a641d0f85ad00e6601adec9868f0890c29448f1648618bd65005b5b99e3",
 "./manifest.webmanifest": "5801df51d195ec465cf9fa2c5c9771f1cc135ffbfeff9abad20ed6ee4eaaad12",
 "./hair392.js": "e264217024f30389e9a41ec38a04c5812b73d728163f2812ffd95dae32463d3d",
@@ -56,7 +57,7 @@ var CORE={
 "./lang375.js": "758b82d9590b8eeec406132e10d0266ad952752af742b9881e05fbc32f68866c",
 "./ens686.js": "966c1ecb5d275b2ec1e5ae2d907b4107a31e273d6c2eb4c350d1a0f83ef15d32",
 "./font376.js": "aeceb7c6a0429da7432dd15079fb90fc25bec45c8a2eecdfac847220256fde6f",
-"./voice376.js": "5b5a1fad778db8d345f827734c04cc0207f412e3078339ff5818e75c58d76367",
+"./voice376.js": "8ae0c59eb98543534a04c1371c8420b6527cec850cbaf1c727c45e9d1c44ed84",
 "./routes376.js": "095d398a5ba0493e61a97a763db5d0d7683d815f105f94156093993ddfad1ac0",
 "./art376.js": "1752e24e7110b23b0766b619a3414ecdf6131d9618168450362f871155b410c8",
 "./art377.js": "540a75c358e06908a16fb0e794c185593b49e007f2701d24efcaa48f5ca20528",
