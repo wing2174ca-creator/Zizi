@@ -41,8 +41,12 @@ var PRICE='CA$19.99';
 var K_ENABLED='pw393_enabled',K_UNLOCKED='pw393_unlocked',K_PRINTS='pw393_prints',K_BOXHIDE='pw393_boxhide';
 function lsGet(k){try{return window.localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{window.localStorage.setItem(k,v);return window.localStorage.getItem(k)===String(v)}catch(e){return false}}
-function enabled(){var o=lsGet(K_ENABLED);if(o==='1')return true;if(o==='0')return false;return FACTORY_ENABLED}
-function unlocked(){return lsGet(K_UNLOCKED)==='1'}
+function iosCfg(){try{return window.ZIZI_IOS_CONFIG||null}catch(e){return null}}
+function iosPaywall(){var c=iosCfg();return !!(c&&c.paywallEnabled===true)}
+function iosUnlockKey(){var c=iosCfg();return (c&&c.unlockStorageKey)||'zizi_ios_unlocked_v1'}
+function nativeBridge(){return (window.ZiziNative&&typeof window.ZiziNative.requestPurchase==='function'&&typeof window.ZiziNative.requestRestore==='function')?window.ZiziNative:null}
+function enabled(){var o=lsGet(K_ENABLED);if(o==='1')return true;if(o==='0')return false;if(iosPaywall())return true;return FACTORY_ENABLED}
+function unlocked(){if(lsGet(K_UNLOCKED)==='1')return true;if(iosPaywall())return lsGet(iosUnlockKey())==='1';return false}
 
 /* ---------- 免費範圍（單一事實來源；普查腳本按此對照規格） ---------- */
 var FREE_LEVELS=['N','K','K2'];
@@ -98,6 +102,14 @@ window.ZiziUnlock={
 
 /* 總開關關閉：到此為止，不安裝任何攔截，行為與現行版本完全一致。 */
 if(!enabled())return;
+/* iOS：原生經橋接寫入解鎖鍵並派發 zizi-unlock-changed（無 source 欄位者為原生推送；
+   網頁層 ZiziUnlock.setUnlocked 的事件帶 source，不在此處理）。狀態值與本頁載入時
+   不同才重載一次，令全頁按新狀態重畫；重載後記錄值已更新，不會循環。 */
+if(iosPaywall()){
+ var _iosUnlockAtLoad=lsGet(iosUnlockKey());
+ document.addEventListener('zizi-unlock-changed',function(ev){
+  try{if(ev&&ev.detail&&!ev.detail.source&&lsGet(iosUnlockKey())!==_iosUnlockAtLoad){_iosUnlockAtLoad=lsGet(iosUnlockKey());setTimeout(function(){try{location.reload()}catch(e){}},80)}}catch(e){}});
+}
 /* 已解鎖：全部內容開放，不需攔截（家長頁仍會顯示已解鎖狀態欄）。 */
 var ACTIVE=!unlocked();
 
@@ -304,13 +316,13 @@ function ensureBox(){
  d.style.cssText='margin-top:10px;padding:10px 12px;font-size:14px';
  if(unlocked()){
   d.innerHTML='<b>'+T('完整版','Full version')+'</b> <span class="sub">'+T('已解鎖，全部內容開放。','Unlocked — everything is open.')+'</span>'
-   +' <button type="button" class="btn l" id="pw393relock">'+T('重新鎖定（測試）','Re-lock (testing)')+'</button>'
+   +(iosPaywall()?'':' <button type="button" class="btn l" id="pw393relock">'+T('重新鎖定（測試）','Re-lock (testing)')+'</button>')
    +' <button type="button" class="btn l" id="pw393close" aria-label="close">✕</button>'
    +'<div id="pw393msg" class="sub" style="margin-top:6px"></div>';
  }else{
   d.innerHTML='<b>'+T('完整版解鎖','Unlock the full version')+'</b> <span class="sub">'+T('一次解鎖 '+PRICE+'，非訂閱。','One-time unlock '+PRICE+', no subscription.')+'</span>'
    +'<br><span class="sub">'+T('完整版包括：K3 至進階十七全部字、全部故事／成語／寓言／點解小百科、加拿大全部主題、地圖與唐人街全部內容、完整故事書、列印、多個小朋友檔案及每週報告。正式購買將透過 App Store 進行，本頁不會收集任何付款資料。','The full version includes all characters from K3 to Advanced 17, all stories, idioms, fables and encyclopedia entries, all Canada topics, the full map and Chinatown, full storybooks, printing, multiple child profiles and the weekly report. Purchases will be made through the App Store; this page collects no payment details.')+'</span>'
-   +'<br><button type="button" class="btn l" id="pw393buy">'+T('解鎖完整版（網頁示範）','Unlock (web demo)')+'</button>'
+   +'<br><button type="button" class="btn l" id="pw393buy">'+(iosPaywall()?T('解鎖完整版','Unlock the full version'):T('解鎖完整版（網頁示範）','Unlock (web demo)'))+'</button>'
    +' <button type="button" class="btn l" id="pw393restore">'+T('恢復購買','Restore purchase')+'</button>'
    +' <button type="button" class="btn l" id="pw393close" aria-label="close">✕</button>'
    +'<div id="pw393msg" class="sub" style="margin-top:6px"></div>';
@@ -319,6 +331,8 @@ function ensureBox(){
  var close=$('pw393close');if(close)close.onclick=function(){lsSet(K_BOXHIDE,'1');if(d.parentNode)d.parentNode.removeChild(d)};
  var buy=$('pw393buy');if(buy)buy.onclick=function(){
   var msg=$('pw393msg');if(!msg)return;
+  var nb=nativeBridge();
+  if(nb){nb.requestPurchase();msg.textContent=T('已開啟 App Store 購買畫面。完成購買後，完整版會自動開放；如取消購買，不會收費。','The App Store purchase sheet is open. The full version opens automatically once the purchase completes; if you cancel, you will not be charged.');return}
   if(buy.getAttribute('data-confirm')==='1'){
    if(!window.ZiziUnlock.setUnlocked(true,'web-demo'))return; /* 寫入失敗：提示已由 unlockWriteNote 顯示，不重載、不誤稱已解鎖 */
    msg.textContent=T('已解鎖（網頁示範，未有任何收費）。頁面將重新載入。','Unlocked (web demo — no charge). Reloading…');
@@ -327,6 +341,8 @@ function ensureBox(){
    msg.textContent=T('這是網頁版示範流程：正式版會轉到 App Store 以 '+PRICE+' 一次購買。','This is the web demo flow: the release version will hand over to the App Store for the one-time '+PRICE+' purchase.')}};
  var res=$('pw393restore');if(res)res.onclick=function(){
   var msg=$('pw393msg');if(!msg)return;
+  var nb2=nativeBridge();
+  if(nb2){nb2.requestRestore();msg.textContent=T('已向 App Store 查詢購買紀錄，如已購買，完整版會自動開放。','Checking your App Store purchases — if you have already purchased, the full version opens automatically.');return}
   window.ZiziUnlock.restore().then(function(u){
    msg.textContent=u?T('已找到購買紀錄，完整版已開放。','Purchase found — the full version is open.')
     :T('在此裝置未找到購買紀錄。正式版會向 App Store 查詢並恢復。','No purchase was found on this device. The release version will check with the App Store to restore it.')})};

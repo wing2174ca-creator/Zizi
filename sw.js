@@ -1,3 +1,4 @@
+/* 《字字有故事》v213（付費牆 iOS 接駁修復：paywall393 讀取 iOS 設定 ZIZI_IOS_CONFIG——paywallEnabled 為 true 時開啟付費牆、解鎖狀態同時認原生橋接鍵、購買／恢復掣改呼叫原生 StoreKit 橋接、原生解鎖事件觸發一次性重載；網頁版與 Google 封閉測試行為不變。修復前建置 22 付費牆實際未接通，經 Wing 真機發現。） */
 /* 《字字有故事》v212（私隱頁購買句修訂：配合 iOS 版送審，「帳戶與購買」段改為 iOS 版提供一次解鎖、付款由 Apple 處理、不收集付款資料，生效日期更新為 2026 年 12 月 26 日；應用程式內容沿用 v211 不變。） */
 /* 《字字有故事》v211（送審前整合批：C-07 答錯處理全 App 統一 B 模式——雪澪普查 42 條答錯路徑，即時顯示答案 25 條全改「第一次答錯只提示並停用該選項、第二次才顯示答案推進」，已有重答 17 條不改，探針改版 25/25 通過、v210 基線 25/25 失敗，主帳戶區塊比對確認改動只限答錯路徑；主圖修復批 153 項整合——初晴逐項驗收合格 142 張換入 33 個主圖包、「不成立不改」11 項覆核屬正確不換圖；C-09「件」新圖（只畫外套、紅圈只圈外套）換入 main332；點解小百科〈火車路軌〉第 4 格重畫圖（只畫火車與道岔、無人物，小雪覆檢合格）換入 why373k；C-13「丫叉」真人詞語錄音補錄——Wing 2026-12-25 語音經本人確認內容為「丫叉」，乾淨單次朗讀段剪入 voice387-p1 新鍵 p1_001c、voice376 索引加「丫叉」詞條，「丫」字卡整段改播真人聲。圖包與錄音包不入 CORE；CORE 雜湊只更新 index.html 與 voice376.js。純文字門檻通過。） */
 /* 《字字有故事》v209（列印改行方案 D3：獨立文件→PDF→列印。建置 19／20 真機證實主 WebView 經 viewPrintFormatter 列印 26 頁圖卡時預覽圖片載入不出、退出後點擊全死，工作紙等其他列印入口同樣出事（Wing 2026-12-25 影片更正：全部列印都有問題）——全部入口同經 window.print 與主 WebView 格式化器，此路定案放棄。改法：分流時若外殼提供 ZiziNative.printDoc（建置 21 起），把 #v2print 連同全頁樣式組成獨立 HTML，經橋接分段交外殼；外殼在隱藏 WKWebView 載入、以 createPDF（print 媒體、A4）產生 PDF，再以 PDF 資料開列印對話框；主 WebView 不進入列印模式、不需重載。完成／失敗以事件回報清理，150 秒看門狗防懸空；舊外殼自動退回 v208 路徑。網頁探針 13/13、純文字門檻通過。外殼同批：WebView.swift 加 printDoc 分段接收＋隱藏 WebView PDF 工作，ios-bridge.js 加 printDoc 分段發送與 printDocDone／Error 回呼。）
@@ -23,7 +24,7 @@
    5. 離線：導航出已核實齊全的核心主檔；未載過的圖包回 504，應用程式本身有後備。
    維護注意：CORE 雜湊是本版核心的精確清單；日後改任何核心檔，必須同批更新
    本檔版本與雜湊，否則安裝會因雜湊不符而安全地停留在舊版。 */
-var V='zzyg-v212',IMG='zzyg-img';
+var V='zzyg-v213',IMG='zzyg-img';
 var CORE={
 "./index.html": "4a78b0df5b647981383060d727ec9f336bb5ce7761441d509d27d6b647069c9c",
  "./adv225.js": "e48f9a641d0f85ad00e6601adec9868f0890c29448f1648618bd65005b5b99e3",
@@ -71,7 +72,7 @@ var CORE={
 "./art381t.js": "0003fa8992cb88c26b9dd8591a600021b0efc76dea51f484f22136f6a35b51c8",
 "./lesson382.js": "9d1cbf995be9123c51f49c2cd386c7de0b4c237d602245426ec0c19d041ce2f2",
 "./songs384.js": "21cf4248bf5d5dcc7e6f9ad05b11b6d96d833841a8f0d345bd23825948b4c978",
-"./paywall393.js": "0b9b0868dc6f3d10768d326a67ce6c3e65271c2a41d802a6f89928d93ab5f767"
+"./paywall393.js": "2f3971119f3ec7b8d106553a5bad3076c27d0e5409d135d11fe6bf3ea69a5655"
 };
 var F2=["./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./privacy.html", "./ARPHICPL.TXT", "./entry368-img.json"];
 var OBSOLETE=/(?:voice376-k1|voice383-k3|voice387-p2|voice390-(?:p12|p13|p14|p15|p16|sup))\.json$/;
