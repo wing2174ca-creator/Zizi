@@ -13,7 +13,9 @@
      列印、多個兒童檔案、每週報告。家長錄音：免費內容可錄，付費內容
      解鎖後才可錄。
    - 解鎖提示只可在家長密碼驗證之後出現（本模組只在 AUD364._ok() 為真
-     且家長頁可見時，於家長頁內加一小段安靜、可關閉的解鎖欄）；
+     且家長頁可見時，於家長頁頂部加清晰的完整版欄；Wing 2026-12-29 定案：
+     解鎖入口要明顯，家長可收起內容，但收起後家長頁仍保留一行常駐
+     「解鎖完整版」入口，不可關閉至完全消失）；
      永不全屏、永不在啟動時出現、永不操控式。造型頁與「星星不夠」時
      絕不出現解鎖提示（本模組不觸碰造型／星星任何函數與畫面）。
    - 解鎖狀態只存本地（localStorage），無帳戶、無雲端、無網絡請求。
@@ -307,28 +309,42 @@ function scanLocks(){
 /* ---------- 14. 家長頁解鎖欄（只在密碼驗證後、家長頁可見時出現；細小、安靜、可關閉） ---------- */
 function parentReady(){
  try{return !!($('parent')&&!$('parent').classList.contains('hide')&&window.AUD364&&AUD364._ok&&AUD364._ok())}catch(e){return false}}
+function ensureBar(host){
+ if($('pw393bar'))return;
+ var b=document.createElement('div');b.id='pw393bar';b.className='story';b.setAttribute('role','region');b.setAttribute('aria-label','Full version unlock');
+ b.style.cssText='margin:0 0 12px;padding:10px 12px;border:2px solid #f0a500;border-radius:12px;font-size:15px';
+ if(unlocked()){
+  b.innerHTML='<b>'+T('完整版','Full version')+'</b> <span class="sub">'+T('已解鎖，全部內容開放。','Unlocked — everything is open.')+'</span>';
+ }else{
+  b.innerHTML='<b>'+T('完整版','Full version')+'</b> <span class="sub">'+T('一次解鎖 '+PRICE+'，非訂閱。','One-time unlock '+PRICE+', no subscription.')+'</span>'
+   +' <button type="button" class="btn l" id="pw393expand">'+T('解鎖完整版','Unlock the full version')+'</button>';
+ }
+ host.insertBefore(b,host.firstChild);
+ var ex=$('pw393expand');if(ex)ex.onclick=function(){lsSet(K_BOXHIDE,'0');if(b.parentNode)b.parentNode.removeChild(b);ensureBox()};
+}
 function ensureBox(){
  if(!parentReady())return;
- if(lsGet(K_BOXHIDE)==='1')return;
- if($('pw393box'))return;
  var host=$('parent');if(!host)return;
- var d=document.createElement('div');d.id='pw393box';d.className='story';
- d.style.cssText='margin-top:10px;padding:10px 12px;font-size:14px';
+ if(lsGet(K_BOXHIDE)==='1'){var ob=$('pw393box');if(ob&&ob.parentNode)ob.parentNode.removeChild(ob);ensureBar(host);return}
+ if($('pw393box'))return;
+ var obar=$('pw393bar');if(obar&&obar.parentNode)obar.parentNode.removeChild(obar);
+ var d=document.createElement('div');d.id='pw393box';d.className='story';d.setAttribute('role','region');d.setAttribute('aria-label','Full version unlock');
+ d.style.cssText='margin:0 0 12px;padding:14px;border:2px solid #f0a500;border-radius:12px;font-size:15px';
  if(unlocked()){
-  d.innerHTML='<b>'+T('完整版','Full version')+'</b> <span class="sub">'+T('已解鎖，全部內容開放。','Unlocked — everything is open.')+'</span>'
+  d.innerHTML='<b style="font-size:17px">'+T('完整版','Full version')+'</b> <span class="sub">'+T('已解鎖，全部內容開放。','Unlocked — everything is open.')+'</span>'
    +(iosPaywall()?'':' <button type="button" class="btn l" id="pw393relock">'+T('重新鎖定（測試）','Re-lock (testing)')+'</button>')
    +' <button type="button" class="btn l" id="pw393close" aria-label="close">✕</button>'
    +'<div id="pw393msg" class="sub" style="margin-top:6px"></div>';
  }else{
-  d.innerHTML='<b>'+T('完整版解鎖','Unlock the full version')+'</b> <span class="sub">'+T('一次解鎖 '+PRICE+'，非訂閱。','One-time unlock '+PRICE+', no subscription.')+'</span>'
+  d.innerHTML='<b style="font-size:17px">'+T('完整版解鎖','Unlock the full version')+'</b> <span class="sub">'+T('一次解鎖 '+PRICE+'，非訂閱。','One-time unlock '+PRICE+', no subscription.')+'</span>'
    +'<br><span class="sub">'+T('完整版包括：K3 至進階十七全部字、全部故事／成語／寓言／點解小百科、加拿大全部主題、地圖與唐人街全部內容、完整故事書、列印、多個小朋友檔案及每週報告。正式購買將透過 App Store 進行，本頁不會收集任何付款資料。','The full version includes all characters from K3 to Advanced 17, all stories, idioms, fables and encyclopedia entries, all Canada topics, the full map and Chinatown, full storybooks, printing, multiple child profiles and the weekly report. Purchases will be made through the App Store; this page collects no payment details.')+'</span>'
    +'<br><button type="button" class="btn l" id="pw393buy">'+(iosPaywall()?T('解鎖完整版','Unlock the full version'):T('解鎖完整版（網頁示範）','Unlock (web demo)'))+'</button>'
    +' <button type="button" class="btn l" id="pw393restore">'+T('恢復購買','Restore purchase')+'</button>'
    +' <button type="button" class="btn l" id="pw393close" aria-label="close">✕</button>'
    +'<div id="pw393msg" class="sub" style="margin-top:6px"></div>';
  }
- host.appendChild(d);
- var close=$('pw393close');if(close)close.onclick=function(){lsSet(K_BOXHIDE,'1');if(d.parentNode)d.parentNode.removeChild(d)};
+ host.insertBefore(d,host.firstChild);
+ var close=$('pw393close');if(close)close.onclick=function(){lsSet(K_BOXHIDE,'1');if(d.parentNode)d.parentNode.removeChild(d);ensureBar(host)};
  var buy=$('pw393buy');if(buy)buy.onclick=function(){
   var msg=$('pw393msg');if(!msg)return;
   var nb=nativeBridge();
