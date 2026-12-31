@@ -1,3 +1,4 @@
+/* 《字字有故事》v215（邊緣滑動返回：新增 swipeback215.js——起手距左／右緣 ≤24px 向內撥、水平位移 ≥64px、垂直 ≤40px、600ms 內、單指，即等同按下浮動「← 返回」掣；中央起手、捲頁、描紅畫布起手不觸發。Wing 2026-12-30 建置 24 實測後定案規格、雪澪生產、探針 20/20 加陽性對照由小滿獨立重跑通過。） */
 /* 《字字有故事》v214（解鎖入口改明顯：家長頁頂部清晰完整版欄、標題與價格與購買／恢復掣一目了然；家長收起後頂部保留一行常駐「解鎖完整版」入口，不可關閉至消失；兒童畫面維持零購買提示。Wing 2026-12-29 定案，取代原「細小安靜可關閉」呈現規格。） */
 /* 《字字有故事》v213（付費牆 iOS 接駁修復：paywall393 讀取 iOS 設定 ZIZI_IOS_CONFIG——paywallEnabled 為 true 時開啟付費牆、解鎖狀態同時認原生橋接鍵、購買／恢復掣改呼叫原生 StoreKit 橋接、原生解鎖事件觸發一次性重載；網頁版與 Google 封閉測試行為不變。修復前建置 22 付費牆實際未接通，經 Wing 真機發現。） */
 /* 《字字有故事》v212（私隱頁購買句修訂：配合 iOS 版送審，「帳戶與購買」段改為 iOS 版提供一次解鎖、付款由 Apple 處理、不收集付款資料，生效日期更新為 2026 年 12 月 26 日；應用程式內容沿用 v211 不變。） */
@@ -25,9 +26,9 @@
    5. 離線：導航出已核實齊全的核心主檔；未載過的圖包回 504，應用程式本身有後備。
    維護注意：CORE 雜湊是本版核心的精確清單；日後改任何核心檔，必須同批更新
    本檔版本與雜湊，否則安裝會因雜湊不符而安全地停留在舊版。 */
-var V='zzyg-v214',IMG='zzyg-img';
+var V='zzyg-v215',IMG='zzyg-img';
 var CORE={
-"./index.html": "4a78b0df5b647981383060d727ec9f336bb5ce7761441d509d27d6b647069c9c",
+"./index.html": "a3a44d0ac3b8177f445a822744cf6cd640ba44c79701f8e6c24c4e9e6d8df14d",
  "./adv225.js": "e48f9a641d0f85ad00e6601adec9868f0890c29448f1648618bd65005b5b99e3",
 "./manifest.webmanifest": "5801df51d195ec465cf9fa2c5c9771f1cc135ffbfeff9abad20ed6ee4eaaad12",
 "./hair392.js": "e264217024f30389e9a41ec38a04c5812b73d728163f2812ffd95dae32463d3d",
@@ -73,7 +74,8 @@ var CORE={
 "./art381t.js": "0003fa8992cb88c26b9dd8591a600021b0efc76dea51f484f22136f6a35b51c8",
 "./lesson382.js": "9d1cbf995be9123c51f49c2cd386c7de0b4c237d602245426ec0c19d041ce2f2",
 "./songs384.js": "21cf4248bf5d5dcc7e6f9ad05b11b6d96d833841a8f0d345bd23825948b4c978",
-"./paywall393.js": "ca692af17e46e033ba89bcc4ae5c4127c88b1925f7e22bfd29b29a3efe3c2f53"
+"./paywall393.js": "ca692af17e46e033ba89bcc4ae5c4127c88b1925f7e22bfd29b29a3efe3c2f53",
+"./swipeback215.js": "96f592cafe2b11f09c951e21d51ad6e2831a6e6af33a794d7f0455a8e2b8e8f8"
 };
 var F2=["./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./privacy.html", "./ARPHICPL.TXT", "./entry368-img.json"];
 var OBSOLETE=/(?:voice376-k1|voice383-k3|voice387-p2|voice390-(?:p12|p13|p14|p15|p16|sup))\.json$/;
