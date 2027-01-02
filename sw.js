@@ -1,3 +1,4 @@
+/* 《字字有故事》v217（畫面放大與邊緣滑動診斷二輪：zoomdiag216.js 換 zoomdiag217.js——冷啟動及每次轉頁後自動採樣三秒，不依賴點擊；記錄縮放／視口寬度／裝置像素比，另記錄每次邊緣滑動嘗試的起訖座標與逐項條件判定及有否代按返回，並新增滑動模組旗標、載入來源、Service Worker／版本與頁面網址四欄；只在 iOS 原生殼內啟動，讀數面板顯示於左上角供真機截圖回傳；診斷完畢即於下一版移除。雪澪生產、小衡兩階段覆核有條件通過，配合診斷版建置 28。） */
 /* 《字字有故事》v216（畫面放大診斷：新增 zoomdiag216.js——只在 iOS 原生殼內啟動，點擊後採樣 visualViewport.scale／innerWidth／clientWidth／scrollWidth 及最闊元素，讀數面板顯示於左上角供真機截圖回傳；診斷完畢即於下一版移除。Wing 2026-12-31 批准出診斷版建置 27，雪澪生產。） */
 /* 《字字有故事》v215（邊緣滑動返回：新增 swipeback215.js——起手距左／右緣 ≤24px 向內撥、水平位移 ≥64px、垂直 ≤40px、600ms 內、單指，即等同按下浮動「← 返回」掣；中央起手、捲頁、描紅畫布起手不觸發。Wing 2026-12-30 建置 24 實測後定案規格、雪澪生產、探針 20/20 加陽性對照由小滿獨立重跑通過。） */
 /* 《字字有故事》v214（解鎖入口改明顯：家長頁頂部清晰完整版欄、標題與價格與購買／恢復掣一目了然；家長收起後頂部保留一行常駐「解鎖完整版」入口，不可關閉至消失；兒童畫面維持零購買提示。Wing 2026-12-29 定案，取代原「細小安靜可關閉」呈現規格。） */
@@ -27,9 +28,9 @@
    5. 離線：導航出已核實齊全的核心主檔；未載過的圖包回 504，應用程式本身有後備。
    維護注意：CORE 雜湊是本版核心的精確清單；日後改任何核心檔，必須同批更新
    本檔版本與雜湊，否則安裝會因雜湊不符而安全地停留在舊版。 */
-var V='zzyg-v216',IMG='zzyg-img';
+var V='zzyg-v217',IMG='zzyg-img';
 var CORE={
-"./index.html": "fb8ab7362a60b7d987ce046a95ca22c81849bda0a00607b7dd01e37ca4ebbf43",
+"./index.html": "033e882ae373642edceff8595a5cf2854c39a557bc7f2577912ee677fafffe51",
  "./adv225.js": "e48f9a641d0f85ad00e6601adec9868f0890c29448f1648618bd65005b5b99e3",
 "./manifest.webmanifest": "5801df51d195ec465cf9fa2c5c9771f1cc135ffbfeff9abad20ed6ee4eaaad12",
 "./hair392.js": "e264217024f30389e9a41ec38a04c5812b73d728163f2812ffd95dae32463d3d",
@@ -76,7 +77,7 @@ var CORE={
 "./lesson382.js": "9d1cbf995be9123c51f49c2cd386c7de0b4c237d602245426ec0c19d041ce2f2",
 "./songs384.js": "21cf4248bf5d5dcc7e6f9ad05b11b6d96d833841a8f0d345bd23825948b4c978",
 "./paywall393.js": "ca692af17e46e033ba89bcc4ae5c4127c88b1925f7e22bfd29b29a3efe3c2f53",
-"./swipeback215.js": "96f592cafe2b11f09c951e21d51ad6e2831a6e6af33a794d7f0455a8e2b8e8f8", "./zoomdiag216.js": "1c6446c570fbb80a4a8208557f55f861818e68a504b51161fe3427b4dc1a302d"
+"./swipeback215.js": "96f592cafe2b11f09c951e21d51ad6e2831a6e6af33a794d7f0455a8e2b8e8f8", "./zoomdiag217.js": "844c7dfab583ce6359280f8dcf589bc9d8a037ab15bd4768d85cd6d8fcc1ad50"
 };
 var F2=["./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./privacy.html", "./ARPHICPL.TXT", "./entry368-img.json"];
 var OBSOLETE=/(?:voice376-k1|voice383-k3|voice387-p2|voice390-(?:p12|p13|p14|p15|p16|sup))\.json$/;
